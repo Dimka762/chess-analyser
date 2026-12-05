@@ -24,6 +24,8 @@ button,select{padding:11px;border:0;border-radius:6px;background:#81b64c;color:#
 table{width:100%;border-collapse:collapse;font-weight:bold}td{padding:9px 4px;text-align:center}td:first-child{text-align:left}
 .box{display:inline-block;min-width:68px;padding:10px 6px;border-radius:7px;font-size:22px}.wb{background:#f1f1f1;color:#302e2b}.bb{background:#4a4845;color:#fff}
 .sep td{border-top:1px solid #444}h2{text-align:center;margin:14px 0 4px}
+.sq.sel{background:#8fae5a}.sq.target::after{content:'';position:absolute;inset:35%;border-radius:50%;background:#0006;z-index:3}
+#back{width:100%;margin-top:6px;display:none}
 </style>
 </head>
 <body>
@@ -35,6 +37,7 @@ table{width:100%;border-collapse:collapse;font-weight:bold}td{padding:9px 4px;te
 <div id="bar"><div id="fill"></div></div>
 <div id="board"></div>
 <div id="nav"><button data-n="start">⏮</button><button data-n="-1">◀</button><button data-n="1">▶</button><button data-n="end">⏭</button></div>
+<button id="back">↩ Повернутися до партії</button>
 <div id="comment">Встав PGN і натисни «Аналізувати».</div>
 <div id="summary"></div>
 <div id="moves"></div>
@@ -232,10 +235,69 @@ function report(){
     + '</table>';
 }
 
+// Власні ходи: line — список зроблених ходів поверх поточної позиції партії
+let line_ = [], selected = null, live = null, token = 0, queue = Promise.resolve();
+const shownFen = () => line_.length ? line_[line_.length - 1].after : fens[cur];
+
+function stopLive(){
+  token++; live = null; selected = null;
+}
+
+// Рушій рахує все глибше й оновлює оцінку; новий хід скасовує старий розрахунок
+function analyzeLive(){
+  const my = ++token;
+  live = null;
+  const move = line_[line_.length - 1];
+  if (!move) return;
+  queue = queue.then(async () => {
+    if (my !== token) return;
+    engine = engine || await startEngine();
+    const before = await evaluate(move.before, 12);
+    for (const depth of [8, 11, 14, 16, 18]) {
+      if (my !== token) return;
+      const after = await evaluate(move.after, depth);
+      if (my !== token) return;
+      live = {before, after, depth};
+      draw();
+    }
+  }).catch(err => { engine = null; $('status').textContent = 'Помилка: ' + err.message; });
+}
+
+function liveTag(){
+  const m = line_[line_.length - 1];
+  const loss = Math.max(0, live.before.win - (1 - live.after.win));
+  if (live.before.best === m.from + m.to + (m.promotion || '')) return 'best';
+  return loss <= 0.02 ? 'excellent' : loss <= 0.05 ? 'good' : loss <= 0.10 ? 'inacc' : loss <= 0.20 ? 'mistake' : 'blunder';
+}
+
+function tap(name){
+  if (running) return;
+  const c = new Chess(shownFen());
+  if (selected) {
+    const found = c.moves({square:selected, verbose:true}).filter(m => m.to === name);
+    if (found.length) {
+      const move = found.find(m => !m.promotion || m.promotion === 'q');
+      line_.push(move);
+      selected = null;
+      analyzeLive();
+      draw();
+      return;
+    }
+  }
+  const p = c.get(name);
+  selected = p && p.color === c.turn() && name !== selected ? name : null;
+  draw();
+}
+
 function draw(){
-  const c = new Chess(fens[cur]);
-  const last = cur ? moves[cur-1] : null;
-  const best = evals[cur]?.best;
+  const c = new Chess(shownFen());
+  const own = line_.length > 0;
+  const last = own ? line_[line_.length - 1] : cur ? moves[cur-1] : null;
+  const shown = own ? live?.after : evals[cur];
+  const best = shown?.best;
+  const targets = selected ? c.moves({square:selected, verbose:true}).map(m => m.to) : [];
+  const tag = own ? (live && liveTag()) : info[cur-1]?.tag;
+  $('back').style.display = own ? 'block' : 'none';
   const board = c.board();
   $('board').innerHTML = '';
   for (let i = 0; i < 64; i++) {
@@ -254,12 +316,24 @@ function draw(){
     }
     if (i % 8 === 0) d.insertAdjacentHTML('beforeend', `<span class="rank">${8 - r}</span>`);
     if (i >= 56) d.insertAdjacentHTML('beforeend', `<span class="file">${'abcdefgh'[f]}</span>`);
-    if (last && name === last.to && info[cur-1]) d.insertAdjacentHTML('beforeend', badge(info[cur-1].tag));
+    if (name === selected) d.classList.add('sel');
+    if (targets.includes(name)) d.classList.add('target');
+    d.onclick = () => tap(name);
+    if (last && name === last.to && tag) d.insertAdjacentHTML('beforeend', badge(tag));
     $('board').appendChild(d);
   }
-  const e = evals[cur];
+  const e = shown;
   if (e) $('fill').style.width = (c.turn() === 'w' ? e.win : 1 - e.win) * 100 + '%';
-  if (cur && info[cur-1]) {
+  if (own) {
+    if (!live) $('comment').textContent = `Твій хід ${last.san}. Stockfish думає...`;
+    else {
+      const bestHere = san(last.before, live.before.best);
+      const reply = san(last.after, live.after.best);
+      $('comment').innerHTML = `<b>${badge(tag)} ${last.san}: ${TAG[tag][1]}</b><br>`
+        + (tag === 'best' ? '' : `Найкраще було ${bestHere}. `) + (reply ? `Далі найкраще ${reply}.` : 'Партію завершено.')
+        + `<br><small>Оцінка: ${live.after.text} (глибина ${live.depth})</small>`;
+    }
+  } else if (cur && info[cur-1]) {
     const x = info[cur-1];
     $('comment').innerHTML = `<b>${badge(x.tag)} ${last.san}: ${TAG[x.tag][1]}</b><br>${x.text}<br><small>Оцінка: ${e.text}</small>`;
   } else $('comment').textContent = 'Початкова позиція. Синім показано найкращий наступний хід.';
@@ -274,7 +348,9 @@ async function analyze(){
   const history = game.history({verbose:true});
   if (!history.length) { $('status').textContent = 'У PGN немає ходів.'; return; }
   running = true; $('go').disabled = true;
+  stopLive(); line_ = [];
   try {
+    await queue;
     $('status').textContent = 'Запускаю Stockfish...';
     engine = engine || await startEngine();
     moves = history;
@@ -296,7 +372,7 @@ async function analyze(){
       info[i] = classify(i, inBook, info[i-1]?.tag);
       const s = document.createElement('span');
       s.innerHTML = (m.color === 'w' ? m.before.split(' ')[5] + '. ' : '') + m.san + ' ' + badge(info[i].tag);
-      s.onclick = () => { cur = i + 1; draw(); };
+      s.onclick = () => { stopLive(); line_ = []; cur = i + 1; draw(); };
       $('moves').appendChild(s);
     });
     $('summary').innerHTML = report();
@@ -310,9 +386,12 @@ async function analyze(){
 }
 
 $('go').onclick = analyze;
+$('back').onclick = () => { stopLive(); line_ = []; draw(); };
 $('flip').onclick = () => { flipped = !flipped; draw(); };
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   const n = b.dataset.n;
+  if (line_.length && n === '-1') { stopLive(); line_.pop(); analyzeLive(); draw(); return; }
+  stopLive(); line_ = [];
   cur = n === 'start' ? 0 : n === 'end' ? fens.length - 1 : Math.max(0, Math.min(fens.length - 1, cur + +n));
   draw();
 });
