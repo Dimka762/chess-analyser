@@ -55,11 +55,51 @@ button:active{transform:scale(.97)}button:disabled{opacity:.5}
 .sep td{border-color:var(--line)}h2{font-size:18px}
 #moves>span{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:14px}#moves>span.on{background:#4a5a30;border-color:var(--accent)}
 #games button,.saved button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:500;font-size:14px;line-height:1.4}
+
+:root[data-theme="blue"]{--bg:#0a1424;--card:#132238;--line:#254064;--text:#eef5ff;--muted:#92a9c9;--accent:#4da3ff}
+:root[data-theme="blue"] body{background:linear-gradient(#13294b,#0a1424 320px) no-repeat #0a1424}
+:root[data-theme="blue"] button{color:#04162e}
+:root[data-theme="blue"] #tabs button:not(.on),:root[data-theme="blue"] #flip,:root[data-theme="blue"] #nav button,:root[data-theme="blue"] #games button,:root[data-theme="blue"] .saved button,:root[data-theme="blue"] select{color:#eef5ff;background:#132238}
+:root[data-theme="blue"] #tabs button:not(.on){background:transparent;color:#92a9c9}
+:root[data-theme="blue"] #tabs button.on{color:#04162e}
+:root[data-theme="blue"] .l{background:#dee8f4;color:#6489b5}:root[data-theme="blue"] .d{background:#6489b5;color:#dee8f4}
+:root[data-theme="blue"] #board{border-color:#1d3557}:root[data-theme="blue"] #moves>span.on{background:#254064}
+:root[data-theme="white"]{--bg:#f1f3f6;--card:#ffffff;--line:#dde1e8;--text:#1c232d;--muted:#687385;--accent:#2f6fed}
+:root[data-theme="white"] body{background:linear-gradient(#ffffff,#f1f3f6 320px) no-repeat #f1f3f6}
+:root[data-theme="white"] button{color:#ffffff}
+:root[data-theme="white"] #tabs button:not(.on),:root[data-theme="white"] #flip,:root[data-theme="white"] #nav button,:root[data-theme="white"] #games button,:root[data-theme="white"] .saved button,:root[data-theme="white"] select{color:#1c232d;background:#ffffff}
+:root[data-theme="white"] #tabs button:not(.on){background:transparent;color:#687385}
+:root[data-theme="white"] #tabs button.on{color:#ffffff}
+:root[data-theme="white"] .l{background:#eef0e4;color:#7f9f6b}:root[data-theme="white"] .d{background:#7f9f6b;color:#eef0e4}
+:root[data-theme="white"] #board{border-color:#cfd5de}:root[data-theme="white"] #moves>span.on{background:#dde1e8}
+:root[data-theme="violet"]{--bg:#140e20;--card:#221834;--line:#40305c;--text:#f5efff;--muted:#ac9bc7;--accent:#b58cff}
+:root[data-theme="violet"] body{background:linear-gradient(#2d1b47,#140e20 320px) no-repeat #140e20}
+:root[data-theme="violet"] button{color:#1b0b36}
+:root[data-theme="violet"] #tabs button:not(.on),:root[data-theme="violet"] #flip,:root[data-theme="violet"] #nav button,:root[data-theme="violet"] #games button,:root[data-theme="violet"] .saved button,:root[data-theme="violet"] select{color:#f5efff;background:#221834}
+:root[data-theme="violet"] #tabs button:not(.on){background:transparent;color:#ac9bc7}
+:root[data-theme="violet"] #tabs button.on{color:#1b0b36}
+:root[data-theme="violet"] .l{background:#e9e2f5;color:#8d74b8}:root[data-theme="violet"] .d{background:#8d74b8;color:#e9e2f5}
+:root[data-theme="violet"] #board{border-color:#3b2a5a}:root[data-theme="violet"] #moves>span.on{background:#40305c}
+:root[data-theme="white"] #opening{color:#8a5a22!important}
+:root[data-theme="white"] .wb{border:1px solid #cfd5de}
+:root[data-theme="white"] #bar{border:1px solid #b9c0cc}:root[data-theme="white"] #bar{background:#3d434d}:root[data-theme="white"] #fill{background:#fff}
+#themes button{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;background:var(--card);color:var(--text)!important;border:2px solid var(--line);text-align:left}
+#themes button.on{border-color:var(--accent)}
+#themes i{width:44px;height:44px;border-radius:10px;border:1px solid #8886}
+#playBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+#playBox .head,#playBox .ends{display:flex;justify-content:space-between}#playBox .head{font-weight:700}#levelName{color:var(--accent)}
+#playBox .ends{font-size:12px;color:var(--muted)}#level{width:100%;height:34px;accent-color:var(--accent)}
+#play{width:100%;margin-top:10px}#gameMoves{display:flex;flex-wrap:wrap;gap:5px}#gameMoves:not(:empty){margin-top:10px}
+#gameMoves>span{border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:14px}#gameMoves .badge{width:20px;height:20px;font-size:11px;border-radius:6px}
+#bar,:root[data-theme="white"] #bar{position:relative;height:30px;border-radius:3px;background:#4a4845}#fill{background:#f1f1f1}
+#num{position:absolute;left:8px;top:0;line-height:30px;font-weight:800;font-size:17px;color:#302e2b}:root[data-theme="white"] #bar #num{top:-1px}
+#num.dark{left:auto;right:8px;color:#fff}
 </style>
 </head>
 <body>
 <h3>Шаховий аналізатор</h3>
-<div id="tabs"><button id="tabMain" class="on">Аналіз</button><button id="tabHist">Минулі аналізи</button></div>
+<div id="tabs"><button id="tabMain" class="on">Аналіз</button><button id="tabHist">Минулі аналізи</button><button id="tabTheme">Дизайн</button></div>
+<div id="themes" hidden></div>
 <div id="history" hidden></div>
 <div id="main">
 <p class="line"><input id="user" placeholder="Твій нік на chess.com" autocapitalize="off" autocorrect="off"> <button id="load">Мої партії</button></p>
@@ -69,12 +109,15 @@ button:active{transform:scale(.97)}button:disabled{opacity:.5}
 <button id="go">Аналізувати</button> <button id="flip">⇅</button></p>
 <div id="status"></div>
 <div id="opening" style="font-weight:bold;margin:6px 0;color:#d9b98c"></div>
-<div id="bar"><div id="fill"></div></div>
+<div id="bar"><div id="fill"></div><span id="num">0.00</span></div>
 <div id="board"></div>
 <div id="nav"><button data-n="start">⏮</button><button data-n="-1">◀</button><button data-n="1">▶</button><button data-n="end">⏭</button></div>
-<div id="playBox" hidden style="margin-top:10px">
-<label class="line" style="align-items:center">Сила двіжка: <select id="level"><option value="0,1">1 · Новачок</option><option value="0,5">2 · Легкий</option><option value="4,6" selected>3 · Аматор</option><option value="8,8">4 · Середній</option><option value="12,10">5 · Сильний</option><option value="16,13">6 · Експерт</option><option value="20,16">7 · Максимальний</option></select></label>
-<button id="play" style="width:100%">Продовжити грати з цієї позиції проти двіжка</button>
+<div id="playBox" hidden>
+<div class="head"><span>🤖 Гра з двіжком</span><b id="levelName"></b></div>
+<input id="level" type="range" min="0" max="6" step="1" value="2" aria-label="Сила двіжка">
+<div class="ends"><span>слабше</span><span>сильніше</span></div>
+<button id="play">Продовжити грати з цієї позиції проти двіжка</button>
+<div id="gameMoves"></div>
 </div>
 <button id="back">↩ Повернутися до партії</button>
 <div id="comment">Встав PGN і натисни «Аналізувати».</div>
@@ -152,7 +195,7 @@ function startEngine(){
 function evaluate(fen, depth){
   const c = new Chess(fen);
   if (c.isCheckmate()) return Promise.resolve({win:0, text:'мат', best:null});
-  if (c.isDraw()) return Promise.resolve({win:0.5, text:'0.0', best:null});
+  if (c.isDraw()) return Promise.resolve({win:0.5, text:'0.00', best:null});
   return new Promise(resolve => {
     let score = {type:'cp', v:0}, second = null;
     const toWin = x => x.type === 'mate' ? (x.v > 0 ? 1 : 0) : 1 / (1 + Math.exp(-0.00368208 * x.v));
@@ -166,7 +209,7 @@ function evaluate(fen, depth){
       if (s.startsWith('bestmove')) {
         const win = toWin(score);
         const sign = c.turn() === 'w' ? 1 : -1;
-        const text = score.type === 'mate' ? 'мат у ' + Math.abs(score.v) : (sign * score.v / 100).toFixed(1);
+        const text = score.type === 'mate' ? 'мат у ' + Math.abs(score.v) : (sign * score.v > 0 ? '+' : '') + (sign * score.v / 100).toFixed(2);
         resolve({win, text, best:s.split(' ')[1], second: second ? toWin(second) : null});
       }
     };
@@ -304,42 +347,72 @@ function analyzeLive(){
   }).catch(err => { engine = null; $('status').textContent = 'Помилка: ' + err.message; });
 }
 
+// [назва, Skill Level, глибина]
+const LEVELS = [['Новачок',0,1], ['Легкий',0,5], ['Аматор',4,6], ['Середній',8,8], ['Сильний',12,10], ['Експерт',16,13], ['Максимальний',20,16]];
+const showLevel = () => $('levelName').textContent = LEVELS[$('level').value][0];
+
+// Під час гри: оцінюємо твій хід, двіжок відповідає, потім оцінюємо і його хід
 function engineMove(){
   const my = ++token;
   live = null;
-  const fen = shownFen();
-  if (new Chess(fen).turn() === playing || !new Chess(fen).moves().length) return;
-  const [skill, depth] = $('level').value.split(',');
+  const game = line_;
   queue = queue.then(async () => {
     if (my !== token) return;
     engine = engine || await startEngine();
+    const rate = async move => {
+      if (!move || move.res) return;
+      const before = await evaluate(move.before, 12);
+      const after = await evaluate(move.after, 12);
+      if (my !== token) return;
+      move.res = {before, after};
+      draw();
+    };
+    await rate(game[game.length - 1]);
+    if (my !== token) return;
+    const fen = shownFen();
+    const c = new Chess(fen);
+    if (c.turn() === playing || !c.moves().length) return;
+    const [, skill, depth] = LEVELS[$('level').value];
     engine.postMessage('setoption name Skill Level value ' + skill);
-    const {best} = await evaluate(fen, +depth);
+    const {best} = await evaluate(fen, depth);
     engine.postMessage('setoption name Skill Level value 20');
     if (my !== token) return;
-    const reply = new Chess(fen).moves({verbose:true}).find(m => m.from + m.to + (m.promotion || '') === best);
-    if (reply) line_.push(reply);
+    const reply = c.moves({verbose:true}).find(m => m.from + m.to + (m.promotion || '') === best);
+    if (!reply) return;
+    game.push(reply);
     draw();
+    await rate(reply);
   }).catch(err => { engine = null; $('status').textContent = 'Помилка: ' + err.message; });
+}
+
+function tagOf(m, res){
+  const loss = Math.max(0, res.before.win - (1 - res.after.win));
+  if (res.before.best === m.from + m.to + (m.promotion || '')) return 'best';
+  return loss <= 0.02 ? 'excellent' : loss <= 0.05 ? 'good' : loss <= 0.10 ? 'inacc' : loss <= 0.20 ? 'mistake' : 'blunder';
+}
+
+function moveReport(m){
+  const who = m.color === playing ? 'Твій хід' : 'Хід двіжка';
+  if (!m.res) return `${who} ${m.san}: аналізую...`;
+  const tag = tagOf(m, m.res);
+  return `${badge(tag)} <b>${who} ${m.san}: ${TAG[tag][1]}</b>`
+    + (tag === 'best' ? '' : `<br><small>Краще було ${san(m.before, m.res.before.best)}</small>`);
 }
 
 function startPlay(){
   if (running) return;
+  if (playing) line_ = line_.filter(m => m.old);
   const c = new Chess(shownFen());
   if (!c.moves().length) { $('status').textContent = 'Тут партію вже закінчено, вибери іншу позицію.'; return; }
   const side = c.turn();
   token++; live = null; selected = null;
+  line_ = line_.map(m => ({...m, res:null, old:true}));
   playing = side;
   flipped = side === 'b';
   draw();
 }
 
-function liveTag(){
-  const m = line_[line_.length - 1];
-  const loss = Math.max(0, live.before.win - (1 - live.after.win));
-  if (live.before.best === m.from + m.to + (m.promotion || '')) return 'best';
-  return loss <= 0.02 ? 'excellent' : loss <= 0.05 ? 'good' : loss <= 0.10 ? 'inacc' : loss <= 0.20 ? 'mistake' : 'blunder';
-}
+const liveTag = () => tagOf(line_[line_.length - 1], live);
 
 function tap(name){
   if (running) return;
@@ -367,10 +440,10 @@ function draw(){
   const c = new Chess(shownFen());
   const own = line_.length > 0;
   const last = own ? line_[line_.length - 1] : cur ? moves[cur-1] : null;
-  const shown = playing ? null : own ? live?.after : evals[cur];
-  const best = shown?.best;
+  const shown = playing ? last?.res?.after : own ? live?.after : evals[cur];
+  const best = playing ? null : shown?.best;
   const targets = selected ? c.moves({square:selected, verbose:true}).map(m => m.to) : [];
-  const tag = playing ? null : own ? (live && liveTag()) : info[cur-1]?.tag;
+  const tag = playing ? (last?.res && tagOf(last, last.res)) : own ? (live && liveTag()) : info[cur-1]?.tag;
   $('back').style.display = own || playing ? 'block' : 'none';
   const board = c.board();
   $('board').innerHTML = '';
@@ -397,12 +470,23 @@ function draw(){
     $('board').appendChild(d);
   }
   const e = shown;
-  if (e) $('fill').style.width = (c.turn() === 'w' ? e.win : 1 - e.win) * 100 + '%';
+  if (e) {
+    const white = c.turn() === 'w' ? e.win : 1 - e.win;
+    $('fill').style.width = white * 100 + '%';
+    const lead = white >= 0.5;
+    $('num').textContent = e.text === 'мат' ? (lead ? '1-0' : '0-1')
+      : e.text.startsWith('мат у') ? (lead ? '+M' : '-M') + e.text.slice(6) : e.text;
+    // цифра стоїть на боці того, хто попереду
+    $('num').className = lead ? '' : 'dark';
+  }
+  const played = playing ? line_.filter(m => !m.old) : [];
+  $('gameMoves').innerHTML = played.map(m => `<span>${m.san} ${m.res ? badge(tagOf(m, m.res)) : '…'}</span>`).join('');
+  $('play').textContent = playing ? 'Почати заново з цієї позиції' : 'Продовжити грати з цієї позиції проти двіжка';
   if (playing) {
-    $('comment').textContent = c.isCheckmate() ? (c.turn() === playing ? 'Мат. Stockfish переміг.' : 'Мат! Ти переміг 🎉')
-      : c.isDraw() ? 'Нічия.'
-      : c.turn() === playing ? `Гра проти Stockfish. Твій хід (${playing === 'w' ? 'білі' : 'чорні'}).${own ? ' Суперник пішов ' + last.san + '.' : ''}`
-      : 'Stockfish думає...';
+    const state = c.isCheckmate() ? (c.turn() === playing ? 'Мат. Stockfish переміг.' : 'Мат! Ти переміг 🎉')
+      : c.isDraw() ? 'Нічия.' : c.turn() === playing ? 'Твоя черга ходити.' : 'Stockfish думає...';
+    $('comment').innerHTML = `<b>${state}</b>` + played.slice(-2).map(m => `<div style="margin-top:8px">${moveReport(m)}</div>`).join('')
+      + (last?.res ? `<small>Оцінка: ${last.res.after.text}</small>` : '');
   } else if (own) {
     if (!live) $('comment').textContent = `Твій хід ${last.san}. Stockfish думає...`;
     else {
@@ -494,7 +578,7 @@ function openSaved(item){
   moves = readPgn(item.pgn).history({verbose:true});
   fens = [moves[0].before, ...moves.map(m => m.after)];
   evals = item.evals; info = item.info; flipped = item.flipped; cur = 0;
-  showTab(false);
+  showTab('main');
   renderResults();
   $('status').textContent = 'Відкрито збережений аналіз.';
   draw();
@@ -519,13 +603,35 @@ function showSaved(){
     box.appendChild(row);
   }
 }
-function showTab(history){
-  $('history').hidden = !history;
-  $('main').hidden = history;
-  $('tabHist').className = history ? 'on' : '';
-  $('tabMain').className = history ? '' : 'on';
-  if (history) showSaved();
+function showTab(tab){
+  for (const [name, box, button] of [['main','main','tabMain'], ['history','history','tabHist'], ['themes','themes','tabTheme']]) {
+    $(box).hidden = tab !== name;
+    $(button).className = tab === name ? 'on' : '';
+  }
+  if (tab === 'history') showSaved();
+  if (tab === 'themes') showThemes();
 }
+
+// [код, назва, фон, акцент]
+const THEMES = [['', 'Основний (темний)', '#161512', '#8fbf52'], ['blue', 'Синій', '#0a1424', '#4da3ff'],
+  ['white', 'Білий', '#ffffff', '#2f6fed'], ['violet', 'Фіолетовий', '#140e20', '#b58cff']];
+let theme = '';
+function setTheme(name){
+  theme = name;
+  document.documentElement.dataset.theme = name;
+  try { localStorage.setItem('chessTheme', name); } catch {}
+}
+function showThemes(){
+  $('themes').innerHTML = '';
+  for (const [code, label, bg, accent] of THEMES) {
+    const b = document.createElement('button');
+    b.innerHTML = `<i style="background:linear-gradient(135deg,${bg} 50%,${accent} 50%)"></i>${label}${code === theme ? ' ✓' : ''}`;
+    b.className = code === theme ? 'on' : '';
+    b.onclick = () => { setTheme(code); showThemes(); };
+    $('themes').appendChild(b);
+  }
+}
+try { setTheme(localStorage.getItem('chessTheme') || ''); } catch {}
 
 async function analyze(){
   if (running) return;
@@ -611,11 +717,14 @@ async function loadGames(){
   } catch (err) { box.textContent = 'Не вдалося завантажити: ' + err.message; }
 }
 $('load').onclick = loadGames;
-$('tabMain').onclick = () => showTab(false);
-$('tabHist').onclick = () => showTab(true);
+$('tabMain').onclick = () => showTab('main');
+$('tabHist').onclick = () => showTab('history');
+$('tabTheme').onclick = () => showTab('themes');
 try { $('user').value = localStorage.getItem('chessUser') || ''; } catch {}
 $('go').onclick = analyze;
 $('play').onclick = startPlay;
+$('level').oninput = showLevel;
+showLevel();
 $('back').onclick = () => { stopLive(); line_ = []; draw(); };
 $('flip').onclick = () => { flipped = !flipped; draw(); };
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
