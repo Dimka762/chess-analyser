@@ -34,6 +34,7 @@ table{width:100%;border-collapse:collapse;font-weight:bold}td{padding:9px 4px;te
 <p><select id="depth"><option value="10">Швидко</option><option value="14" selected>Нормально</option><option value="18">Глибоко (довго)</option></select>
 <button id="go">Аналізувати</button> <button id="flip">⇅</button></p>
 <div id="status"></div>
+<div id="opening" style="font-weight:bold;margin:6px 0;color:#d9b98c"></div>
 <div id="bar"><div id="fill"></div></div>
 <div id="board"></div>
 <div id="nav"><button data-n="start">⏮</button><button data-n="-1">◀</button><button data-n="1">▶</button><button data-n="end">⏭</button></div>
@@ -290,6 +291,7 @@ function tap(name){
 }
 
 function draw(){
+  showOpening();
   const c = new Chess(shownFen());
   const own = line_.length > 0;
   const last = own ? line_[line_.length - 1] : cur ? moves[cur-1] : null;
@@ -340,11 +342,54 @@ function draw(){
   document.querySelectorAll('#moves span').forEach((s, i) => s.className = i === cur - 1 ? 'on' : '');
 }
 
+// Читає PGN навіть із заголовками без порожнього рядка: бере лише самі ходи
+function pgnTokens(text){
+  let t = text.replace(/\[\s*\w+\s+"[^"]*"\s*\]/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
+  while (/\([^()]*\)/.test(t)) t = t.replace(/\([^()]*\)/g, ' ');
+  return t.replace(/\$\d+/g, ' ').replace(/\d+\s*\.+/g, ' ').replace(/1-0|0-1|1\/2-1\/2|\*/g, ' ')
+    .replace(/0-0-0/g, 'O-O-O').replace(/0-0/g, 'O-O').split(/\s+/)
+    .map(x => x.replace(/[!?]+$/, '')).filter(Boolean);
+}
+function readPgn(text){
+  const fen = text.match(/\[FEN\s+"([^"]+)"\]/);
+  const game = fen ? new Chess(fen[1]) : new Chess();
+  for (const token of pgnTokens(text)) game.move(token);
+  return game;
+}
+
+const UA = {
+ 'Scotch Game':'Шотландська партія','Italian Game':'Італійська партія','Ruy Lopez':'Іспанська партія','Sicilian Defense':'Сициліанський захист',
+ 'French Defense':'Французький захист','Caro-Kann Defense':'Захист Каро-Канн','Scandinavian Defense':'Скандинавський захист','Pirc Defense':'Захист Пірца',
+ 'Modern Defense':'Сучасний захист','Alekhine Defense':'Захист Алехіна','Philidor Defense':'Захист Філідора',"Petrov's Defense":'Російська партія',
+ 'Russian Game':'Російська партія',"King's Gambit":'Королівський гамбіт',"King's Gambit Accepted":'Прийнятий королівський гамбіт',"King's Gambit Declined":'Відмовлений королівський гамбіт',
+ 'Vienna Game':'Віденська партія',"Bishop's Opening":'Дебют слона','Four Knights Game':'Дебют чотирьох коней','Three Knights Opening':'Дебют трьох коней',
+ 'Center Game':'Центральний дебют','Danish Gambit':'Північний гамбіт','Ponziani Opening':'Дебют Понціані',"King's Pawn Game":'Дебют королівського пішака',
+ "King's Knight Opening":'Дебют королівського коня',"Queen's Pawn Game":'Дебют ферзевого пішака',"Queen's Gambit":'Ферзевий гамбіт',
+ "Queen's Gambit Accepted":'Прийнятий ферзевий гамбіт',"Queen's Gambit Declined":'Відмовлений ферзевий гамбіт','Slav Defense':'Слов’янський захист',
+ 'Semi-Slav Defense':'Напівслов’янський захист',"King's Indian Defense":'Староіндійський захист',"Queen's Indian Defense":'Новоіндійський захист',
+ 'Nimzo-Indian Defense':'Захист Німцовича','Grünfeld Defense':'Захист Грюнфельда','Benoni Defense':'Захист Беноні','Benko Gambit':'Гамбіт Бенко',
+ 'Dutch Defense':'Голландський захист','Catalan Opening':'Каталонський початок','London System':'Лондонська система','Trompowsky Attack':'Атака Тромповського',
+ 'English Opening':'Англійський початок','Réti Opening':'Дебют Реті','Zukertort Opening':'Дебют Цукерторта',"Bird Opening":'Дебют Берда',
+ 'Indian Defense':'Індійський захист','Nimzowitsch Defense':'Захист Німцовича (1...Nc6)','Owen Defense':'Захист Оуена'
+};
+function showOpening(){
+  const played = [...moves.slice(0, cur), ...line_];
+  const first = played[0]?.before;
+  let line = '', name = '';
+  if (bookCache && first === new Chess().fen()) for (const m of played) {
+    line += m.san.replace(/[+#]/g, '') + ' ';
+    if (!bookCache.has(line)) break;
+    name = bookCache.get(line) || name;
+  }
+  const [family, ...rest] = name.split(':');
+  $('opening').textContent = name ? '📖 ' + (UA[family] || family) + (rest.length ? ':' + rest.join(':') : '') : '';
+}
+
 async function analyze(){
   if (running) return;
-  const game = new Chess();
-  try { game.loadPgn($('pgn').value.trim()); }
-  catch { $('status').textContent = 'Не вдалося прочитати PGN. Скопіюй його повністю.'; return; }
+  let game;
+  try { game = readPgn($('pgn').value); }
+  catch (err) { $('status').textContent = 'Не вдалося прочитати партію: ' + err.message; return; }
   const history = game.history({verbose:true});
   if (!history.length) { $('status').textContent = 'У PGN немає ходів.'; return; }
   running = true; $('go').disabled = true;
@@ -376,7 +421,7 @@ async function analyze(){
       $('moves').appendChild(s);
     });
     $('summary').innerHTML = report();
-    $('status').textContent = 'Готово!' + (opening ? ' Дебют: ' + opening : '') + (book ? '' : ' (повна база дебютів не завантажилась, перевір інтернет)');
+    $('status').textContent = 'Готово!' + (book ? '' : ' (повна база дебютів не завантажилась, перевір інтернет)');
     draw();
   } catch (err) {
     engine = null;
@@ -396,6 +441,7 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   draw();
 });
 draw();
+loadBook().then(draw);
 </script>
 </body>
 </html>
