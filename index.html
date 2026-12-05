@@ -17,6 +17,13 @@ button,select{padding:11px;border:0;border-radius:6px;background:#81b64c;color:#
 #comment{min-height:70px;background:#1b1a18;padding:10px;border-radius:6px;margin:8px 0}
 #moves span{display:inline-block;padding:6px;margin:2px;background:#33312e;border-radius:4px}
 #moves span.on{background:#665f3a}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;color:#fff;font:bold 14px sans-serif;vertical-align:middle}
+.sq .badge{position:absolute;top:-7px;right:-7px;z-index:2;width:46%;height:46%;font-size:min(3.4vw,15px);box-shadow:0 1px 4px #0008}
+.sq.hl::before{content:'';position:absolute;inset:0;background:#f6d74355}.sq.hl{box-shadow:none}.sq img{z-index:1}
+#moves .badge{width:20px;height:20px;font-size:11px;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-weight:bold}td{padding:9px 4px;text-align:center}td:first-child{text-align:left}
+.box{display:inline-block;min-width:68px;padding:10px 6px;border-radius:7px;font-size:22px}.wb{background:#f1f1f1;color:#302e2b}.bb{background:#4a4845;color:#fff}
+.sep td{border-top:1px solid #444}h2{text-align:center;margin:14px 0 4px}
 </style>
 </head>
 <body>
@@ -49,10 +56,13 @@ const BOOK = [
 const PIECES = 'https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/';
 const VAL = {p:1,n:3,b:3,r:5,q:9,k:100};
 const NAMES = {p:'пішак',n:'кінь',b:'слон',r:'тура',q:'ферзь',k:'король'};
+// [значок, назва, колір]
 const TAG = {
- book:['📖','Теоретичний хід'], brilliant:['‼️','Брильянт'], best:['⭐','Найкращий хід'],
- good:['✅','Хороший хід'], ok:['👌','Нормальний хід'], inacc:['⁉️','Неточність'], mistake:['❓','Помилка'], blunder:['⁇','Зівок']
+ brilliant:['!!','Блискучий хід','#16a69a'], great:['!','Чудовий хід','#4f86c6'], best:['★','Найкращий','#6a9f3a'],
+ excellent:['👍\uFE0E','Відмінно','#7cab45'], good:['✓','Добре','#8aa876'], book:['📖\uFE0E','Теоретичний','#b8926a'],
+ inacc:['?!','Неточність','#d9ac22'], mistake:['?','Помилка','#e58a3a'], miss:['✕','Упущена можливість','#e0655c'], blunder:['??','Зівок','#c93a2b']
 };
+const badge = t => `<span class="badge" style="background:${TAG[t][2]}">${TAG[t][0]}</span>`;
 
 let fens = [new Chess().fen()], moves = [], evals = [], info = [], cur = 0, flipped = false, running = false;
 let engine = null;
@@ -62,7 +72,7 @@ function startEngine(){
     const w = new Worker('stockfish-19-lite-single.js');
     const timer = setTimeout(() => reject(new Error('рушій не відповідає')), 30000);
     w.onerror = () => reject(new Error('не знайдено файли stockfish'));
-    w.onmessage = e => { if (String(e.data) === 'uciok') { clearTimeout(timer); resolve(w); } };
+    w.onmessage = e => { if (String(e.data) === 'uciok') { clearTimeout(timer); w.postMessage('setoption name MultiPV value 2'); resolve(w); } };
     w.postMessage('uci');
   });
 }
@@ -73,16 +83,20 @@ function evaluate(fen, depth){
   if (c.isCheckmate()) return Promise.resolve({win:0, text:'мат', best:null});
   if (c.isDraw()) return Promise.resolve({win:0.5, text:'0.0', best:null});
   return new Promise(resolve => {
-    let score = {type:'cp', v:0};
+    let score = {type:'cp', v:0}, second = null;
+    const toWin = x => x.type === 'mate' ? (x.v > 0 ? 1 : 0) : 1 / (1 + Math.exp(-0.00368208 * x.v));
     engine.onmessage = e => {
       const s = String(e.data);
       const m = s.match(/score (cp|mate) (-?\d+)/);
-      if (m && !/bound/.test(s)) score = {type:m[1], v:+m[2]};
+      if (m && !/bound/.test(s)) {
+        if (/ multipv 2 /.test(s)) second = {type:m[1], v:+m[2]};
+        else score = {type:m[1], v:+m[2]};
+      }
       if (s.startsWith('bestmove')) {
-        const win = score.type === 'mate' ? (score.v > 0 ? 1 : 0) : 1 / (1 + Math.exp(-0.00368208 * score.v));
+        const win = toWin(score);
         const sign = c.turn() === 'w' ? 1 : -1;
         const text = score.type === 'mate' ? 'мат у ' + Math.abs(score.v) : (sign * score.v / 100).toFixed(1);
-        resolve({win, text, best:s.split(' ')[1]});
+        resolve({win, text, best:s.split(' ')[1], second: second ? toWin(second) : null});
       }
     };
     engine.postMessage('position fen ' + fen);
@@ -120,19 +134,23 @@ function san(fen, uci){
   catch { return uci; }
 }
 
-function classify(i, inBook){
+function classify(i, inBook, prevTag){
   const m = moves[i], before = evals[i], after = evals[i+1];
   const win = 1 - after.win;
   const loss = Math.max(0, before.win - win);
   const isBest = before.best === m.from + m.to + (m.promotion || '');
   const sac = sacrifice(m);
   const legal = new Chess(m.before).moves().length;
+  const recapture = i > 0 && m.captured && moves[i-1].captured && moves[i-1].to === m.to;
+  const onlyMove = before.second !== null && before.win - before.second >= 0.15;
   let tag;
   if (inBook) tag = 'book';
   else if (sac && legal > 1 && loss <= 0.02 && win >= 0.5 && before.win < 0.97) tag = 'brilliant';
+  else if (isBest && onlyMove && legal > 1 && !recapture) tag = 'great';
   else if (isBest) tag = 'best';
-  else if (loss <= 0.02) tag = 'good';
-  else if (loss <= 0.05) tag = 'ok';
+  else if (loss <= 0.02) tag = 'excellent';
+  else if (loss <= 0.05) tag = 'good';
+  else if (loss > 0.10 && (prevTag === 'mistake' || prevTag === 'blunder') && win >= 0.4) tag = 'miss';
   else if (loss <= 0.10) tag = 'inacc';
   else if (loss <= 0.20) tag = 'mistake';
   else tag = 'blunder';
@@ -145,16 +163,45 @@ function classify(i, inBook){
   if (tag === 'book') text = 'Відомий дебютний хід.';
   else if (tag === 'brilliant') text = `Жертва! Під боєм ${NAMES[sac.type]} на ${sac.square}, але позиція лишається хорошою.`;
   else if (c.isCheckmate()) text = 'Мат!';
+  else if (tag === 'great') text = 'Єдиний справді сильний хід у цій позиції.';
   else if (tag === 'best') text = m.captured ? 'Правильне взяття.' : m.san.includes('+') ? 'Сильний шах.' : m.san.startsWith('O-O') ? 'Король у безпеці.' : 'Це перший вибір Stockfish.';
-  else if (tag === 'good' || tag === 'ok') text = `Прийнятно. Трохи точніше було ${best}.`;
+  else if (tag === 'excellent' || tag === 'good') text = `Прийнятно. Трохи точніше було ${best}.`;
   else {
-    if (after.text.startsWith('мат у') && after.win === 1) text = 'Тепер суперник може поставити форсований мат. ';
-    else if (before.text.startsWith('мат у') && before.win === 1) text = 'Втрачено форсований мат. ';
-    else if (hung > 0) text = `Фігура на ${m.to} (${NAMES[m.promotion || m.piece]}) опиняється під ударом. `;
+    if (tag === 'miss') text = 'Суперник помилився, але цим не скористалися. ';
+    if (after.text.startsWith('мат у') && after.win === 1) text += 'Тепер суперник може поставити форсований мат. ';
+    else if (before.text.startsWith('мат у') && before.win === 1) text += 'Втрачено форсований мат. ';
+    else if (hung > 0) text += `Фігура на ${m.to} (${NAMES[m.promotion || m.piece]}) опиняється під ударом. `;
     text += `Краще було ${best}.` + (reply ? ` Сильна відповідь суперника: ${reply}.` : '');
   }
   const acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss * 100) - 3.1669));
   return {tag, text, acc: inBook ? 100 : acc};
+}
+
+const mean = list => list.length ? list.reduce((a, x) => a + x.acc, 0) / list.length : null;
+const side = color => info.map((x, i) => ({...x, i})).filter(x => moves[x.i].color === color);
+const grade = acc => acc === null ? '—' : badge(acc >= 90 ? 'great' : acc >= 80 ? 'best' : acc >= 70 ? 'good' : acc >= 55 ? 'inacc' : acc >= 40 ? 'mistake' : 'blunder');
+
+function report(){
+  const w = side('w'), b = side('b');
+  const row = (label, a, mid, c, cls='') => `<tr class="${cls}"><td>${label}</td><td>${a}</td><td>${mid}</td><td>${c}</td></tr>`;
+  const box = (v, cls) => `<span class="box ${cls}">${v}</span>`;
+  const acc = l => mean(l) === null ? '—' : mean(l).toFixed(1).replace('.', ',');
+  // Орієнтовний рейтинг за точністю (груба оцінка)
+  const rating = l => mean(l) === null ? '—' : Math.max(100, Math.min(2800, Math.round(400 * Math.exp((mean(l) - 50) * 0.032) / 50) * 50));
+  const color = (t, v) => `<span style="color:${TAG[t][2]};font-size:22px">${v}</span>`;
+  const count = (l, t) => l.filter(x => x.tag === t).length;
+  const isTactic = x => /[x+#]/.test(san(moves[x.i].before, evals[x.i].best));
+  const phases = [
+    ['Дебют', x => x.i < 20],
+    ['Задачі з тактики', x => x.i >= 20 && isTactic(x)],
+    ['Стратегія', x => x.i >= 20 && !isTactic(x)]
+  ];
+  return '<table>' + row('', 'Білі', '', 'Чорні') + row('Точність', box(acc(w), 'wb'), '', box(acc(b), 'bb'))
+    + Object.keys(TAG).map((t, n) => row(TAG[t][1], color(t, count(w, t)), badge(t), color(t, count(b, t)), n ? '' : 'sep')).join('')
+    + row('Рейтинг партії ≈', box(rating(w), 'wb'), '', box(rating(b), 'bb'), 'sep')
+    + '</table><h2>Розширена статистика</h2><table>'
+    + phases.map(([label, f]) => row(label, grade(mean(w.filter(f))), '', grade(mean(b.filter(f))))).join('')
+    + '</table>';
 }
 
 function draw(){
@@ -179,13 +226,14 @@ function draw(){
     }
     if (i % 8 === 0) d.insertAdjacentHTML('beforeend', `<span class="rank">${8 - r}</span>`);
     if (i >= 56) d.insertAdjacentHTML('beforeend', `<span class="file">${'abcdefgh'[f]}</span>`);
+    if (last && name === last.to && info[cur-1]) d.insertAdjacentHTML('beforeend', badge(info[cur-1].tag));
     $('board').appendChild(d);
   }
   const e = evals[cur];
   if (e) $('fill').style.width = (c.turn() === 'w' ? e.win : 1 - e.win) * 100 + '%';
   if (cur && info[cur-1]) {
     const x = info[cur-1];
-    $('comment').innerHTML = `<b>${TAG[x.tag][0]} ${last.san}: ${TAG[x.tag][1]}</b><br>${x.text}<br><small>Оцінка: ${e.text}</small>`;
+    $('comment').innerHTML = `<b>${badge(x.tag)} ${last.san}: ${TAG[x.tag][1]}</b><br>${x.text}<br><small>Оцінка: ${e.text}</small>`;
   } else $('comment').textContent = 'Початкова позиція. Синім показано найкращий наступний хід.';
   document.querySelectorAll('#moves span').forEach((s, i) => s.className = i === cur - 1 ? 'on' : '');
 }
@@ -213,20 +261,13 @@ async function analyze(){
     moves.forEach((m, i) => {
       line += m.san.replace(/[+#]/g, '') + ' ';
       inBook = inBook && BOOK.some(b => b.startsWith(line));
-      info[i] = classify(i, inBook);
+      info[i] = classify(i, inBook, info[i-1]?.tag);
       const s = document.createElement('span');
-      s.textContent = (m.color === 'w' ? m.before.split(' ')[5] + '. ' : '') + m.san + ' ' + TAG[info[i].tag][0];
+      s.innerHTML = (m.color === 'w' ? m.before.split(' ')[5] + '. ' : '') + m.san + ' ' + badge(info[i].tag);
       s.onclick = () => { cur = i + 1; draw(); };
       $('moves').appendChild(s);
     });
-    $('summary').innerHTML = [['w','Білі'],['b','Чорні']].map(([col, label]) => {
-      const mine = info.filter((_, i) => moves[i].color === col);
-      if (!mine.length) return '';
-      const acc = mine.reduce((a, x) => a + x.acc, 0) / mine.length;
-      const counts = Object.keys(TAG).map(t => [t, mine.filter(x => x.tag === t).length])
-        .filter(x => x[1]).map(([t, n]) => `${TAG[t][0]} ${TAG[t][1]}: ${n}`).join(', ');
-      return `<p><b>${label}: точність ≈ ${acc.toFixed(1)}%</b><br>${counts}</p>`;
-    }).join('');
+    $('summary').innerHTML = report();
     $('status').textContent = 'Готово!';
     draw();
   } catch (err) {
