@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шаховий аналізатор</title>
+<style>
+body{margin:0;padding:10px;background:#262421;color:#eee;font-family:sans-serif;max-width:480px;margin:auto}
+textarea{width:100%;height:90px;box-sizing:border-box;background:#1b1a18;color:#eee;border:1px solid #555;border-radius:6px}
+button,select{padding:11px;border:0;border-radius:6px;background:#81b64c;color:#111;font-size:16px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);margin:8px 0}
+.sq{aspect-ratio:1;position:relative;min-width:0}.sq img{position:absolute;inset:0;width:100%;height:100%}
+.rank,.file{position:absolute;font-size:11px;line-height:1}.rank{top:2px;left:2px}.file{bottom:2px;right:2px}
+.l{background:#e8d7b3;color:#b18965}.d{background:#b18965;color:#e8d7b3}.hl{box-shadow:inset 0 0 0 4px #f6d743}.best{box-shadow:inset 0 0 0 4px #2f80ed}
+#bar{height:12px;background:#000;border:1px solid #555}#fill{height:100%;width:50%;background:#fff}
+#nav{display:flex;gap:6px}#nav button{flex:1}
+#comment{min-height:70px;background:#1b1a18;padding:10px;border-radius:6px;margin:8px 0}
+#moves span{display:inline-block;padding:6px;margin:2px;background:#33312e;border-radius:4px}
+#moves span.on{background:#665f3a}
+</style>
+</head>
+<body>
+<h3>Шаховий аналізатор</h3>
+<textarea id="pgn" placeholder="Встав сюди PGN партії"></textarea>
+<p><select id="depth"><option value="10">Швидко</option><option value="14" selected>Нормально</option><option value="18">Глибоко (довго)</option></select>
+<button id="go">Аналізувати</button> <button id="flip">⇅</button></p>
+<div id="status"></div>
+<div id="bar"><div id="fill"></div></div>
+<div id="board"></div>
+<div id="nav"><button data-n="start">⏮</button><button data-n="-1">◀</button><button data-n="1">▶</button><button data-n="end">⏭</button></div>
+<div id="comment">Встав PGN і натисни «Аналізувати».</div>
+<div id="summary"></div>
+<div id="moves"></div>
+<script type="module">
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
+
+const $ = id => document.getElementById(id);
+const BOOK = [
+ 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O',
+ 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6','e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5',
+ 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6','e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4','e4 e5 Nf3 d6 d4','e4 e5 Nc3 Nf6','e4 e5 f4 exf4','e4 e5 Bc4 Nf6',
+ 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6','e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6','e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6','e4 c5 Nc3 Nc6','e4 c5 c3 d5',
+ 'e4 e6 d4 d5 Nc3 Bb4','e4 e6 d4 d5 e5 c5','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5','e4 c6 d4 d5 e5 Bf5',
+ 'e4 d5 exd5 Qxd5 Nc3 Qa5','e4 d6 d4 Nf6 Nc3 g6','e4 Nf6 e5 Nd5',
+ 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7','d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4','d4 d5 c4 dxc4','d4 d5 Bf4 Nf6 e3 c5','d4 d5 Nf3 Nf6',
+ 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6','d4 Nf6 c4 g6 Nc3 d5','d4 Nf6 c4 e6 Nc3 Bb4','d4 Nf6 c4 e6 Nf3 b6','d4 Nf6 Bg5','d4 f5',
+ 'c4 e5 Nc3 Nf6','c4 c5','c4 Nf6 Nc3','Nf3 d5 g3 Nf6','Nf3 Nf6 c4'
+].map(l => l + ' ');
+const PIECES = 'https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/';
+const VAL = {p:1,n:3,b:3,r:5,q:9,k:100};
+const NAMES = {p:'пішак',n:'кінь',b:'слон',r:'тура',q:'ферзь',k:'король'};
+const TAG = {
+ book:['📖','Теоретичний хід'], brilliant:['‼️','Брильянт'], best:['⭐','Найкращий хід'],
+ good:['✅','Хороший хід'], ok:['👌','Нормальний хід'], inacc:['⁉️','Неточність'], mistake:['❓','Помилка'], blunder:['⁇','Зівок']
+};
+
+let fens = [new Chess().fen()], moves = [], evals = [], info = [], cur = 0, flipped = false, running = false;
+let engine = null;
+
+function startEngine(){
+  return new Promise((resolve, reject) => {
+    const w = new Worker('stockfish-19-lite-single.js');
+    const timer = setTimeout(() => reject(new Error('рушій не відповідає')), 30000);
+    w.onerror = () => reject(new Error('не знайдено файли stockfish'));
+    w.onmessage = e => { if (String(e.data) === 'uciok') { clearTimeout(timer); resolve(w); } };
+    w.postMessage('uci');
+  });
+}
+
+// Оцінка позиції з боку того, хто ходить
+function evaluate(fen, depth){
+  const c = new Chess(fen);
+  if (c.isCheckmate()) return Promise.resolve({win:0, text:'мат', best:null});
+  if (c.isDraw()) return Promise.resolve({win:0.5, text:'0.0', best:null});
+  return new Promise(resolve => {
+    let score = {type:'cp', v:0};
+    engine.onmessage = e => {
+      const s = String(e.data);
+      const m = s.match(/score (cp|mate) (-?\d+)/);
+      if (m && !/bound/.test(s)) score = {type:m[1], v:+m[2]};
+      if (s.startsWith('bestmove')) {
+        const win = score.type === 'mate' ? (score.v > 0 ? 1 : 0) : 1 / (1 + Math.exp(-0.00368208 * score.v));
+        const sign = c.turn() === 'w' ? 1 : -1;
+        const text = score.type === 'mate' ? 'мат у ' + Math.abs(score.v) : (sign * score.v / 100).toFixed(1);
+        resolve({win, text, best:s.split(' ')[1]});
+      }
+    };
+    engine.postMessage('position fen ' + fen);
+    engine.postMessage('go depth ' + depth);
+  });
+}
+
+// Скільки матеріалу можна виграти взяттями на цьому полі
+function exchange(chess, square){
+  const caps = chess.moves({verbose:true}).filter(m => m.to === square && m.captured)
+    .sort((a,b) => VAL[a.piece] - VAL[b.piece]);
+  if (!caps.length) return 0;
+  const m = caps[0];
+  chess.move(m);
+  const gain = VAL[m.captured] - exchange(chess, square);
+  chess.undo();
+  return Math.max(0, gain);
+}
+
+// Фігура (не пішак), яку хід віддає в жертву
+function sacrifice(move){
+  const c = new Chess(move.after);
+  let found = null;
+  for (const row of c.board()) for (const p of row) {
+    if (!p || p.color !== move.color || p.type === 'p' || p.type === 'k') continue;
+    const net = exchange(c, p.square) - (move.captured ? VAL[move.captured] : 0);
+    if (net >= 2 && (!found || VAL[p.type] > VAL[found.type])) found = p;
+  }
+  return found;
+}
+
+function san(fen, uci){
+  if (!uci || uci === '(none)') return '';
+  try { return new Chess(fen).move({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4]}).san; }
+  catch { return uci; }
+}
+
+function classify(i, inBook){
+  const m = moves[i], before = evals[i], after = evals[i+1];
+  const win = 1 - after.win;
+  const loss = Math.max(0, before.win - win);
+  const isBest = before.best === m.from + m.to + (m.promotion || '');
+  const sac = sacrifice(m);
+  const legal = new Chess(m.before).moves().length;
+  let tag;
+  if (inBook) tag = 'book';
+  else if (sac && legal > 1 && loss <= 0.02 && win >= 0.5 && before.win < 0.97) tag = 'brilliant';
+  else if (isBest) tag = 'best';
+  else if (loss <= 0.02) tag = 'good';
+  else if (loss <= 0.05) tag = 'ok';
+  else if (loss <= 0.10) tag = 'inacc';
+  else if (loss <= 0.20) tag = 'mistake';
+  else tag = 'blunder';
+
+  const best = san(m.before, before.best);
+  const reply = san(m.after, after.best);
+  const c = new Chess(m.after);
+  const hung = exchange(c, m.to) - (m.captured ? VAL[m.captured] : 0);
+  let text = '';
+  if (tag === 'book') text = 'Відомий дебютний хід.';
+  else if (tag === 'brilliant') text = `Жертва! Під боєм ${NAMES[sac.type]} на ${sac.square}, але позиція лишається хорошою.`;
+  else if (c.isCheckmate()) text = 'Мат!';
+  else if (tag === 'best') text = m.captured ? 'Правильне взяття.' : m.san.includes('+') ? 'Сильний шах.' : m.san.startsWith('O-O') ? 'Король у безпеці.' : 'Це перший вибір Stockfish.';
+  else if (tag === 'good' || tag === 'ok') text = `Прийнятно. Трохи точніше було ${best}.`;
+  else {
+    if (after.text.startsWith('мат у') && after.win === 1) text = 'Тепер суперник може поставити форсований мат. ';
+    else if (before.text.startsWith('мат у') && before.win === 1) text = 'Втрачено форсований мат. ';
+    else if (hung > 0) text = `Фігура на ${m.to} (${NAMES[m.promotion || m.piece]}) опиняється під ударом. `;
+    text += `Краще було ${best}.` + (reply ? ` Сильна відповідь суперника: ${reply}.` : '');
+  }
+  const acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss * 100) - 3.1669));
+  return {tag, text, acc: inBook ? 100 : acc};
+}
+
+function draw(){
+  const c = new Chess(fens[cur]);
+  const last = cur ? moves[cur-1] : null;
+  const best = evals[cur]?.best;
+  const board = c.board();
+  $('board').innerHTML = '';
+  for (let i = 0; i < 64; i++) {
+    const k = flipped ? 63 - i : i, r = k >> 3, f = k % 8;
+    const name = 'abcdefgh'[f] + (8 - r);
+    const p = board[r][f];
+    const d = document.createElement('div');
+    d.className = 'sq ' + ((r + f) % 2 ? 'd' : 'l');
+    if (last && (name === last.from || name === last.to)) d.classList.add('hl');
+    if (best && (name === best.slice(0,2) || name === best.slice(2,4))) d.classList.add('best');
+    if (p) {
+      const img = document.createElement('img');
+      img.src = PIECES + p.color + p.type.toUpperCase() + '.svg';
+      img.alt = p.color + p.type;
+      d.appendChild(img);
+    }
+    if (i % 8 === 0) d.insertAdjacentHTML('beforeend', `<span class="rank">${8 - r}</span>`);
+    if (i >= 56) d.insertAdjacentHTML('beforeend', `<span class="file">${'abcdefgh'[f]}</span>`);
+    $('board').appendChild(d);
+  }
+  const e = evals[cur];
+  if (e) $('fill').style.width = (c.turn() === 'w' ? e.win : 1 - e.win) * 100 + '%';
+  if (cur && info[cur-1]) {
+    const x = info[cur-1];
+    $('comment').innerHTML = `<b>${TAG[x.tag][0]} ${last.san}: ${TAG[x.tag][1]}</b><br>${x.text}<br><small>Оцінка: ${e.text}</small>`;
+  } else $('comment').textContent = 'Початкова позиція. Синім показано найкращий наступний хід.';
+  document.querySelectorAll('#moves span').forEach((s, i) => s.className = i === cur - 1 ? 'on' : '');
+}
+
+async function analyze(){
+  if (running) return;
+  const game = new Chess();
+  try { game.loadPgn($('pgn').value.trim()); }
+  catch { $('status').textContent = 'Не вдалося прочитати PGN. Скопіюй його повністю.'; return; }
+  const history = game.history({verbose:true});
+  if (!history.length) { $('status').textContent = 'У PGN немає ходів.'; return; }
+  running = true; $('go').disabled = true;
+  try {
+    $('status').textContent = 'Запускаю Stockfish...';
+    engine = engine || await startEngine();
+    moves = history;
+    fens = [moves[0].before, ...moves.map(m => m.after)];
+    evals = []; info = []; cur = 0; $('moves').innerHTML = ''; $('summary').innerHTML = '';
+    const depth = +$('depth').value;
+    for (let i = 0; i < fens.length; i++) {
+      $('status').textContent = `Аналіз: ${i + 1} з ${fens.length}. Не згортай програму.`;
+      evals[i] = await evaluate(fens[i], depth);
+    }
+    let line = '', inBook = moves[0].before === new Chess().fen();
+    moves.forEach((m, i) => {
+      line += m.san.replace(/[+#]/g, '') + ' ';
+      inBook = inBook && BOOK.some(b => b.startsWith(line));
+      info[i] = classify(i, inBook);
+      const s = document.createElement('span');
+      s.textContent = (m.color === 'w' ? m.before.split(' ')[5] + '. ' : '') + m.san + ' ' + TAG[info[i].tag][0];
+      s.onclick = () => { cur = i + 1; draw(); };
+      $('moves').appendChild(s);
+    });
+    $('summary').innerHTML = [['w','Білі'],['b','Чорні']].map(([col, label]) => {
+      const mine = info.filter((_, i) => moves[i].color === col);
+      if (!mine.length) return '';
+      const acc = mine.reduce((a, x) => a + x.acc, 0) / mine.length;
+      const counts = Object.keys(TAG).map(t => [t, mine.filter(x => x.tag === t).length])
+        .filter(x => x[1]).map(([t, n]) => `${TAG[t][0]} ${TAG[t][1]}: ${n}`).join(', ');
+      return `<p><b>${label}: точність ≈ ${acc.toFixed(1)}%</b><br>${counts}</p>`;
+    }).join('');
+    $('status').textContent = 'Готово!';
+    draw();
+  } catch (err) {
+    engine = null;
+    $('status').textContent = 'Помилка: ' + err.message;
+  }
+  running = false; $('go').disabled = false;
+}
+
+$('go').onclick = analyze;
+$('flip').onclick = () => { flipped = !flipped; draw(); };
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  const n = b.dataset.n;
+  cur = n === 'start' ? 0 : n === 'end' ? fens.length - 1 : Math.max(0, Math.min(fens.length - 1, cur + +n));
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
