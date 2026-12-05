@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Шаховий аналізатор</title>
+<meta name="theme-color" content="#221f1a">
 <style>
 body{margin:0;padding:10px;background:#262421;color:#eee;font-family:sans-serif;max-width:480px;margin:auto}
 textarea{width:100%;height:90px;box-sizing:border-box;background:#1b1a18;color:#eee;border:1px solid #555;border-radius:6px}
@@ -15,8 +16,8 @@ button,select{padding:11px;border:0;border-radius:6px;background:#81b64c;color:#
 #bar{height:12px;background:#000;border:1px solid #555}#fill{height:100%;width:50%;background:#fff}
 #nav{display:flex;gap:6px}#nav button{flex:1}
 #comment{min-height:70px;background:#1b1a18;padding:10px;border-radius:6px;margin:8px 0}
-#moves span{display:inline-block;padding:6px;margin:2px;background:#33312e;border-radius:4px}
-#moves span.on{background:#665f3a}
+#moves>span{display:inline-block;padding:6px;margin:2px;background:#33312e;border-radius:4px}
+#moves>span.on{background:#665f3a}
 .badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;color:#fff;font:bold 14px sans-serif;vertical-align:middle}
 .sq .badge{position:absolute;top:-7px;right:-7px;z-index:2;width:46%;height:46%;font-size:min(3.4vw,15px);box-shadow:0 1px 4px #0008}
 .sq.hl::before{content:'';position:absolute;inset:0;background:#f6d74355}.sq.hl{box-shadow:none}.sq img{z-index:1}
@@ -24,14 +25,47 @@ button,select{padding:11px;border:0;border-radius:6px;background:#81b64c;color:#
 table{width:100%;border-collapse:collapse;font-weight:bold}td{padding:9px 4px;text-align:center}td:first-child{text-align:left}
 .box{display:inline-block;min-width:68px;padding:10px 6px;border-radius:7px;font-size:22px}.wb{background:#f1f1f1;color:#302e2b}.bb{background:#4a4845;color:#fff}
 .sep td{border-top:1px solid #444}h2{text-align:center;margin:14px 0 4px}
+#tabs{display:flex;gap:6px;margin-bottom:8px}#tabs button{flex:1;background:#33312e;color:#eee}#tabs button.on{background:#81b64c;color:#111}
+.saved{display:flex;gap:6px;margin:6px 0}.saved button{background:#33312e;color:#eee;font-size:14px}.saved button:first-child{flex:1;text-align:left}
+#user{width:60%;box-sizing:border-box;padding:11px;font-size:16px;background:#1b1a18;color:#eee;border:1px solid #555;border-radius:6px}
+#games{max-height:320px;overflow-y:auto}#games button{display:block;width:100%;text-align:left;margin:4px 0;background:#33312e;color:#eee;font-size:14px}
 .sq.sel{background:#8fae5a}.sq.target::after{content:'';position:absolute;inset:35%;border-radius:50%;background:#0006;z-index:3}
 #back{width:100%;margin-top:6px;display:none}
+
+:root{--bg:#161512;--card:#23211e;--line:#38352f;--text:#f2efe9;--muted:#a39e93;--accent:#8fbf52}
+body{background:linear-gradient(#221f1a,var(--bg) 320px) no-repeat var(--bg);color:var(--text);font-family:system-ui,-apple-system,Roboto,sans-serif;padding:14px 12px 40px;max-width:480px}
+h3{font-size:22px;margin:4px 0 14px;text-align:center;letter-spacing:.3px}h3::before{content:'♞\FE0E ';color:var(--accent)}
+button,select{font:600 15px system-ui,sans-serif;border-radius:12px;background:var(--accent);color:#14210a;padding:12px 14px}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+#tabs{background:var(--card);padding:4px;border-radius:14px;gap:4px;margin-bottom:14px}
+#tabs button{background:transparent;color:var(--muted);border-radius:10px}#tabs button.on{background:var(--accent);color:#14210a}
+#user,textarea{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;font-size:15px;outline:none}
+#user:focus,textarea:focus{border-color:var(--accent)}textarea{padding:12px;height:80px;resize:none}
+.line{display:flex;gap:8px;margin:0 0 10px}.line #user{flex:1;min-width:0;width:auto;padding:12px}
+.line select{flex:1;background:var(--card);color:var(--text);border:1px solid var(--line)}.line #go{flex:1.4}
+#flip,#nav button{background:var(--card);color:var(--text);border:1px solid var(--line)}
+#status{color:var(--muted);font-size:13px;margin:8px 2px}#status:empty{display:none}
+#opening{min-height:18px;font-size:14px}
+#bar{height:10px;border:0;border-radius:9px;overflow:hidden;background:#45423c}#fill{background:#f4f1ea;transition:width .35s}
+#board{margin:10px 0;border-radius:8px;box-shadow:0 10px 30px #0009;border:3px solid #4a3b2d}
+.sq{touch-action:manipulation}
+#nav{gap:8px}#nav button{padding:13px 0;font-size:17px}
+#comment{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;line-height:1.5;margin:12px 0}
+#summary:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin:12px 0}
+.sep td{border-color:var(--line)}h2{font-size:18px}
+#moves>span{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:14px}#moves>span.on{background:#4a5a30;border-color:var(--accent)}
+#games button,.saved button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:500;font-size:14px;line-height:1.4}
 </style>
 </head>
 <body>
 <h3>Шаховий аналізатор</h3>
+<div id="tabs"><button id="tabMain" class="on">Аналіз</button><button id="tabHist">Минулі аналізи</button></div>
+<div id="history" hidden></div>
+<div id="main">
+<p class="line"><input id="user" placeholder="Твій нік на chess.com" autocapitalize="off" autocorrect="off"> <button id="load">Мої партії</button></p>
+<div id="games"></div>
 <textarea id="pgn" placeholder="Встав сюди PGN партії"></textarea>
-<p><select id="depth"><option value="10">Швидко</option><option value="14" selected>Нормально</option><option value="18">Глибоко (довго)</option></select>
+<p class="line"><select id="depth"><option value="10">Швидко</option><option value="14" selected>Нормально</option><option value="18">Глибоко (довго)</option></select>
 <button id="go">Аналізувати</button> <button id="flip">⇅</button></p>
 <div id="status"></div>
 <div id="opening" style="font-weight:bold;margin:6px 0;color:#d9b98c"></div>
@@ -42,6 +76,7 @@ table{width:100%;border-collapse:collapse;font-weight:bold}td{padding:9px 4px;te
 <div id="comment">Встав PGN і натисни «Аналізувати».</div>
 <div id="summary"></div>
 <div id="moves"></div>
+</div>
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
 
@@ -339,7 +374,7 @@ function draw(){
     const x = info[cur-1];
     $('comment').innerHTML = `<b>${badge(x.tag)} ${last.san}: ${TAG[x.tag][1]}</b><br>${x.text}<br><small>Оцінка: ${e.text}</small>`;
   } else $('comment').textContent = 'Початкова позиція. Синім показано найкращий наступний хід.';
-  document.querySelectorAll('#moves span').forEach((s, i) => s.className = i === cur - 1 ? 'on' : '');
+  document.querySelectorAll('#moves>span').forEach((s, i) => s.className = i === cur - 1 ? 'on' : '');
 }
 
 // Читає PGN навіть із заголовками без порожнього рядка: бере лише самі ходи
@@ -385,6 +420,71 @@ function showOpening(){
   $('opening').textContent = name ? '📖 ' + (UA[family] || family) + (rest.length ? ':' + rest.join(':') : '') : '';
 }
 
+function renderResults(){
+  $('moves').innerHTML = '';
+  moves.forEach((m, i) => {
+    const el = document.createElement('span');
+    el.innerHTML = (m.color === 'w' ? m.before.split(' ')[5] + '. ' : '') + m.san + ' ' + badge(info[i].tag);
+    el.onclick = () => { stopLive(); line_ = []; cur = i + 1; draw(); };
+    $('moves').appendChild(el);
+  });
+  $('summary').innerHTML = report();
+}
+
+// Минулі аналізи зберігаються в браузері цього телефона
+const KEY = 'chessAnalyses';
+const readSaved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+function writeSaved(list){
+  try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; }
+}
+function saveAnalysis(){
+  const pgn = $('pgn').value;
+  const tagOf = name => pgn.match(new RegExp('\\[' + name + '\\s+"([^"]*)"'))?.[1];
+  const list = readSaved().filter(x => x.pgn !== pgn);
+  list.unshift({pgn, evals, info, flipped, when: Date.now(),
+    title: (tagOf('White') || 'Білі') + ' — ' + (tagOf('Black') || 'Чорні') + ' ' + (tagOf('Result') || '')});
+  writeSaved(list.slice(0, 30));
+}
+function openSaved(item){
+  if (running) return;
+  stopLive(); line_ = [];
+  $('pgn').value = item.pgn;
+  moves = readPgn(item.pgn).history({verbose:true});
+  fens = [moves[0].before, ...moves.map(m => m.after)];
+  evals = item.evals; info = item.info; flipped = item.flipped; cur = 0;
+  showTab(false);
+  renderResults();
+  $('status').textContent = 'Відкрито збережений аналіз.';
+  draw();
+}
+function showSaved(){
+  const box = $('history'), list = readSaved();
+  box.innerHTML = '';
+  if (!list.length) { box.textContent = 'Тут з’являться партії після аналізу.'; return; }
+  for (const item of list) {
+    const row = document.createElement('div');
+    row.className = 'saved';
+    const open = document.createElement('button'), del = document.createElement('button');
+    open.textContent = item.title + ' · ' + new Date(item.when).toLocaleString('uk-UA', {dateStyle:'short', timeStyle:'short'});
+    open.onclick = () => openSaved(item);
+    del.textContent = '🗑';
+    del.onclick = () => {
+      if (!confirm('Видалити цей аналіз?')) return;
+      writeSaved(readSaved().filter(x => x.pgn !== item.pgn));
+      showSaved();
+    };
+    row.append(open, del);
+    box.appendChild(row);
+  }
+}
+function showTab(history){
+  $('history').hidden = !history;
+  $('main').hidden = history;
+  $('tabHist').className = history ? 'on' : '';
+  $('tabMain').className = history ? '' : 'on';
+  if (history) showSaved();
+}
+
 async function analyze(){
   if (running) return;
   let game;
@@ -415,12 +515,9 @@ async function analyze(){
       inBook = inBook && (book ? book.has(line) : BOOK.some(b => b.startsWith(line)));
       if (inBook && book?.get(line)) opening = book.get(line);
       info[i] = classify(i, inBook, info[i-1]?.tag);
-      const s = document.createElement('span');
-      s.innerHTML = (m.color === 'w' ? m.before.split(' ')[5] + '. ' : '') + m.san + ' ' + badge(info[i].tag);
-      s.onclick = () => { stopLive(); line_ = []; cur = i + 1; draw(); };
-      $('moves').appendChild(s);
     });
-    $('summary').innerHTML = report();
+    renderResults();
+    saveAnalysis();
     $('status').textContent = 'Готово!' + (book ? '' : ' (повна база дебютів не завантажилась, перевір інтернет)');
     draw();
   } catch (err) {
@@ -430,6 +527,49 @@ async function analyze(){
   running = false; $('go').disabled = false;
 }
 
+// Відкриті дані chess.com: потрібен лише нік, без пароля
+async function loadGames(){
+  const user = $('user').value.trim().toLowerCase();
+  const box = $('games');
+  if (!user) { box.textContent = 'Впиши свій нік.'; return; }
+  box.textContent = 'Завантажую...';
+  const get = async url => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status === 404 ? 'такого ніку не знайдено' : 'chess.com відповів ' + r.status);
+    return r.json();
+  };
+  try {
+    const {archives} = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
+    let list = [];
+    for (let i = archives.length - 1; i >= 0 && list.length < 20; i--) {
+      const {games} = await get(archives[i]);
+      list.push(...games.filter(g => g.rules === 'chess' && g.pgn).reverse());
+    }
+    try { localStorage.setItem('chessUser', user); } catch {}
+    box.innerHTML = '';
+    if (!list.length) { box.textContent = 'Партій не знайдено.'; return; }
+    for (const g of list.slice(0, 20)) {
+      const white = g.white.username.toLowerCase() === user;
+      const me = white ? g.white : g.black, opp = white ? g.black : g.white;
+      const mark = me.result === 'win' ? '🟢 Перемога' : opp.result === 'win' ? '🔴 Поразка' : '⚪ Нічия';
+      const b = document.createElement('button');
+      b.textContent = `${mark} · ${white ? 'білими' : 'чорними'} проти ${opp.username} (${opp.rating}) · ${new Date(g.end_time * 1000).toLocaleDateString('uk-UA')}`;
+      b.onclick = () => {
+        if (running) return;
+        $('pgn').value = g.pgn;
+        flipped = !white;
+        box.innerHTML = '';
+        analyze();
+        $('status').scrollIntoView();
+      };
+      box.appendChild(b);
+    }
+  } catch (err) { box.textContent = 'Не вдалося завантажити: ' + err.message; }
+}
+$('load').onclick = loadGames;
+$('tabMain').onclick = () => showTab(false);
+$('tabHist').onclick = () => showTab(true);
+try { $('user').value = localStorage.getItem('chessUser') || ''; } catch {}
 $('go').onclick = analyze;
 $('back').onclick = () => { stopLive(); line_ = []; draw(); };
 $('flip').onclick = () => { flipped = !flipped; draw(); };
