@@ -72,6 +72,8 @@ button:active{transform:scale(.97)}button:disabled{opacity:.5}
 <div id="bar"><div id="fill"></div></div>
 <div id="board"></div>
 <div id="nav"><button data-n="start">⏮</button><button data-n="-1">◀</button><button data-n="1">▶</button><button data-n="end">⏭</button></div>
+<div class="line" style="margin-top:10px"><select id="level"><option value="0,5">Легкий</option><option value="8,8" selected>Середній</option><option value="20,16">Максимальний</option></select>
+<button id="play" style="flex:2">Продовжити грати проти двіжка з цієї позиції</button></div>
 <button id="back">↩ Повернутися до партії</button>
 <div id="comment">Встав PGN і натисни «Аналізувати».</div>
 <div id="summary"></div>
@@ -272,11 +274,12 @@ function report(){
 }
 
 // Власні ходи: line — список зроблених ходів поверх поточної позиції партії
+let playing = null; // колір, яким грає людина проти рушія
 let line_ = [], selected = null, live = null, token = 0, queue = Promise.resolve();
 const shownFen = () => line_.length ? line_[line_.length - 1].after : fens[cur];
 
 function stopLive(){
-  token++; live = null; selected = null;
+  playing = null; token++; live = null; selected = null;
 }
 
 // Рушій рахує все глибше й оновлює оцінку; новий хід скасовує старий розрахунок
@@ -299,6 +302,36 @@ function analyzeLive(){
   }).catch(err => { engine = null; $('status').textContent = 'Помилка: ' + err.message; });
 }
 
+function engineMove(){
+  const my = ++token;
+  live = null;
+  const fen = shownFen();
+  if (new Chess(fen).turn() === playing || !new Chess(fen).moves().length) return;
+  const [skill, depth] = $('level').value.split(',');
+  queue = queue.then(async () => {
+    if (my !== token) return;
+    engine = engine || await startEngine();
+    engine.postMessage('setoption name Skill Level value ' + skill);
+    const {best} = await evaluate(fen, +depth);
+    engine.postMessage('setoption name Skill Level value 20');
+    if (my !== token) return;
+    const reply = new Chess(fen).moves({verbose:true}).find(m => m.from + m.to + (m.promotion || '') === best);
+    if (reply) line_.push(reply);
+    draw();
+  }).catch(err => { engine = null; $('status').textContent = 'Помилка: ' + err.message; });
+}
+
+function startPlay(){
+  if (running) return;
+  const c = new Chess(shownFen());
+  if (!c.moves().length) { $('status').textContent = 'Тут партію вже закінчено, вибери іншу позицію.'; return; }
+  const side = c.turn();
+  token++; live = null; selected = null;
+  playing = side;
+  flipped = side === 'b';
+  draw();
+}
+
 function liveTag(){
   const m = line_[line_.length - 1];
   const loss = Math.max(0, live.before.win - (1 - live.after.win));
@@ -309,13 +342,14 @@ function liveTag(){
 function tap(name){
   if (running) return;
   const c = new Chess(shownFen());
+  if (playing && c.turn() !== playing) return;
   if (selected) {
     const found = c.moves({square:selected, verbose:true}).filter(m => m.to === name);
     if (found.length) {
       const move = found.find(m => !m.promotion || m.promotion === 'q');
       line_.push(move);
       selected = null;
-      analyzeLive();
+      if (playing) engineMove(); else analyzeLive();
       draw();
       return;
     }
@@ -330,11 +364,11 @@ function draw(){
   const c = new Chess(shownFen());
   const own = line_.length > 0;
   const last = own ? line_[line_.length - 1] : cur ? moves[cur-1] : null;
-  const shown = own ? live?.after : evals[cur];
+  const shown = playing ? null : own ? live?.after : evals[cur];
   const best = shown?.best;
   const targets = selected ? c.moves({square:selected, verbose:true}).map(m => m.to) : [];
-  const tag = own ? (live && liveTag()) : info[cur-1]?.tag;
-  $('back').style.display = own ? 'block' : 'none';
+  const tag = playing ? null : own ? (live && liveTag()) : info[cur-1]?.tag;
+  $('back').style.display = own || playing ? 'block' : 'none';
   const board = c.board();
   $('board').innerHTML = '';
   for (let i = 0; i < 64; i++) {
@@ -361,7 +395,12 @@ function draw(){
   }
   const e = shown;
   if (e) $('fill').style.width = (c.turn() === 'w' ? e.win : 1 - e.win) * 100 + '%';
-  if (own) {
+  if (playing) {
+    $('comment').textContent = c.isCheckmate() ? (c.turn() === playing ? 'Мат. Stockfish переміг.' : 'Мат! Ти переміг 🎉')
+      : c.isDraw() ? 'Нічия.'
+      : c.turn() === playing ? `Гра проти Stockfish. Твій хід (${playing === 'w' ? 'білі' : 'чорні'}).${own ? ' Суперник пішов ' + last.san + '.' : ''}`
+      : 'Stockfish думає...';
+  } else if (own) {
     if (!live) $('comment').textContent = `Твій хід ${last.san}. Stockfish думає...`;
     else {
       const bestHere = san(last.before, live.before.best);
@@ -571,6 +610,7 @@ $('tabMain').onclick = () => showTab(false);
 $('tabHist').onclick = () => showTab(true);
 try { $('user').value = localStorage.getItem('chessUser') || ''; } catch {}
 $('go').onclick = analyze;
+$('play').onclick = startPlay;
 $('back').onclick = () => { stopLive(); line_ = []; draw(); };
 $('flip').onclick = () => { flipped = !flipped; draw(); };
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
