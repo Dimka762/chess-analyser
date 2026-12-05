@@ -53,6 +53,34 @@ const BOOK = [
  'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6','d4 Nf6 c4 g6 Nc3 d5','d4 Nf6 c4 e6 Nc3 Bb4','d4 Nf6 c4 e6 Nf3 b6','d4 Nf6 Bg5','d4 f5',
  'c4 e5 Nc3 Nf6','c4 c5','c4 Nf6 Nc3','Nf3 d5 g3 Nf6','Nf3 Nf6 c4'
 ].map(l => l + ' ');
+// Повна база дебютів Lichess (CC0)
+let bookCache = null;
+function parseOpenings(tsv, book){
+  for (const row of tsv.split('\n').slice(1)) {
+    const [, name, pgn] = row.trim().split('\t');
+    if (!pgn) continue;
+    const list = pgn.split(/\s+/).filter(t => !/^\d+\./.test(t)).map(t => t.replace(/[+#!?]/g, ''));
+    let line = '';
+    list.forEach((mv, i) => {
+      line += mv + ' ';
+      if (!book.has(line)) book.set(line, '');
+      if (i === list.length - 1) book.set(line, name);
+    });
+  }
+}
+async function loadBook(){
+  if (bookCache) return bookCache;
+  const book = new Map();
+  try {
+    await Promise.all([...'abcde'].map(async f => {
+      const r = await fetch(`https://raw.githubusercontent.com/lichess-org/chess-openings/master/${f}.tsv`, {signal: AbortSignal.timeout(20000)});
+      if (!r.ok) throw new Error(r.status);
+      parseOpenings(await r.text(), book);
+    }));
+    bookCache = book;
+  } catch { return null; }
+  return book;
+}
 const PIECES = 'https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/';
 const VAL = {p:1,n:3,b:3,r:5,q:9,k:100};
 const NAMES = {p:'пішак',n:'кінь',b:'слон',r:'тура',q:'ферзь',k:'король'};
@@ -257,10 +285,14 @@ async function analyze(){
       $('status').textContent = `Аналіз: ${i + 1} з ${fens.length}. Не згортай програму.`;
       evals[i] = await evaluate(fens[i], depth);
     }
+    $('status').textContent = 'Завантажую базу дебютів...';
+    const book = await loadBook();
+    let opening = '';
     let line = '', inBook = moves[0].before === new Chess().fen();
     moves.forEach((m, i) => {
       line += m.san.replace(/[+#]/g, '') + ' ';
-      inBook = inBook && BOOK.some(b => b.startsWith(line));
+      inBook = inBook && (book ? book.has(line) : BOOK.some(b => b.startsWith(line)));
+      if (inBook && book?.get(line)) opening = book.get(line);
       info[i] = classify(i, inBook, info[i-1]?.tag);
       const s = document.createElement('span');
       s.innerHTML = (m.color === 'w' ? m.before.split(' ')[5] + '. ' : '') + m.san + ' ' + badge(info[i].tag);
@@ -268,7 +300,7 @@ async function analyze(){
       $('moves').appendChild(s);
     });
     $('summary').innerHTML = report();
-    $('status').textContent = 'Готово!';
+    $('status').textContent = 'Готово!' + (opening ? ' Дебют: ' + opening : '') + (book ? '' : ' (повна база дебютів не завантажилась, перевір інтернет)');
     draw();
   } catch (err) {
     engine = null;
