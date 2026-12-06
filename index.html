@@ -799,7 +799,8 @@ function draw(){
     if (name === selected) d.classList.add('sel');
     if (targets.includes(name)) d.classList.add('target');
     d.onclick = () => tap(name);
-    if (last && name === last.to && tag) d.insertAdjacentHTML('beforeend', badge(tag));
+    if (lpz?.grade) { if (name === lpz.grade.move.to) d.insertAdjacentHTML('beforeend', badge(lpz.grade.tag)); }
+    else if (last && name === last.to && tag) d.insertAdjacentHTML('beforeend', badge(tag));
     $('board').appendChild(d);
     squares[name] = {d, col: flipped ? 7 - f : f, row: flipped ? 7 - r : r};
   }
