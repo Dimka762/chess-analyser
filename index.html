@@ -1257,7 +1257,17 @@ async function loadPuzzle(){
   draw();
   try {
     const angle = $('angle').value;
-    const r = await fetch('https://lichess.org/api/puzzle/next' + (angle ? '?angle=' + angle : ''), {headers:{Accept:'application/json'}, signal: AbortSignal.timeout(15000)});
+    let tok = ''; try { tok = localStorage.getItem('chessLichessToken') || ''; } catch {}
+    const get = async url => {
+      const o = {signal: AbortSignal.timeout(15000)};
+      if (tok) o.headers = {Authorization:'Bearer ' + tok};
+      return fetch(url, o);
+    };
+    const next = 'https://lichess.org/api/puzzle/next' + (angle ? '?angle=' + angle : '');
+    let r;
+    try { r = await get(next); }
+    catch { await new Promise(ok => setTimeout(ok, 1500)); try { r = await get(next); } catch { r = await get('https://lichess.org/api/puzzle/daily'); } }
+    if (!r.ok && r.status !== 429) { try { const d = await get('https://lichess.org/api/puzzle/daily'); if (d.ok) r = d; } catch {} }
     if (!r.ok) throw new Error(r.status === 429 ? 'забагато запитів, зачекай хвилину' : 'Lichess відповів ' + r.status);
     const data = await r.json();
     if (my !== lpToken || !stash) return;
