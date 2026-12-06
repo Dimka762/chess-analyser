@@ -21,6 +21,7 @@ button,select{padding:11px;border:0;border-radius:6px;background:#81b64c;color:#
 #comment{min-height:70px;background:#1b1a18;padding:10px;border-radius:6px;margin:8px 0}
 #moves>span{display:inline-block;padding:6px;margin:2px;background:#33312e;border-radius:4px}
 #moves>span.on{background:#665f3a}
+.pzg{margin-top:6px;font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pzg .badge{width:22px;height:22px;font-size:12px;border-radius:6px}.pzg .up{color:#3fa34d;font-weight:700}.pzg .dn{color:#d64545;font-weight:700}
 .badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;color:#fff;font:bold 14px sans-serif;vertical-align:middle}
 .sq .badge{position:absolute;top:-7px;right:-7px;z-index:2;width:46%;height:46%;font-size:min(3.4vw,15px);box-shadow:0 1px 4px #0008}
 .sq.hl::before{content:'';position:absolute;inset:0;background:#f6d74355}.sq.hl{box-shadow:none}.sq img{z-index:1}
@@ -775,7 +776,7 @@ function draw(){
   const shown = playing ? last?.res?.after : own ? live?.after : evals[cur];
   const best = playing || puzzle || lpz ? null : shown?.best;
   const targets = selected ? c.moves({square:selected, verbose:true}).map(m => m.to) : [];
-  const tag = puzzle || lpz ? null : playing ? (last?.res && tagOf(last, last.res)) : own ? (live && liveTag()) : info[cur-1]?.tag;
+  const tag = lpz ? (lpz.grade && lpz.grade.move === last ? lpz.grade.tag : null) : puzzle ? null : playing ? (last?.res && tagOf(last, last.res)) : own ? (live && liveTag()) : info[cur-1]?.tag;
   $('back').style.display = own || playing ? 'block' : 'none';
   const board = c.board();
   $('board').innerHTML = '';
@@ -1287,7 +1288,43 @@ function setupPuzzle(data){
   moves = [last]; fens = [last.before, last.after]; cur = 1; evals = []; info = []; line_ = []; selected = null;
   const solver = new Chess(last.after).turn();
   flipped = solver === 'b';
-  lpz = {data, id:p.id, rating:p.rating, themes:p.themes || [], solution:p.solution, step:0, stage:0, solver, usedHint:false, wrong:0, done:false, busy:false, arrow:null, msg:null};
+  lpz = {data, id:p.id, rating:p.rating, themes:p.themes || [], solution:p.solution, step:0, stage:0, solver, usedHint:false, wrong:0, done:false, busy:false, arrow:null, msg:null, gid:0, grade:null};
+  draw();
+  pzPrefetch();
+}
+// ---- оцінка ходів у задачах (Stockfish + Win%) ----
+const pzCache = new Map();
+function pzEval(fen){
+  if (pzCache.has(fen)) return pzCache.get(fen);
+  const pr = (queue = queue.then(async () => {
+    engine = engine || await startEngine();
+    engine.postMessage('setoption name Skill Level value 20');
+    return await evaluate(fen, 13);
+  })).catch(() => { engine = null; pzCache.delete(fen); return null; });
+  pzCache.set(fen, pr);
+  return pr;
+}
+function pzPrefetch(){ if (lpz && lpz.solution && !lpz.done) pzEval(shownFen()); }
+async function pzGrade(z, move, isSol, id){
+  const [before, after] = await Promise.all([pzEval(move.before), pzEval(move.after)]);
+  if (!before || !after || lpz !== z || z.gid !== id) return;
+  const uci = move.from + move.to + (move.promotion || '');
+  const mate = new Chess(move.after).isCheckmate();
+  const win = 1 - after.win;
+  const loss = Math.max(0, before.win - win);
+  const delta = Math.round((win - before.win) * 100);
+  const isBest = isSol || mate || uci === before.best;
+  let tag, why;
+  if (isBest && (loss < 0.03 || isSol)) {
+    const sac = !mate && before.win >= 0.35 && win >= 0.35 && before.win < 0.97 ? sacrifice(move) : null;
+    if (sac && !hangedBefore(move, sac.square)) { tag = 'brilliant'; why = 'Жертва, яка окупається: найкращий хід.'; }
+    else if (before.second != null && before.win - before.second > 0.18) { tag = 'great'; why = 'Єдиний сильний хід: інші суттєво гірші.'; }
+    else { tag = 'best'; why = 'Найкращий хід у позиції.'; }
+  } else {
+    tag = loss < 0.03 ? 'excellent' : loss < 0.05 ? 'good' : loss < 0.10 ? 'inacc' : loss < 0.20 ? 'mistake' : 'blunder';
+    why = loss < 0.05 ? 'Непоганий хід, але є сильніший.' : `Втрачено ${Math.round(loss * 100)}% шансів на перемогу.`;
+  }
+  z.grade = {tag, delta, why, move};
   draw();
 }
 function lpMove(move){
@@ -1296,9 +1333,11 @@ function lpMove(move){
   const uci = move.from + move.to + (move.promotion || '');
   // потрібний хід або будь-який мат
   const ok = uci === z.solution[z.step] || new Chess(move.after).isCheckmate();
+  const gid = ++z.gid; z.grade = null;
+  pzGrade(z, move, ok, gid);
   if (!ok) {
     z.wrong++; z.arrow = null;
-    z.msg = {kind:'no', title:'Не те', text:`${move.san} не підходить. Спробуй ще раз!`};
+    z.msg = {kind:'no', title:'Не те', text:`${move.san} не підходить — хід скасовано. Спробуй ще раз або натисни 💡.`};
     draw();
     return;
   }
@@ -1314,7 +1353,7 @@ function lpMove(move){
     z.step++; z.busy = false;
     if (z.step >= z.solution.length) { finishPuzzle(); return; }
     z.msg = {kind:'ok', title:'Правильно!', text:'Продовжуй: знайди наступний хід.'};
-    draw();
+    draw(); pzPrefetch();
   }, 650);
 }
 function finishPuzzle(){
@@ -1335,6 +1374,12 @@ function renderTutor(){
   else { title = `Хід ${z.solver === 'w' ? 'білих' : 'чорних'}`; text = 'Можеш знайти шлях до перемоги?'; }
   $('tTitle').textContent = title; $('tTitle').className = kind;
   $('tText').textContent = text;
+  if (z.grade) {
+    const g = document.createElement('div'); g.className = 'pzg';
+    g.innerHTML = badge(z.grade.tag) + `<b>${TAG[z.grade.tag][1]}</b><span class="${z.grade.delta >= 0 ? 'up' : 'dn'}">${z.grade.delta >= 0 ? '+' : ''}${z.grade.delta}%</span>`;
+    const w = document.createElement('span'); w.textContent = z.grade.why; g.appendChild(w);
+    $('tText').appendChild(g);
+  }
   const busy = !z || z.loading || z.error || z.done || z.busy;
   $('lpHint').disabled = busy; $('lpRetry').disabled = !z.data;
   $('lpHint').textContent = !z.stage ? '💡 Підказка' : z.stage === 1 ? '🎯 Фігура' : '➡ Хід';
@@ -1343,7 +1388,7 @@ function lpHint(){
   const z = lpz;
   if (!z || z.done || z.busy || z.loading || z.error) return;
   const exp = z.solution[z.step];
-  z.usedHint = true;
+  z.usedHint = true; z.grade = null; z.gid++;
   if (z.stage === 0) {
     const key = ['mateIn1','mateIn2','mateIn3','mateIn4','mateIn5','mate','backRankMate','smotheredMate','fork','pin','skewer','hangingPiece','discoveredAttack','trappedPiece','sacrifice','promotion','deflection','attraction','clearance','quietMove','zugzwang','endgame','crushing','advantage','equality'].find(k => z.themes.includes(k));
     z.msg = {kind:'hint', title:'💡 Підказка', text: z.step === 0 && key ? HINTS[key] : 'Знайди найсильніший наступний хід.'};
