@@ -190,11 +190,12 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <path d="M30 74l-3 5h8zM50 74l-3 5h8z" fill="#f2a31b"/></symbol></svg>
 <div id="top"><h3>Шаховий аналізатор</h3><button id="menuBtn" aria-label="Меню">☰</button></div>
 <div id="shade" hidden></div>
-<div id="menu" hidden><div class="mh">Меню <button id="mClose" aria-label="Закрити">✕</button></div><button id="mPuz">🧩 Задачі</button><button id="mStats">📊 Статистика</button></div>
+<div id="menu" hidden><div class="mh">Меню <button id="mClose" aria-label="Закрити">✕</button></div><button id="mPuz">🧩 Задачі</button><button id="mStats">📊 Статистика</button><button id="mSet">⚙️ Налаштування</button></div>
 <div id="tabs"><button id="tabMain" class="on">Аналіз</button><button id="tabHist">Минулі</button><button id="tabTheme">Дизайн</button></div>
 <div id="themes" hidden></div>
 <div id="history" hidden></div>
 <div id="statsBox" hidden></div>
+<div id="settingsBox" hidden></div>
 <div id="main">
 <p class="line hidepz"><input id="user" placeholder="Твій нік на chess.com" autocapitalize="off" autocorrect="off"> <button id="load">Мої партії</button></p>
 <div id="games" class="hidepz"></div>
@@ -230,6 +231,18 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
 
 const $ = id => document.getElementById(id);
+// ---- мова ----
+const lang = 'uk'; // інші мови не використовуються
+const T = (uk, en, fr) => lang === 'en' ? en : lang === 'fr' ? fr : uk;
+const LOCALE = () => ({uk:'uk-UA', en:'en-GB', fr:'fr-FR'})[lang];
+const PN = {uk:{p:'пішак',n:'кінь',b:'слон',r:'тура',q:'ферзь',k:'король'}, en:{p:'the pawn',n:'the knight',b:'the bishop',r:'the rook',q:'the queen',k:'the king'}, fr:{p:'le pion',n:'le cavalier',b:'le fou',r:'la tour',q:'la dame',k:'le roi'}};
+const PA = {uk:{p:'пішака',n:'коня',b:'слона',r:'туру',q:'ферзя',k:'короля'}, en:PN.en, fr:PN.fr};
+const PL = {uk:{p:'пішака',n:'коня',b:'слона',r:'туру',q:'ферзя',k:'короля'}, en:{p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'}, fr:{p:'pion',n:'cavalier',b:'fou',r:'tour',q:'dame',k:'roi'}};
+const NAMES = new Proxy({}, {get: (_, k) => PN[lang][k]});
+const ACC = new Proxy({}, {get: (_, k) => PA[lang][k]});
+const PLAIN = new Proxy({}, {get: (_, k) => PL[lang][k]});
+const evText = t => t === 'мат' ? T('мат','mate','mat') : t.startsWith('мат у') ? T(t, 'mate in ' + t.slice(6), 'mat en ' + t.slice(6)) : t;
+
 const BOOK = [
  'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O',
  'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6','e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5',
@@ -244,11 +257,13 @@ const BOOK = [
 // Дебютна база Lichess (CC0). Працює за ПОЗИЦІЄЮ, тому враховує і транспозиції
 const START_FEN = new Chess().fen();
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+const ECO = new Map(); // назва дебюту -> ECO-код
 let bookCache = null, fallback = null; // Map: позиція -> назва дебюту ('' якщо без назви)
 function parseOpenings(tsv, lines){
   for (const row of tsv.split('\n').slice(1)) {
-    const [, name, pgn] = row.trim().split('\t');
+    const [eco, name, pgn] = row.trim().split('\t');
     if (!pgn) continue;
+    ECO.set(name, eco);
     const list = pgn.split(/\s+/).filter(t => !/^\d+\./.test(t)).map(t => t.replace(/[+#!?]/g, ''));
     let line = '';
     list.forEach((mv, i) => {
@@ -294,15 +309,56 @@ async function loadBook(){
   } catch { return null; }
   return bookCache;
 }
+// ---- Lichess Opening Explorer (потрібен безкоштовний токен Lichess) ----
+const EXP_MASTERS = 5, EXP_ALL = 50; // скільки партій потрібно, щоб хід вважався теорією
+const explorer = {cache: new Map(), blockedUntil: 0, bad: false, chain: Promise.resolve(), error: ''};
+try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('chessExplorer')) || {})) explorer.cache.set(k, v); } catch {}
+const lichessToken = () => { try { return (localStorage.getItem('chessLichessToken') || '').trim(); } catch { return ''; } };
+function saveExplorerCache(){
+  try { localStorage.setItem('chessExplorer', JSON.stringify(Object.fromEntries([...explorer.cache].slice(-600)))); } catch {}
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+// Запити йдуть по черзі з паузою, щоб не впертися в ліміт Lichess
+function explore(fen){
+  const key = epd(fen);
+  if (explorer.cache.has(key)) return Promise.resolve(explorer.cache.get(key));
+  const token = lichessToken();
+  if (!token || explorer.bad || Date.now() < explorer.blockedUntil) return Promise.resolve(null);
+  const job = explorer.chain.then(async () => {
+    if (explorer.cache.has(key)) return explorer.cache.get(key);
+    const get = async path => {
+      const r = await fetch(`https://explorer.lichess.ovh/${path}&fen=${encodeURIComponent(fen)}&moves=0&topGames=0&recentGames=0`,
+        {headers:{Authorization:'Bearer ' + token}, signal: AbortSignal.timeout(12000)});
+      await pause(250);
+      if (r.status === 401 || r.status === 403) { explorer.bad = true; explorer.error = 'token'; throw new Error('auth'); }
+      if (r.status === 429) { explorer.blockedUntil = Date.now() + 60000; explorer.error = 'limit'; throw new Error('limit'); }
+      if (!r.ok) throw new Error('http ' + r.status);
+      const d = await r.json();
+      return {games: d.white + d.draws + d.black, opening: d.opening};
+    };
+    const masters = await get('masters?x=1');
+    let games = masters.games, from = 'masters', opening = masters.opening, isBook = games >= EXP_MASTERS;
+    if (!isBook) {
+      const all = await get('lichess?speeds=blitz,rapid,classical');
+      games = all.games; from = 'lichess'; opening = all.opening || opening; isBook = games >= EXP_ALL;
+    }
+    const result = {book: isBook, games, from, name: opening?.name || '', eco: opening?.eco || ''};
+    explorer.cache.set(key, result);
+    return result;
+  }).catch(() => null);
+  explorer.chain = job;
+  return job;
+}
+
 const PIECES = 'https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/';
 const VAL = {p:1,n:3,b:3,r:5,q:9,k:100};
 for (const c of 'wb') for (const t of 'PNBRQK') new Image().src = PIECES + c + t + '.svg';
-const NAMES = {p:'пішак',n:'кінь',b:'слон',r:'тура',q:'ферзь',k:'король'};
-// [значок, назва, колір]
+// [значок, назва (залежить від мови), колір]
+const tg = (i, u, e, f, c) => ({0:i, get 1(){ return T(u, e, f); }, 2:c});
 const TAG = {
- brilliant:['!!','Блискучий хід','#16a69a'], great:['!','Чудовий хід','#4f86c6'], best:['★','Найкращий','#6a9f3a'],
- excellent:['👍\uFE0E','Відмінно','#7cab45'], good:['✓','Добре','#8aa876'], book:['📖\uFE0E','Теоретичний','#b8926a'],
- inacc:['?!','Неточність','#d9ac22'], mistake:['?','Помилка','#e58a3a'], miss:['✕','Упущена можливість','#e0655c'], blunder:['??','Зівок','#c93a2b']
+ brilliant:tg('!!','Блискучий хід','Brilliant','Brillant','#16a69a'), great:tg('!','Чудовий хід','Great move','Très bon coup','#4f86c6'), best:tg('★','Найкращий','Best','Meilleur','#6a9f3a'),
+ excellent:tg('👍\uFE0E','Відмінно','Excellent','Excellent','#7cab45'), good:tg('✓','Добре','Good','Bon','#8aa876'), book:tg('📖\uFE0E','Теоретичний','Book','Théorie','#b8926a'),
+ inacc:tg('?!','Неточність','Inaccuracy','Imprécision','#d9ac22'), mistake:tg('?','Помилка','Mistake','Erreur','#e58a3a'), miss:tg('✕','Упущена можливість','Missed chance','Occasion manquée','#e0655c'), blunder:tg('??','Зівок','Blunder','Gaffe','#c93a2b')
 };
 const badge = t => `<span class="badge" style="background:${TAG[t][2]}">${TAG[t][0]}</span>`;
 
@@ -312,8 +368,8 @@ let engine = null;
 function startEngine(){
   return new Promise((resolve, reject) => {
     const w = new Worker('stockfish-19-lite-single.js');
-    const timer = setTimeout(() => reject(new Error('рушій не відповідає')), 30000);
-    w.onerror = () => reject(new Error('не знайдено файли stockfish'));
+    const timer = setTimeout(() => reject(new Error(T('рушій не відповідає', 'the engine is not responding', 'le moteur ne répond pas'))), 30000);
+    w.onerror = () => reject(new Error(T('не знайдено файли stockfish', 'Stockfish files not found', 'fichiers Stockfish introuvables')));
     w.onmessage = e => { if (String(e.data) === 'uciok') { clearTimeout(timer); w.postMessage('setoption name MultiPV value 2'); resolve(w); } };
     w.postMessage('uci');
   });
@@ -385,7 +441,6 @@ function san(fen, uci){
   catch { return uci; }
 }
 
-const ACC = {p:'пішака', n:'коня', b:'слона', r:'туру', q:'ферзя', k:'короля'};
 const BAD = ['inacc', 'mistake', 'miss', 'blunder'];
 const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 const vmove = (fen, uci) => {
@@ -395,33 +450,35 @@ const vmove = (fen, uci) => {
 // Що робить хід
 function doing(v){
   if (!v) return '';
-  if (v.san.startsWith('O-O')) return 'рокірується, ховаючи короля';
+  if (v.san.startsWith('O-O')) return T('рокірується, ховаючи короля', 'castles, tucking the king to safety', 'roque pour mettre le roi à l’abri');
   const out = [];
-  if (v.captured) out.push(`забирає ${ACC[v.captured]} на ${v.to}`);
-  if (v.promotion) out.push(`перетворює пішака на ${ACC[v.promotion]}`);
-  if (v.san.includes('#')) out.push('ставить мат');
-  else if (v.san.includes('+')) out.push('ставить шах');
+  if (v.captured) out.push(T(`забирає ${ACC[v.captured]} на ${v.to}`, `captures ${ACC[v.captured]} on ${v.to}`, `prend ${ACC[v.captured]} en ${v.to}`));
+  if (v.promotion) out.push(T(`перетворює пішака на ${ACC[v.promotion]}`, `promotes the pawn to a ${PLAIN[v.promotion]}`, `promeut le pion en ${PLAIN[v.promotion]}`));
+  if (v.san.includes('#')) out.push(T('ставить мат', 'delivers checkmate', 'donne mat'));
+  else if (v.san.includes('+')) out.push(T('ставить шах', 'gives check', 'donne échec'));
   if (!out.length) {
     const home = v.from[1] === (v.color === 'w' ? '1' : '8');
-    if ((v.piece === 'n' || v.piece === 'b') && home) out.push(`розвиває ${ACC[v.piece]} на ${v.to}`);
-    else if (v.piece === 'p' && ['d4','e4','d5','e5'].includes(v.to)) out.push('займає центр');
-    else if (v.piece === 'p') out.push(`просуває пішака на ${v.to}`);
-    else out.push(`${NAMES[v.piece]} іде на ${v.to}`);
+    if ((v.piece === 'n' || v.piece === 'b') && home) out.push(T(`розвиває ${ACC[v.piece]} на ${v.to}`, `develops ${ACC[v.piece]} to ${v.to}`, `développe ${ACC[v.piece]} en ${v.to}`));
+    else if (v.piece === 'p' && ['d4','e4','d5','e5'].includes(v.to)) out.push(T('займає центр', 'takes the center', 'occupe le centre'));
+    else if (v.piece === 'p') out.push(T(`просуває пішака на ${v.to}`, `pushes the pawn to ${v.to}`, `avance le pion en ${v.to}`));
+    else out.push(T(`${NAMES[v.piece]} іде на ${v.to}`, `${NAMES[v.piece]} goes to ${v.to}`, `${NAMES[v.piece]} va en ${v.to}`));
   }
-  return out.join(' і ');
+  return out.join(T(' і ', ' and ', ' et '));
 }
 // Як відповість суперник
 function replyText(fen, uci){
   const r = vmove(fen, uci);
   if (!r) return '';
-  if (r.san.includes('#')) return `${r.san} (мат)`;
-  if (r.captured) return `${r.san}, забираючи ${ACC[r.captured]}`;
-  if (r.san.includes('+')) return `${r.san} із шахом`;
+  if (r.san.includes('#')) return `${r.san} ${T('(мат)', '(mate)', '(mat)')}`;
+  if (r.captured) return T(`${r.san}, забираючи ${ACC[r.captured]}`, `${r.san}, capturing ${ACC[r.captured]}`, `${r.san}, prenant ${ACC[r.captured]}`);
+  if (r.san.includes('+')) return T(`${r.san} із шахом`, `${r.san} with check`, `${r.san} avec échec`);
   return r.san;
 }
 const isNum = e => /^[+-]/.test(e.text) || e.text === '0.00';
-const swing = (a, b) => isNum(a) && isNum(b) ? `Оцінка змінилась з ${a.text} на ${b.text}.` : '';
-const dispName = n => { const [f, ...r] = n.split(':'); return (UA[f] || f) + (r.length ? ':' + r.join(':') : ''); };
+const swing = (a, b) => isNum(a) && isNum(b) ? T(`Оцінка змінилась з ${a.text} на ${b.text}.`, `The evaluation changed from ${a.text} to ${b.text}.`, `L’évaluation passe de ${a.text} à ${b.text}.`) : '';
+const motifName = c => ({mate:T('мат','checkmate','mat'), fork:T('вилка','a fork','une fourchette'), pin:T('зв’язка','a pin','un clouage')})[c] || '';
+const FR_OPEN = {'Scotch Game':'Partie écossaise','Italian Game':'Partie italienne','Ruy Lopez':'Partie espagnole','Sicilian Defense':'Défense sicilienne','French Defense':'Défense française','Caro-Kann Defense':'Défense Caro-Kann','Scandinavian Defense':'Défense scandinave','Pirc Defense':'Défense Pirc','Modern Defense':'Défense moderne','Alekhine Defense':'Défense Alekhine','Philidor Defense':'Défense Philidor',"Petrov's Defense":'Défense Petrov','Russian Game':'Partie russe',"King's Gambit":'Gambit du roi',"King's Gambit Accepted":'Gambit du roi accepté',"King's Gambit Declined":'Gambit du roi refusé','Vienna Game':'Partie viennoise',"Bishop's Opening":'Ouverture du fou','Four Knights Game':'Partie des quatre cavaliers','Three Knights Opening':'Partie des trois cavaliers','Center Game':'Partie du centre','Danish Gambit':'Gambit danois','Ponziani Opening':'Ouverture Ponziani',"King's Pawn Game":'Partie du pion roi',"King's Knight Opening":'Ouverture du cavalier roi',"Queen's Pawn Game":'Partie du pion dame',"Queen's Gambit":'Gambit dame',"Queen's Gambit Accepted":'Gambit dame accepté',"Queen's Gambit Declined":'Gambit dame refusé','Slav Defense':'Défense slave','Semi-Slav Defense':'Défense semi-slave',"King's Indian Defense":'Défense est-indienne',"Queen's Indian Defense":'Défense ouest-indienne','Nimzo-Indian Defense':'Défense nimzo-indienne','Grünfeld Defense':'Défense Grünfeld','Benoni Defense':'Défense Benoni','Benko Gambit':'Gambit Benko','Dutch Defense':'Défense hollandaise','Catalan Opening':'Ouverture catalane','London System':'Système de Londres','Trompowsky Attack':'Attaque Trompowsky','English Opening':'Ouverture anglaise','Réti Opening':'Ouverture Réti','Zukertort Opening':'Ouverture Zukertort','Bird Opening':'Ouverture Bird','Indian Defense':'Défense indienne','Nimzowitsch Defense':'Défense Nimzowitsch','Owen Defense':'Défense Owen'};
+const dispName = n => { const [f, ...r] = n.split(':'); return (lang === 'uk' ? (UA[f] || f) : lang === 'fr' ? (FR_OPEN[f] || f) : f) + (r.length ? ':' + r.join(':') : ''); };
 
 // book: undefined, якщо позиції немає в базі; інакше назва дебюту ('' якщо без назви)
 function classify(i, book, prevTag){
@@ -438,7 +495,7 @@ function classify(i, book, prevTag){
   const okSac = sac && !hangedBefore(m, sac.square);
   let tag;
   if (book !== undefined) tag = 'book';
-  else if (okSac && legal > 1 && (isBest || loss < 0.02) && win >= 0.5 && before.win < 0.90 && !c.isCheckmate()) tag = 'brilliant';
+  else if (okSac && legal > 1 && (isBest || loss < 0.02) && before.win >= 0.35 && win >= 0.35 && before.win < 0.97 && !c.isCheckmate()) tag = 'brilliant';
   else if (isBest && onlyMove && legal > 1 && !recapture && before.win < 0.97) tag = 'great';
   else if (isBest) tag = 'best';
   else if (loss < 0.03) tag = 'excellent';
@@ -449,37 +506,57 @@ function classify(i, book, prevTag){
   else tag = 'blunder';
 
   const reply = after.best, replyV = vmove(m.after, reply), bestV = vmove(m.before, before.best);
-  const bestSan = bestV?.san || '', why = motif(m.before, before.best), mine = motif(m.before, uci);
+  const bestSan = bestV?.san || '', why = motifName(motif(m.before, before.best)), mine = motifName(motif(m.before, uci));
   const bestHow = bestV ? doing(bestV) : '';
-  const better = bestSan ? `Краще було ${bestSan}${bestHow ? ' — ' + bestHow : ''}${why ? ` (${why})` : ''}.` : '';
+  const alt = `${bestSan}${bestHow ? ' — ' + bestHow : ''}${why ? ` (${why})` : ''}`;
+  const better = bestSan ? T(`Краще було ${alt}.`, `Better was ${alt}.`, `Mieux valait ${alt}.`) : '';
   const did = doing(m);
   const hung = exchange(c, m.to) - (m.captured ? VAL[m.captured] : 0);
+  const mateBefore = before.win === 1 && before.text.startsWith('мат у'), mateAfter = after.win === 1 && after.text.startsWith('мат у');
   let text;
-  if (tag === 'book') text = `Теоретичний хід${book ? ': ' + dispName(book) : ''}. Цей хід добре відомий у дебютній теорії.`;
-  else if (c.isCheckmate()) text = 'Мат! Партію завершено.';
-  else if (tag === 'brilliant') text = `${cap(did)}, віддаючи ${ACC[sac.type]} на ${sac.square} (≈${sac.net} пішаків). Суперник може взяти фігуру, але позиція після цього лишається міцною: оцінка ${after.text}.`;
-  else if (tag === 'great') text = `${cap(did)}. Це єдиний сильний хід: будь-яке інше продовження втрачає щонайменше 10% шансів на перемогу.`;
-  else if (tag === 'best') text = `${cap(did)}.` + (mine ? ` Тут ${mine}.` : '')
-    + (before.win === 1 && before.text.startsWith('мат у') ? ' Веде до форсованого мату.' : ' Це перший вибір Stockfish.');
-  else if (tag === 'excellent' || tag === 'good') text = `${cap(did)}. ${tag === 'excellent' ? 'Майже ідеально' : 'Непогано'}, але точніше було ${bestSan}${bestHow ? ' — ' + bestHow : ''}${why ? ` (${why})` : ''}.`;
-  else {
+  if (tag === 'book') text = T(`Теоретичний хід${book ? ': ' + dispName(book) : ''}. Цей хід добре відомий у дебютній теорії.`,
+    `Book move${book ? ': ' + dispName(book) : ''}. This move is well known in opening theory.`,
+    `Coup théorique${book ? ' : ' + dispName(book) : ''}. Ce coup est bien connu de la théorie des ouvertures.`);
+  else if (c.isCheckmate()) text = T('Мат! Партію завершено.', 'Checkmate! The game is over.', 'Échec et mat ! La partie est terminée.');
+  else if (tag === 'brilliant') text = T(
+    `${cap(did)}, віддаючи ${ACC[sac.type]} на ${sac.square} (≈${sac.net} пішаків). Суперник може взяти фігуру, але позиція після цього лишається міцною: оцінка ${evText(after.text)}.`,
+    `${cap(did)}, giving up ${ACC[sac.type]} on ${sac.square} (≈${sac.net} pawns). The opponent can take the piece, but the position stays solid: evaluation ${evText(after.text)}.`,
+    `${cap(did)}, en sacrifiant ${ACC[sac.type]} en ${sac.square} (≈${sac.net} pions). L’adversaire peut prendre la pièce, mais la position reste solide : évaluation ${evText(after.text)}.`);
+  else if (tag === 'great') text = T(
+    `${cap(did)}. Це єдиний сильний хід: будь-яке інше продовження втрачає щонайменше 10% шансів на перемогу.`,
+    `${cap(did)}. This is the only strong move: any other continuation loses at least 10% of the winning chances.`,
+    `${cap(did)}. C’est le seul bon coup : toute autre suite fait perdre au moins 10 % des chances de gain.`);
+  else if (tag === 'best') text = `${cap(did)}.` + (mine ? T(` Тактика: ${mine}.`, ` Tactic: ${mine}.`, ` Tactique : ${mine}.`) : '')
+    + (mateBefore ? T(' Веде до форсованого мату.', ' Leads to a forced mate.', ' Mène à un mat forcé.') : T(' Це перший вибір Stockfish.', ' This is Stockfish’s top choice.', ' C’est le premier choix de Stockfish.'));
+  else if (tag === 'excellent' || tag === 'good') {
+    const ex = tag === 'excellent';
+    text = T(`${cap(did)}. ${ex ? 'Майже ідеально' : 'Непогано'}, але точніше було ${alt}.`,
+      `${cap(did)}. ${ex ? 'Almost perfect' : 'Not bad'}, but ${alt} was more precise.`,
+      `${cap(did)}. ${ex ? 'Presque parfait' : 'Pas mal'}, mais ${alt} était plus précis.`);
+  } else {
     const parts = [];
-    if (tag === 'miss') parts.push('Суперник щойно помилився, але цією можливістю не скористалися.');
-    const answer = replyV?.captured ? `: суперник відповідає ${replyText(m.after, reply)}` : '';
-    if (before.win === 1 && before.text.startsWith('мат у')) parts.push('Був форсований мат, але цей хід його втрачає.');
-    else if (after.win === 1 && after.text.startsWith('мат у')) parts.push(`Тепер суперник має форсований мат: ${replyText(m.after, reply)}.`);
-    else if (hung > 0) parts.push(`${cap(NAMES[m.promotion || m.piece])} на ${m.to} опиняється під ударом${answer}.`);
+    if (tag === 'miss') parts.push(T('Суперник щойно помилився, але цією можливістю не скористалися.', 'Your opponent just made an error, but the chance was missed.', 'L’adversaire vient de se tromper, mais l’occasion n’a pas été saisie.'));
+    const answer = replyV?.captured ? T(`: суперник відповідає ${replyText(m.after, reply)}`, `: the opponent replies ${replyText(m.after, reply)}`, ` : l’adversaire répond ${replyText(m.after, reply)}`) : '';
+    if (mateBefore) parts.push(T('Був форсований мат, але цей хід його втрачає.', 'There was a forced mate, but this move throws it away.', 'Il y avait un mat forcé, mais ce coup le laisse filer.'));
+    else if (mateAfter) parts.push(T(`Тепер суперник має форсований мат: ${replyText(m.after, reply)}.`, `Now the opponent has a forced mate: ${replyText(m.after, reply)}.`, `L’adversaire a maintenant un mat forcé : ${replyText(m.after, reply)}.`));
+    else if (hung > 0) parts.push(T(`${cap(NAMES[m.promotion || m.piece])} на ${m.to} опиняється під ударом${answer}.`, `${cap(NAMES[m.promotion || m.piece])} on ${m.to} comes under attack${answer}.`, `${cap(NAMES[m.promotion || m.piece])} en ${m.to} se retrouve sous attaque${answer}.`));
     else {
       const loose = looseSquare(m);
-      if (loose) parts.push(`Без захисту лишається ${NAMES[loose.type]} на ${loose.square}${answer}.`);
-      else if (replyV?.captured) parts.push(`Суперник отримує вигоду: ${replyText(m.after, reply)}.`);
-      else parts.push('Позиція погіршилась.');
+      if (loose) parts.push(T(`Без захисту лишається ${NAMES[loose.type]} на ${loose.square}${answer}.`, `${cap(NAMES[loose.type])} on ${loose.square} is left unprotected${answer}.`, `${cap(NAMES[loose.type])} en ${loose.square} reste sans protection${answer}.`));
+      else if (replyV?.captured) parts.push(T(`Суперник отримує вигоду: ${replyText(m.after, reply)}.`, `The opponent gains an advantage: ${replyText(m.after, reply)}.`, `L’adversaire en profite : ${replyText(m.after, reply)}.`));
+      else parts.push(T('Позиція погіршилась.', 'The position got worse.', 'La position s’est dégradée.'));
     }
     parts.push(swing(before, after), better);
     text = parts.filter(Boolean).join(' ');
   }
   const acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss * 100) - 3.1669 + 1));
-  return {tag, text, acc};
+  return {tag, text, acc, book: book === undefined ? null : book};
+}
+// Текст пояснення створюється заново, щоб відповідати вибраній мові
+function explain(i){
+  const x = info[i];
+  const book = x.book === undefined ? (x.tag === 'book' ? '' : undefined) : x.book === null ? undefined : x.book;
+  try { return classify(i, book, info[i-1]?.tag).text; } catch { return x.text || ''; }
 }
 
 const mean = list => list.length ? list.reduce((a, x) => a + x.acc, 0) / list.length : null;
@@ -515,21 +592,21 @@ function report(){
   const row = (label, a, mid, c, cls='') => `<tr class="${cls}"><td>${label}</td><td>${a}</td><td>${mid}</td><td>${c}</td></tr>`;
   const box = (v, cls) => `<span class="box ${cls}">${v}</span>`;
   const accW = accuracyFor(evals, moves, 'w'), accB = accuracyFor(evals, moves, 'b');
-  const fmt = a => a === null ? '—' : a.toFixed(1).replace('.', ',');
+  const fmt = a => a === null ? '—' : lang === 'en' ? a.toFixed(1) : a.toFixed(1).replace('.', ',');
   // Орієнтовний рейтинг за точністю (груба оцінка)
   const rating = a => a === null ? '—' : Math.max(100, Math.min(2800, Math.round(400 * Math.exp((a - 50) * 0.032) / 50) * 50));
   const color = (t, v) => `<span style="color:${TAG[t][2]};font-size:22px">${v}</span>`;
   const count = (l, t) => l.filter(x => x.tag === t).length;
   const isTactic = x => /[x+#]/.test(san(moves[x.i].before, evals[x.i].best));
   const phases = [
-    ['Дебют', x => x.i < 20],
-    ['Задачі з тактики', x => x.i >= 20 && isTactic(x)],
-    ['Стратегія', x => x.i >= 20 && !isTactic(x)]
+    [T('Дебют','Opening','Ouverture'), x => x.i < 20],
+    [T('Задачі з тактики','Tactics','Tactique'), x => x.i >= 20 && isTactic(x)],
+    [T('Стратегія','Strategy','Stratégie'), x => x.i >= 20 && !isTactic(x)]
   ];
-  return '<table>' + row('', 'Білі', '', 'Чорні') + row('Точність', box(fmt(accW), 'wb'), '', box(fmt(accB), 'bb'))
+  return '<table>' + row('', T('Білі','White','Blancs'), '', T('Чорні','Black','Noirs')) + row(T('Точність','Accuracy','Précision'), box(fmt(accW), 'wb'), '', box(fmt(accB), 'bb'))
     + Object.keys(TAG).map((t, n) => row(TAG[t][1], color(t, count(w, t)), badge(t), color(t, count(b, t)), n ? '' : 'sep')).join('')
-    + row('Рейтинг партії ≈', box(rating(accW), 'wb'), '', box(rating(accB), 'bb'), 'sep')
-    + '</table><h2>Розширена статистика</h2><table>'
+    + row(T('Рейтинг партії ≈','Game rating ≈','Niveau de la partie ≈'), box(rating(accW), 'wb'), '', box(rating(accB), 'bb'), 'sep')
+    + '</table><h2>' + T('Розширена статистика','Advanced stats','Statistiques avancées') + '</h2><table>'
     + phases.map(([label, f]) => row(label, grade(mean(w.filter(f))), '', grade(mean(b.filter(f))))).join('')
     + '</table>';
 }
@@ -561,12 +638,12 @@ function analyzeLive(){
       live = {before, after, depth};
       draw();
     }
-  }).catch(err => { engine = null; $('status').textContent = 'Помилка: ' + err.message; });
+  }).catch(err => { engine = null; $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message; });
 }
 
 // [назва, Skill Level, глибина]
-const LEVELS = [['Новачок',0,1], ['Легкий',0,5], ['Аматор',4,6], ['Середній',8,8], ['Сильний',12,10], ['Експерт',16,13], ['Максимальний',20,16]];
-const showLevel = () => $('levelName').textContent = LEVELS[$('level').value][0];
+const LEVELS = [['Новачок',0,1,'Beginner','Débutant'], ['Легкий',0,5,'Easy','Facile'], ['Аматор',4,6,'Amateur','Amateur'], ['Середній',8,8,'Medium','Moyen'], ['Сильний',12,10,'Strong','Fort'], ['Експерт',16,13,'Expert','Expert'], ['Максимальний',20,16,'Maximum','Maximum']];
+const showLevel = () => { const l = LEVELS[$('level').value]; $('levelName').textContent = T(l[0], l[3], l[4]); };
 
 // Під час гри: оцінюємо твій хід, двіжок відповідає, потім оцінюємо і його хід
 function engineMove(){
@@ -599,28 +676,28 @@ function engineMove(){
     game.push(reply);
     draw();
     await rate(reply);
-  }).catch(err => { engine = null; $('status').textContent = 'Помилка: ' + err.message; });
+  }).catch(err => { engine = null; $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message; });
 }
 
 function tagOf(m, res){
   const loss = Math.max(0, res.before.win - (1 - res.after.win));
   if (res.before.best === m.from + m.to + (m.promotion || '')) return 'best';
-  return loss <= 0.02 ? 'excellent' : loss <= 0.05 ? 'good' : loss <= 0.10 ? 'inacc' : loss <= 0.20 ? 'mistake' : 'blunder';
+  return loss < 0.03 ? 'excellent' : loss < 0.05 ? 'good' : loss < 0.09 ? 'inacc' : loss < 0.22 ? 'mistake' : 'blunder';
 }
 
 function moveReport(m){
-  const who = m.color === playing ? 'Твій хід' : 'Хід двіжка';
-  if (!m.res) return `${who} ${m.san}: аналізую...`;
+  const who = m.color === playing ? T('Твій хід','Your move','Votre coup') : T('Хід двіжка','Engine move','Coup du moteur');
+  if (!m.res) return `${who} ${m.san}: ${T('аналізую...','analyzing...','analyse...')}`;
   const tag = tagOf(m, m.res);
   return `${badge(tag)} <b>${who} ${m.san}: ${TAG[tag][1]}</b>`
-    + (tag === 'best' ? '' : `<br><small>Краще було ${san(m.before, m.res.before.best)}</small>`);
+    + (tag === 'best' ? '' : `<br><small>${T('Краще було','Better was','Mieux valait')} ${san(m.before, m.res.before.best)}</small>`);
 }
 
 function startPlay(){
   if (running) return;
   if (playing) line_ = line_.filter(m => m.old);
   const c = new Chess(shownFen());
-  if (!c.moves().length) { $('status').textContent = 'Тут партію вже закінчено, вибери іншу позицію.'; return; }
+  if (!c.moves().length) { $('status').textContent = T('Тут партію вже закінчено, вибери іншу позицію.', 'The game is already over here, pick another position.', 'La partie est déjà terminée ici, choisissez une autre position.'); return; }
   const side = c.turn();
   token++; live = null; selected = null;
   line_ = line_.map(m => ({...m, res:null, old:true}));
@@ -755,29 +832,29 @@ function draw(){
   }
   const played = playing ? line_.filter(m => !m.old) : [];
   $('gameMoves').innerHTML = played.map(m => `<span>${m.san} ${m.res ? badge(tagOf(m, m.res)) : '…'}</span>`).join('');
-  $('play').textContent = playing ? 'Почати заново з цієї позиції' : 'Продовжити грати з цієї позиції проти двіжка';
+  $('play').textContent = playing ? T('Почати заново з цієї позиції', 'Restart from this position', 'Recommencer depuis cette position') : T('Продовжити грати з цієї позиції проти двіжка', 'Keep playing from this position against the engine', 'Continuer à jouer contre le moteur depuis cette position');
   if (lpz) {
     renderTutor();
   } else if (puzzle) {
     $('comment').textContent = puzzle.text;
   } else if (playing) {
-    const state = c.isCheckmate() ? (c.turn() === playing ? 'Мат. Stockfish переміг.' : 'Мат! Ти переміг 🎉')
-      : c.isDraw() ? 'Нічия.' : c.turn() === playing ? 'Твоя черга ходити.' : 'Stockfish думає...';
+    const state = c.isCheckmate() ? (c.turn() === playing ? T('Мат. Stockfish переміг.', 'Checkmate. Stockfish wins.', 'Échec et mat. Stockfish gagne.') : T('Мат! Ти переміг 🎉', 'Checkmate! You win 🎉', 'Échec et mat ! Vous avez gagné 🎉'))
+      : c.isDraw() ? T('Нічия.', 'Draw.', 'Nulle.') : c.turn() === playing ? T('Твоя черга ходити.', 'Your turn.', 'À vous de jouer.') : T('Stockfish думає...', 'Stockfish is thinking...', 'Stockfish réfléchit...');
     $('comment').innerHTML = `<b>${state}</b>` + played.slice(-2).map(m => `<div style="margin-top:8px">${moveReport(m)}</div>`).join('')
-      + (last?.res ? `<small>Оцінка: ${last.res.after.text}</small>` : '');
+      + (last?.res ? `<small>${T('Оцінка','Evaluation','Évaluation')}: ${evText(last.res.after.text)}</small>` : '');
   } else if (own) {
-    if (!live) $('comment').textContent = `Твій хід ${last.san}. Stockfish думає...`;
+    if (!live) $('comment').textContent = T(`Твій хід ${last.san}. Stockfish думає...`, `Your move ${last.san}. Stockfish is thinking...`, `Votre coup ${last.san}. Stockfish réfléchit...`);
     else {
       const bestHere = san(last.before, live.before.best);
       const reply = san(last.after, live.after.best);
       $('comment').innerHTML = `<b>${badge(tag)} ${last.san}: ${TAG[tag][1]}</b><br>`
-        + (tag === 'best' ? '' : `Найкраще було ${bestHere}. `) + (reply ? `Далі найкраще ${reply}.` : 'Партію завершено.')
-        + `<br><small>Оцінка: ${live.after.text} (глибина ${live.depth})</small>`;
+        + (tag === 'best' ? '' : T(`Найкраще було ${bestHere}. `, `Best was ${bestHere}. `, `Le meilleur était ${bestHere}. `)) + (reply ? T(`Далі найкраще ${reply}.`, `Next best: ${reply}.`, `Ensuite le meilleur : ${reply}.`) : T('Партію завершено.', 'The game is over.', 'La partie est terminée.'))
+        + `<br><small>${T('Оцінка','Evaluation','Évaluation')}: ${evText(live.after.text)} (${T('глибина','depth','profondeur')} ${live.depth})</small>`;
     }
   } else if (cur && info[cur-1]) {
     const x = info[cur-1];
-    $('comment').innerHTML = `<b>${badge(x.tag)} ${last.san}: ${TAG[x.tag][1]}</b><br>${x.text}<small>Оцінка: ${evals[cur-1].text} → ${e.text}${BAD.includes(x.tag) ? '. Зеленою стрілкою показано кращий хід' : ''}</small>`;
-  } else $('comment').textContent = 'Початкова позиція. Стрілкою показано найкращий наступний хід.';
+    $('comment').innerHTML = `<b>${badge(x.tag)} ${last.san}: ${TAG[x.tag][1]}</b><br>${explain(cur-1)}<small>${x.tag === 'book' ? '' : `${T('Оцінка','Evaluation','Évaluation')}: ${evText(evals[cur-1].text)} → ${evText(e.text)}`}${BAD.includes(x.tag) ? T('. Зеленою стрілкою показано кращий хід', '. The green arrow shows the better move', '. La flèche verte montre le meilleur coup') : ''}</small>`;
+  } else $('comment').textContent = !info.length ? 'Привіт! Я твій тренер. Вибери партію або встав PGN і натисни «Аналізувати».' : T('Початкова позиція. Стрілкою показано найкращий наступний хід.', 'Starting position. The arrow shows the best next move.', 'Position de départ. La flèche montre le meilleur coup suivant.');
   document.querySelectorAll('#moves>span').forEach((s, i) => s.className = i === cur - 1 ? 'on' : '');
   popIfChanged($('comment'));
   popIfChanged(document.querySelector('#tutor .bubble'));
@@ -833,9 +910,12 @@ const UA = {
 };
 function showOpening(){
   const bk = bookCache || fallback;
-  let name = '';
-  if (bk && !lpz) for (const f of [...fens.slice(0, cur + 1), ...line_.map(m => m.after)]) name = bk.get(epd(f)) || name;
-  $('opening').textContent = name ? '📖 ' + dispName(name) : '';
+  let name = '', eco = '';
+  if (info.length && !lpz && !line_.length) {
+    for (let j = 0; j < cur && j < info.length; j++) if (info[j].book) { name = info[j].book; eco = info[j].eco || ''; }
+  } else if (bk && !lpz) for (const f of [...fens.slice(0, cur + 1), ...line_.map(m => m.after)]) name = bk.get(epd(f)) || name;
+  eco = eco || ECO.get(name) || '';
+  $('opening').textContent = name ? '📖 ' + (eco ? eco + ' · ' : '') + dispName(name) : '';
 }
 
 function renderResults(){
@@ -896,6 +976,20 @@ function showSaved(){
     box.appendChild(row);
   }
 }
+function showSettings(){
+  const has = !!lichessToken();
+  $('settingsBox').innerHTML = `<div class="stats"><b>⚙️ Налаштування</b>
+    <h4>Lichess Opening Explorer</h4>
+    <small>Для точнішого визначення теорії (ECO-код, назва дебюту, хід є в базі майстрів). Потрібен безкоштовний токен Lichess без жодних дозволів: lichess.org/account/oauth/token. Без токена використовується вбудована база.</small>
+    <input id="tokenIn" type="password" placeholder="lip_..." value="${lichessToken()}" autocomplete="off" style="width:100%;margin:8px 0;padding:12px;border-radius:12px;background:var(--bg);color:var(--text);border:1px solid var(--line)">
+    <div class="line"><button id="tokenSave" style="flex:1">Зберегти</button><button id="tokenDel" style="flex:1">Видалити</button></div>
+    <small>${has ? '✅ Токен збережено на цьому телефоні.' : 'Токен не задано.'}</small>
+    <h4>Дані</h4>
+    <div class="line"><button id="clearHist" style="flex:1">Очистити історію аналізів</button></div></div>`;
+  $('tokenSave').onclick = () => { try { localStorage.setItem('chessLichessToken', $('tokenIn').value.trim()); } catch {} explorer.bad = false; explorer.blockedUntil = 0; showSettings(); };
+  $('tokenDel').onclick = () => { try { localStorage.removeItem('chessLichessToken'); localStorage.removeItem('chessExplorer'); } catch {} explorer.cache.clear(); showSettings(); };
+  $('clearHist').onclick = () => { if (confirm('Видалити всі збережені аналізи?')) { writeSaved([]); showSettings(); } };
+}
 function showTab(tab){
   const pz = tab === 'puz';
   for (const [name, box, button] of [['main','main','tabMain'], ['history','history','tabHist'], ['themes','themes','tabTheme']]) {
@@ -903,6 +997,8 @@ function showTab(tab){
     $(button).className = tab === name ? 'on' : '';
   }
   $('statsBox').hidden = tab !== 'stats';
+  $('settingsBox').hidden = tab !== 'settings';
+  if (tab === 'settings') showSettings();
   $('menuBtn').className = pz || tab === 'stats' ? 'on' : '';
   $('menu').hidden = $('shade').hidden = true;
   if (tab === 'stats') { const l = readSaved(); $('statsBox').innerHTML = l.length ? statsHtml(l) : 'Статистика з’явиться після аналізу партій.'; }
@@ -985,7 +1081,7 @@ function motif(fen, uci){
   if (!uci || uci === '(none)') return '';
   let c, mv;
   try { c = new Chess(fen); mv = c.move({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4]}); } catch { return ''; }
-  if (c.isCheckmate()) return 'мат';
+  if (c.isCheckmate()) return 'mate';
   const parts = c.fen().split(' ');
   parts[1] = mv.color; parts[3] = '-';
   let targets = [];
@@ -995,8 +1091,8 @@ function motif(fen, uci){
       .filter(x => x.captured && VAL[x.captured] > VAL[mv.promotion || mv.piece]).map(x => x.to);
   } catch {}
   const count = new Set(targets).size + (c.isCheck() ? 1 : 0);
-  if (count >= 2 && exchange(c, mv.to) === 0) return 'вилка';
-  if (pins(c.board(), mv.to)) return 'зв’язка';
+  if (count >= 2 && exchange(c, mv.to) === 0) return 'fork';
+  if (pins(c.board(), mv.to)) return 'pin';
   return '';
 }
 function pins(board, square){
@@ -1326,48 +1422,73 @@ async function analyze(){
   if (running) return;
   let game;
   try { game = readPgn($('pgn').value); }
-  catch (err) { $('status').textContent = 'Не вдалося прочитати партію: ' + err.message; return; }
+  catch (err) { $('status').textContent = T('Не вдалося прочитати партію: ', 'Could not read the game: ', 'Impossible de lire la partie : ') + err.message; return; }
   const history = game.history({verbose:true});
-  if (!history.length) { $('status').textContent = 'У PGN немає ходів.'; return; }
+  if (!history.length) { $('status').textContent = T('У PGN немає ходів.', 'The PGN has no moves.', 'Le PGN ne contient aucun coup.'); return; }
   running = true; $('go').disabled = true;
   stopLive(); line_ = [];
   $('playBox').hidden = true;
   try {
     await queue;
-    $('status').textContent = 'Запускаю Stockfish...';
-    engine = engine || await startEngine();
     moves = history;
     fens = [moves[0].before, ...moves.map(m => m.after)];
     evals = []; info = []; cur = 0; $('moves').innerHTML = ''; $('summary').innerHTML = '';
-    const depth = +$('depth').value;
     $('prog').hidden = false;
+    // 1. Теорія: локальна база Lichess + (якщо є токен) Opening Explorer. Рушій для цих ходів не потрібен
+    $('status').textContent = T('Завантажую базу дебютів...', 'Loading the opening database...', 'Chargement de la base d’ouvertures...');
+    const book = await loadBook();
+    const bk = book || fallbackBook();
+    explorer.error = '';
+    const theory = [];
+    let inBook = moves[0].before === START_FEN, used = false;
+    for (let i = 0; i < moves.length; i++) {
+      const local = bk.get(epd(moves[i].after));
+      let ex = null;
+      if (inBook && lichessToken()) {
+        $('status').textContent = T(`Перевіряю дебют: хід ${i + 1}...`, `Checking the opening: move ${i + 1}...`, `Vérification de l’ouverture : coup ${i + 1}...`);
+        ex = await explore(moves[i].after);
+        if (ex) used = true;
+      }
+      const isBook = local !== undefined || !!ex?.book;
+      theory[i] = isBook ? {name: ex?.name || local || '', eco: ex?.eco || '', games: ex?.games} : null;
+      if (!isBook) inBook = false;
+    }
+    let firstReal = theory.findIndex(x => !x);
+    if (firstReal < 0) firstReal = moves.length;
+    // 2. Рушій: тільки для позицій після виходу з теорії
+    $('status').textContent = T('Запускаю Stockfish...', 'Starting Stockfish...', 'Démarrage de Stockfish...');
+    engine = engine || await startEngine();
+    const depth = +$('depth').value;
     for (let i = 0; i < fens.length; i++) {
       $('prog').firstChild.style.width = (i / fens.length * 100) + '%';
-      $('status').textContent = `Аналіз: ${i + 1} з ${fens.length}. Не згортай програму.`;
+      if (i < firstReal) { evals[i] = {win:.5, text:'0.00', best:null, second:null}; continue; }
+      $('status').textContent = T(`Аналіз: ${i + 1} з ${fens.length}. Не згортай програму.`, `Analysis: ${i + 1} of ${fens.length}. Keep the app open.`, `Analyse : ${i + 1} sur ${fens.length}. Ne fermez pas l’application.`);
       evals[i] = await evaluate(fens[i], depth);
     }
     $('prog').firstChild.style.width = '100%';
-    $('status').textContent = 'Завантажую базу дебютів...';
-    const book = await loadBook();
-    const bk = book || fallbackBook();
     let opening = '';
     moves.forEach((m, i) => {
-      const name = bk.get(epd(m.after));
-      if (name) opening = name;
-      info[i] = classify(i, name, info[i-1]?.tag);
+      const t = theory[i];
+      info[i] = classify(i, t ? t.name : undefined, info[i-1]?.tag);
+      if (t) { info[i].eco = t.eco; if (t.name) opening = t.name; }
     });
     renderResults();
     openingName = opening;
     saveAnalysis();
     setTimeout(() => $('prog').hidden = true, 400);
     $('board').scrollIntoView({block:'center', behavior:'smooth'});
-    $('status').textContent = 'Готово!' + (book ? '' : ' (повна база дебютів не завантажилась, перевір інтернет)');
+    const notes = [];
+    if (!book) notes.push(T('повна база дебютів не завантажилась, перевір інтернет', 'the full opening database did not load, check your connection', 'la base d’ouvertures complète n’a pas été chargée, vérifiez la connexion'));
+    if (explorer.error === 'token') notes.push(T('токен Lichess не підійшов, перевір його в налаштуваннях', 'the Lichess token was rejected, check it in Settings', 'le jeton Lichess a été refusé, vérifiez-le dans les réglages'));
+    if (explorer.error === 'limit') notes.push(T('Lichess обмежив запити, далі використано вбудовану базу', 'Lichess rate-limited the requests, the built-in database was used', 'Lichess a limité les requêtes, la base intégrée a été utilisée'));
+    if (!lichessToken()) notes.push(T('Opening Explorer вимкнено: додай токен Lichess у налаштуваннях', 'Opening Explorer is off: add a Lichess token in Settings', 'Opening Explorer désactivé : ajoutez un jeton Lichess dans les réglages'));
+    $('status').textContent = T('Готово!', 'Done!', 'Terminé !') + (notes.length ? ' (' + notes.join('; ') + ')' : '');
     running = false;
     draw();
   } catch (err) {
     engine = null;
     $('prog').hidden = true;
-    $('status').textContent = 'Помилка: ' + err.message;
+    $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message;
   }
   running = false; $('go').disabled = false;
 }
@@ -1420,6 +1541,7 @@ $('menuBtn').onclick = () => openMenu($('menu').hidden);
 $('shade').onclick = $('mClose').onclick = () => openMenu(false);
 $('mPuz').onclick = () => showTab('puz');
 $('mStats').onclick = () => showTab('stats');
+$('mSet').onclick = () => showTab('settings');
 $('lpHint').onclick = lpHint;
 $('lpNext').onclick = loadPuzzle;
 $('lpRetry').onclick = () => { if (lpz?.data) { line_ = []; selected = null; setupPuzzle(lpz.data); } };
