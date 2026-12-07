@@ -613,7 +613,7 @@ function report(){
 }
 
 // Власні ходи: line — список зроблених ходів поверх поточної позиції партії
-let pzPool = [], lastPzId = '';
+let lastPzId = '';
 let lpz = null, stash = null, lpToken = 0; // задачі з Lichess
 let playing = null; // колір, яким грає людина проти рушія
 let line_ = [], selected = null, live = null, token = 0, queue = Promise.resolve();
@@ -800,8 +800,7 @@ function draw(){
     if (name === selected) d.classList.add('sel');
     if (targets.includes(name)) d.classList.add('target');
     d.onclick = () => tap(name);
-    if (lpz?.grade) { if (name === lpz.grade.move.to) d.insertAdjacentHTML('beforeend', badge(lpz.grade.tag)); }
-    else if (last && name === last.to && tag) d.insertAdjacentHTML('beforeend', badge(tag));
+    if (last && name === last.to && tag) d.insertAdjacentHTML('beforeend', badge(tag));
     $('board').appendChild(d);
     squares[name] = {d, col: flipped ? 7 - f : f, row: flipped ? 7 - r : r};
   }
@@ -1264,27 +1263,25 @@ async function loadPuzzle(){
       const o = {signal: AbortSignal.timeout(15000), cache:'no-store'};
       return fetch(url, o); // токен тут не потрібен: з ним без дозволу puzzle:read Lichess відповідає 403
     };
-    const key = angle || 'mix';
-    pzPool = pzPool.filter(x => x.key === key);
-    let data = null;
-    if (pzPool.length) data = pzPool.shift().d;
-    else {
-      // пачка задач одразу: різноманітно і менше запитів
-      try {
-        const rb = await get('https://lichess.org/api/puzzle/batch/' + key + '?nb=30');
-        if (rb.ok) {
-          const list = ((await rb.json()).puzzles || []).filter(x => x.puzzle && x.game && x.puzzle.id !== lastPzId);
-          for (let k = list.length - 1; k > 0; k--) { const m = Math.floor(Math.random() * (k + 1)); [list[k], list[m]] = [list[m], list[k]]; }
-          pzPool = list.map(d => ({key, d}));
-          if (pzPool.length) data = pzPool.shift().d;
-        }
-      } catch {}
-      if (!data) {
-        const r = await get('https://lichess.org/api/puzzle/next' + (angle ? '?angle=' + angle : '') + (angle ? '&' : '?') + 't=' + Date.now());
-        if (!r.ok) throw new Error(r.status === 429 ? 'забагато запитів, зачекай хвилину' : 'Lichess відповів ' + r.status);
-        data = await r.json();
+    // анонімний запит без теми може щоразу віддавати ту саму задачу, тому
+    // для «будь-яких» випадково міняємо тему і не беремо ту, що вже була
+    const themes = [...$('angle').options].map(o => o.value).filter(Boolean);
+    let data = null, lastErr = '';
+    for (let n = 0; n < 4 && !data; n++) {
+      const a = angle || themes[Math.floor(Math.random() * themes.length)];
+      for (const auth of tok ? [true, false] : [false]) {
+        try {
+          const o = {signal: AbortSignal.timeout(15000), cache:'no-store'};
+          if (auth) o.headers = {Authorization:'Bearer ' + tok};
+          const r = await fetch('https://lichess.org/api/puzzle/next?angle=' + a + '&t=' + Date.now(), o);
+          if (!r.ok) { lastErr = r.status === 429 ? 'забагато запитів, зачекай хвилину' : 'Lichess відповів ' + r.status; if (r.status === 429) n = 9; continue; }
+          const d = await r.json();
+          if (d.puzzle.id === lastPzId && n < 3) continue;
+          data = d; break;
+        } catch (e) { lastErr = e.message; }
       }
     }
+    if (!data) throw new Error(lastErr || 'Lichess не відповів');
     lastPzId = data.puzzle.id;
     if (my !== lpToken || !stash) return;
     setupPuzzle(data);
@@ -1332,8 +1329,11 @@ function pzEval(fen){
 }
 function pzPrefetch(){ if (lpz && lpz.solution && !lpz.done) pzEval(shownFen()); }
 async function pzGrade(z, move, isSol, id){
-  const [before, after] = await Promise.all([pzEval(move.before), pzEval(move.after)]);
-  if (!before || !after || lpz !== z || z.gid !== id) return;
+  let before = null, after = null;
+  try {
+    [before, after] = await Promise.race([Promise.all([pzEval(move.before), pzEval(move.after)]), pause(15000).then(() => [null, null])]);
+  } catch {}
+  if (!before || !after || lpz !== z || z.gid !== id) return null;
   const uci = move.from + move.to + (move.promotion || '');
   const mate = new Chess(move.after).isCheckmate();
   const win = 1 - after.win;
@@ -1342,45 +1342,62 @@ async function pzGrade(z, move, isSol, id){
   const isBest = isSol || mate || uci === before.best;
   let tag, why;
   if (isBest && (loss < 0.03 || isSol)) {
-    const sac = !mate && before.win >= 0.35 && win >= 0.35 && before.win < 0.97 ? sacrifice(move) : null;
-    if (sac && !hangedBefore(move, sac.square)) { tag = 'brilliant'; why = 'Жертва, яка окупається: найкращий хід.'; }
-    else if (before.second != null && before.win - before.second > 0.18) { tag = 'great'; why = 'Єдиний сильний хід: інші суттєво гірші.'; }
-    else { tag = 'best'; why = 'Найкращий хід у позиції.'; }
+    // Блискучий хід: справжня жертва фігури (не пішака і не розмін), яка не була під боєм ще до ходу,
+    // позиція після неї лишається виграшною, і це не просто один із багатьох способів виграти
+    const sac = !mate ? sacrifice(move) : null;
+    const real = sac && sac.net >= 3 && !hangedBefore(move, sac.square)
+      && VAL[sac.type] > (move.captured ? VAL[move.captured] : 0)
+      && win >= 0.5 && before.win >= 0.3
+      && !(before.second != null && before.second >= 0.85)
+      && new Chess(move.before).moves().length > 1;
+    if (real) { tag = 'brilliant'; why = `Жертва: ${ACC[sac.type]} на ${sac.square} віддано заради сильної атаки.`; }
+    else if (!mate && before.second != null && before.win - before.second > 0.18) { tag = 'great'; why = 'Єдиний сильний хід: інші суттєво гірші.'; }
+    else { tag = 'best'; why = mate ? 'Мат!' : 'Найкращий хід у позиції.'; }
   } else {
     tag = loss < 0.03 ? 'excellent' : loss < 0.05 ? 'good' : loss < 0.10 ? 'inacc' : loss < 0.20 ? 'mistake' : 'blunder';
     why = loss < 0.05 ? 'Непоганий хід, але є сильніший.' : `Втрачено ${Math.round(loss * 100)}% шансів на перемогу.`;
   }
   z.grade = {tag, delta, why, move};
   draw();
+  return z.grade;
 }
 function lpMove(move){
   const z = lpz;
   if (!z || z.done || z.busy || z.loading || z.error) return;
   const uci = move.from + move.to + (move.promotion || '');
+  const mated = new Chess(move.after).isCheckmate();
   // потрібний хід або будь-який мат
-  const ok = uci === z.solution[z.step] || new Chess(move.after).isCheckmate();
-  const gid = ++z.gid; z.grade = null;
-  pzGrade(z, move, ok, gid);
-  if (!ok) {
-    z.wrong++; z.arrow = null;
-    z.msg = {kind:'no', title:'Не те', text:`${move.san} не підходить — хід скасовано. Спробуй ще раз або натисни 💡.`};
-    draw();
-    return;
-  }
-  line_.push(move); selected = null; z.arrow = null; z.msg = null; z.stage = 0; z.step++;
-  if (z.step >= z.solution.length || new Chess(move.after).isCheckmate()) { finishPuzzle(); return; }
-  z.busy = true;
-  z.msg = {kind:'ok', title:'Правильно!', text:'Суперник відповідає…'};
+  const ok = uci === z.solution[z.step] || mated;
+  const gid = ++z.gid;
+  z.grade = null; z.arrow = null; z.busy = true; selected = null;
+  const grading = pzGrade(z, move, ok, gid).catch(() => null);
+  // хід (навіть хибний) одразу показується на дошці, щоб було видно, що оцінюється
+  line_.push(move);
+  z.msg = ok ? {kind:'ok', title:'Правильно!', text:'Оцінюю хід…'} : {kind:'hint', title:'Оцінюю хід…', text:`${move.san}: перевіряю, наскільки він сильний.`};
   draw();
-  setTimeout(() => {
-    if (lpz !== z) return;
+  Promise.all([grading, pause(ok ? 900 : 1600)]).then(([g]) => {
+    if (lpz !== z || z.gid !== gid) return;
+    if (!ok) {
+      z.wrong++;
+      line_.pop(); // повертаємо позицію
+      const fine = g && ['best', 'great', 'brilliant', 'excellent'].includes(g.tag);
+      z.busy = false;
+      z.msg = fine
+        ? {kind:'hint', title:'Теж сильно, але не те', text:`${move.san} непоганий, проте в цій задачі є інше рішення. Хід скасовано: спробуй ще або натисни 💡.`}
+        : {kind:'no', title:'Не те', text:`${move.san} не підходить. Хід скасовано: спробуй ще раз або натисни 💡.`};
+      draw();
+      return;
+    }
+    z.stage = 0; z.step++;
+    if (z.step >= z.solution.length || mated) { finishPuzzle(); return; }
+    z.msg = {kind:'ok', title:'Правильно!', text:'Суперник відповідає…'};
     const r = z.solution[z.step];
     try { line_.push(new Chess(shownFen()).move({from:r.slice(0,2), to:r.slice(2,4), promotion:r[4]})); } catch {}
     z.step++; z.busy = false;
     if (z.step >= z.solution.length) { finishPuzzle(); return; }
     z.msg = {kind:'ok', title:'Правильно!', text:'Продовжуй: знайди наступний хід.'};
     draw(); pzPrefetch();
-  }, 650);
+  });
 }
 function finishPuzzle(){
   const z = lpz;
