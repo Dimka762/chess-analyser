@@ -613,6 +613,7 @@ function report(){
 }
 
 // Власні ходи: line — список зроблених ходів поверх поточної позиції партії
+let pzPool = [], lastPzId = '';
 let lpz = null, stash = null, lpToken = 0; // задачі з Lichess
 let playing = null; // колір, яким грає людина проти рушія
 let line_ = [], selected = null, live = null, token = 0, queue = Promise.resolve();
@@ -1260,17 +1261,31 @@ async function loadPuzzle(){
     const angle = $('angle').value;
     let tok = ''; try { tok = localStorage.getItem('chessLichessToken') || ''; } catch {}
     const get = async url => {
-      const o = {signal: AbortSignal.timeout(15000)};
-      if (tok) o.headers = {Authorization:'Bearer ' + tok};
-      return fetch(url, o);
+      const o = {signal: AbortSignal.timeout(15000), cache:'no-store'};
+      return fetch(url, o); // токен тут не потрібен: з ним без дозволу puzzle:read Lichess відповідає 403
     };
-    const next = 'https://lichess.org/api/puzzle/next' + (angle ? '?angle=' + angle : '');
-    let r;
-    try { r = await get(next); }
-    catch { await new Promise(ok => setTimeout(ok, 1500)); try { r = await get(next); } catch { r = await get('https://lichess.org/api/puzzle/daily'); } }
-    if (!r.ok && r.status !== 429) { try { const d = await get('https://lichess.org/api/puzzle/daily'); if (d.ok) r = d; } catch {} }
-    if (!r.ok) throw new Error(r.status === 429 ? 'забагато запитів, зачекай хвилину' : 'Lichess відповів ' + r.status);
-    const data = await r.json();
+    const key = angle || 'mix';
+    pzPool = pzPool.filter(x => x.key === key);
+    let data = null;
+    if (pzPool.length) data = pzPool.shift().d;
+    else {
+      // пачка задач одразу: різноманітно і менше запитів
+      try {
+        const rb = await get('https://lichess.org/api/puzzle/batch/' + key + '?nb=30');
+        if (rb.ok) {
+          const list = ((await rb.json()).puzzles || []).filter(x => x.puzzle && x.game && x.puzzle.id !== lastPzId);
+          for (let k = list.length - 1; k > 0; k--) { const m = Math.floor(Math.random() * (k + 1)); [list[k], list[m]] = [list[m], list[k]]; }
+          pzPool = list.map(d => ({key, d}));
+          if (pzPool.length) data = pzPool.shift().d;
+        }
+      } catch {}
+      if (!data) {
+        const r = await get('https://lichess.org/api/puzzle/next' + (angle ? '?angle=' + angle : '') + (angle ? '&' : '?') + 't=' + Date.now());
+        if (!r.ok) throw new Error(r.status === 429 ? 'забагато запитів, зачекай хвилину' : 'Lichess відповів ' + r.status);
+        data = await r.json();
+      }
+    }
+    lastPzId = data.puzzle.id;
     if (my !== lpToken || !stash) return;
     setupPuzzle(data);
   } catch (err) {
