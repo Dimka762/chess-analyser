@@ -365,43 +365,117 @@ const TAG = {
 };
 const badge = t => `<span class="badge" style="background:${TAG[t][2]}">${TAG[t][0]}</span>`;
 
-let fens = [new Chess().fen()], moves = [], evals = [], info = [], cur = 0, flipped = false, running = false;
+let fens = [new Chess().fen()], moves = [], evals = [], info = [], cur = 0, flipped = false, running = false, cancelAnalysis = false;
 let engine = null;
+
+function killEngine(){
+  if (!engine) return;
+  try { engine.onmessage = engine.onerror = engine.onmessageerror = null; engine.terminate(); } catch {}
+  engine = null;
+}
 
 function startEngine(){
   return new Promise((resolve, reject) => {
-    const w = new Worker('stockfish-19-lite-single.js');
-    const timer = setTimeout(() => reject(new Error(T('рушій не відповідає', 'the engine is not responding', 'le moteur ne répond pas'))), 30000);
-    w.onerror = () => reject(new Error(T('не знайдено файли stockfish', 'Stockfish files not found', 'fichiers Stockfish introuvables')));
-    w.onmessage = e => { if (String(e.data) === 'uciok') { clearTimeout(timer); w.postMessage('setoption name MultiPV value 2'); resolve(w); } };
+    let w;
+    try { w = new Worker('stockfish-19-lite-single.js'); }
+    catch (err) { reject(err); return; }
+    let settled = false;
+    const fail = msg => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { w.onmessage = w.onerror = w.onmessageerror = null; w.terminate(); } catch {}
+      reject(new Error(msg));
+    };
+    const timer = setTimeout(() => fail(T('рушій не відповідає', 'the engine is not responding', 'le moteur ne répond pas')), 30000);
+    w.onerror = () => fail(T('не знайдено файли stockfish', 'Stockfish files not found', 'fichiers Stockfish introuvables'));
+    w.onmessageerror = () => fail(T('помилка рушія', 'engine error', 'erreur du moteur'));
+    w.onmessage = e => {
+      const s = String(e.data).trim();
+      if (s === 'uciok') {
+        w.postMessage('setoption name Hash value 16');
+        w.postMessage('setoption name MultiPV value 2');
+        w.postMessage('isready');
+      } else if (s === 'readyok') {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        w.onmessage = w.onerror = w.onmessageerror = null;
+        resolve(w);
+      }
+    };
     w.postMessage('uci');
   });
 }
 
-// Оцінка позиції з боку того, хто ходить
-function evaluate(fen, depth){
+function syncEngine(w, newGame = false){
+  return new Promise((resolve, reject) => {
+    if (!w) return reject(new Error('no engine'));
+    let settled = false;
+    const finish = fn => val => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      w.onmessage = w.onerror = w.onmessageerror = null;
+      fn(val);
+    };
+    const ok = finish(resolve), fail = finish(reject);
+    const timer = setTimeout(() => fail(new Error('engine sync timeout')), 8000);
+    w.onerror = () => fail(new Error('engine crashed'));
+    w.onmessageerror = () => fail(new Error('engine message error'));
+    w.onmessage = e => { if (String(e.data).trim() === 'readyok') ok(); };
+    if (newGame) w.postMessage('ucinewgame');
+    w.postMessage('isready');
+  });
+}
+
+// Оцінка позиції з боку того, хто ходить (з лімітом часу на хід і захистом від зависання воркера)
+function evaluate(fen, depth, maxMs){
   const c = new Chess(fen);
-  if (c.isCheckmate()) return Promise.resolve({win:0, text:'мат', best:null});
-  if (c.isDraw()) return Promise.resolve({win:0.5, text:'0.00', best:null});
-  return new Promise(resolve => {
-    let score = {type:'cp', v:0}, second = null;
+  if (c.isCheckmate()) return Promise.resolve({win:0, text:'мат', best:null, second:null});
+  if (c.isDraw()) return Promise.resolve({win:0.5, text:'0.00', best:null, second:null});
+  const w = engine;
+  if (!w) return Promise.reject(new Error(T('рушій не запущено', 'engine not started', 'moteur non démarré')));
+  const softMs = maxMs ?? (depth <= 10 ? 4000 : depth <= 14 ? 7000 : 14000);
+  return new Promise((resolve, reject) => {
+    let score = null, boundScore = {type:'cp', v:0}, second = null, settled = false;
     const toWin = x => x.type === 'mate' ? (x.v > 0 ? 1 : 0) : 1 / (1 + Math.exp(-0.00368208 * x.v));
-    engine.onmessage = e => {
-      const s = String(e.data);
+    const finish = fn => val => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(softTimer);
+      clearTimeout(hardTimer);
+      w.onmessage = w.onerror = w.onmessageerror = null;
+      fn(val);
+    };
+    const ok = finish(resolve), fail = finish(reject);
+    const softTimer = setTimeout(() => { try { w.postMessage('stop'); } catch {} }, softMs);
+    const hardTimer = setTimeout(() => fail(new Error(T('рушій завис на позиції', 'engine timed out on position', 'le moteur s’est figé sur la position'))), softMs + 5000);
+    w.onerror = () => fail(new Error(T('збій рушія Stockfish', 'Stockfish worker crashed', 'plantage du moteur Stockfish')));
+    w.onmessageerror = () => fail(new Error(T('помилка рушія Stockfish', 'Stockfish message error', 'erreur du moteur Stockfish')));
+    w.onmessage = e => {
+      const s = String(e.data).trim();
       const m = s.match(/score (cp|mate) (-?\d+)/);
-      if (m && !/bound/.test(s)) {
-        if (/ multipv 2 /.test(s)) second = {type:m[1], v:+m[2]};
-        else score = {type:m[1], v:+m[2]};
+      if (m) {
+        const parsed = {type:m[1], v:+m[2]};
+        if (!/bound/.test(s)) {
+          if (/ multipv 2 /.test(s)) second = parsed;
+          else score = parsed;
+        } else if (!/ multipv 2 /.test(s)) {
+          boundScore = parsed;
+        }
       }
       if (s.startsWith('bestmove')) {
-        const win = toWin(score);
+        const sc = score || boundScore;
+        const win = toWin(sc);
         const sign = c.turn() === 'w' ? 1 : -1;
-        const text = score.type === 'mate' ? 'мат у ' + Math.abs(score.v) : (sign * score.v > 0 ? '+' : '') + (sign * score.v / 100).toFixed(2);
-        resolve({win, text, best:s.split(' ')[1], second: second ? toWin(second) : null});
+        const text = sc.type === 'mate' ? 'мат у ' + Math.abs(sc.v) : (sign * sc.v > 0 ? '+' : '') + (sign * sc.v / 100).toFixed(2);
+        const best = s.split(/\s+/)[1] || null;
+        ok({win, text, best: best === '(none)' ? null : best, second: second ? toWin(second) : null});
       }
     };
-    engine.postMessage('position fen ' + fen);
-    engine.postMessage('go depth ' + depth);
+    w.postMessage('position fen ' + fen);
+    w.postMessage('go depth ' + depth);
   });
 }
 
@@ -643,6 +717,7 @@ const shownFen = () => line_.length ? line_[line_.length - 1].after : fens[cur];
 
 function stopLive(){
   puzzle = null; $('promo').hidden = true; playing = null; token++; live = null; selected = null;
+  if (!running && engine) try { engine.postMessage('stop'); } catch {}
 }
 
 // Рушій рахує все глибше й оновлює оцінку; новий хід скасовує старий розрахунок
@@ -662,7 +737,7 @@ function analyzeLive(){
       live = {before, after, depth};
       draw();
     }
-  }).catch(err => { engine = null; $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message; });
+  }).catch(err => { killEngine(); $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message; });
 }
 
 // [назва, Skill Level, глибина]
@@ -692,15 +767,15 @@ function engineMove(){
     if (c.turn() === playing || !c.moves().length) return;
     const [, skill, depth] = LEVELS[$('level').value];
     engine.postMessage('setoption name Skill Level value ' + skill);
-    const {best} = await evaluate(fen, depth);
-    engine.postMessage('setoption name Skill Level value 20');
+    const {best} = await evaluate(fen, depth, 6000);
+    engine?.postMessage('setoption name Skill Level value 20');
     if (my !== token) return;
     const reply = c.moves({verbose:true}).find(m => m.from + m.to + (m.promotion || '') === best);
     if (!reply) return;
     game.push(reply);
     draw();
     await rate(reply);
-  }).catch(err => { engine = null; $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message; });
+  }).catch(err => { killEngine(); $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message; });
 }
 
 function tagOf(m, res){
@@ -1043,7 +1118,7 @@ function applyLang(){
   dOpts[0].textContent = T('Швидко', 'Fast', 'Rapide');
   dOpts[1].textContent = T('Нормально', 'Normal', 'Normal');
   dOpts[2].textContent = T('Глибоко (довго)', 'Deep (slow)', 'Profond (lent)');
-  $('go').textContent = T('Аналізувати', 'Analyze', 'Analyser');
+  $('go').textContent = running ? T('⏹ Стоп', '⏹ Stop', '⏹ Arrêter') : T('Аналізувати', 'Analyze', 'Analyser');
   $('playHead').textContent = T('🤖 Гра з двіжком', '🤖 Play vs engine', '🤖 Jouer contre le moteur');
   $('level').setAttribute('aria-label', T('Сила двіжка', 'Engine strength', 'Force du moteur'));
   $('lvlWeak').textContent = T('слабше', 'weaker', 'plus faible');
@@ -1316,9 +1391,9 @@ function tryPuzzle(move){
   queue = queue.then(async () => {
     if (puzzle !== task) return;
     engine = engine || await startEngine();
-    const after = await evaluate(move.after, 12);
+    const after = await evaluate(move.after, 12, 5000);
     finish(before.win - (1 - after.win) <= 0.03);
-  }).catch(() => { engine = null; finish(false); });
+  }).catch(() => { killEngine(); finish(false); });
 }
 function drawPuzzle(){
   $('puzzleBar').hidden = !puzzle;
@@ -1485,8 +1560,8 @@ function pzEval(fen){
   const pr = (queue = queue.then(async () => {
     engine = engine || await startEngine();
     engine.postMessage('setoption name Skill Level value 20');
-    return await evaluate(fen, 13);
-  })).catch(() => { engine = null; pzCache.delete(fen); return null; });
+    return await evaluate(fen, 13, 6000);
+  })).catch(() => { killEngine(); pzCache.delete(fen); return null; });
   pzCache.set(fen, pr);
   return pr;
 }
@@ -1710,17 +1785,26 @@ function statsHtml(list){
 }
 
 async function analyze(){
-  if (running) return;
+  if (running) {
+    cancelAnalysis = true;
+    if (engine) try { engine.postMessage('stop'); } catch {}
+    $('status').textContent = T('Зупиняю аналіз...', 'Stopping analysis...', 'Arrêt de l’analyse...');
+    return;
+  }
   let game;
   try { game = readPgn($('pgn').value); }
   catch (err) { $('status').textContent = T('Не вдалося прочитати партію: ', 'Could not read the game: ', 'Impossible de lire la partie : ') + err.message; return; }
   const history = game.history({verbose:true});
   if (!history.length) { $('status').textContent = T('У PGN немає ходів.', 'The PGN has no moves.', 'Le PGN ne contient aucun coup.'); return; }
-  running = true; $('go').disabled = true;
   stopLive(); line_ = [];
+  running = true; cancelAnalysis = false;
+  $('go').textContent = T('⏹ Стоп', '⏹ Stop', '⏹ Arrêter');
   $('playBox').hidden = true;
+  let wake = null;
+  try { wake = await navigator.wakeLock?.request('screen'); } catch {}
   try {
     await queue;
+    if (cancelAnalysis) throw new Error('__cancelled__');
     moves = history;
     fens = [moves[0].before, ...moves.map(m => m.after)];
     evals = []; info = []; cur = 0; $('moves').innerHTML = ''; $('summary').innerHTML = '';
@@ -1728,11 +1812,13 @@ async function analyze(){
     // 1. Теорія: локальна база Lichess + (якщо є токен) Opening Explorer. Рушій для цих ходів не потрібен
     $('status').textContent = T('Завантажую базу дебютів...', 'Loading the opening database...', 'Chargement de la base d’ouvertures...');
     const book = await loadBook();
+    if (cancelAnalysis) throw new Error('__cancelled__');
     const bk = book || fallbackBook();
     explorer.error = '';
     const theory = [];
     let inBook = moves[0].before === START_FEN, used = false;
     for (let i = 0; i < moves.length; i++) {
+      if (cancelAnalysis) throw new Error('__cancelled__');
       const local = bk.get(epd(moves[i].after));
       let ex = null;
       if (inBook && lichessToken()) {
@@ -1749,13 +1835,29 @@ async function analyze(){
     if (firstReal < 0) firstReal = moves.length;
     // 2. Рушій: тільки для позицій після виходу з теорії
     $('status').textContent = T('Запускаю Stockfish...', 'Starting Stockfish...', 'Démarrage de Stockfish...');
+    if (engine) {
+      try { await syncEngine(engine, true); }
+      catch { killEngine(); }
+    }
     engine = engine || await startEngine();
     const depth = +$('depth').value;
+    const perMoveMs = depth <= 10 ? 4000 : depth <= 14 ? 7000 : 14000;
     for (let i = 0; i < fens.length; i++) {
+      if (cancelAnalysis) throw new Error('__cancelled__');
       $('prog').firstChild.style.width = (i / fens.length * 100) + '%';
       if (i < firstReal) { evals[i] = {win:.5, text:'0.00', best:null, second:null}; continue; }
       $('status').textContent = T(`Аналіз: ${i + 1} з ${fens.length}. Не згортай програму.`, `Analysis: ${i + 1} of ${fens.length}. Keep the app open.`, `Analyse : ${i + 1} sur ${fens.length}. Ne fermez pas l’application.`);
-      evals[i] = await evaluate(fens[i], depth);
+      try {
+        evals[i] = await evaluate(fens[i], depth, perMoveMs);
+      } catch (e) {
+        if (cancelAnalysis) throw new Error('__cancelled__');
+        // Перезапускаємо воркер і повторюємо цю позицію на безпечній глибині
+        $('status').textContent = T(`Перезапускаю рушій (хід ${i + 1})...`, `Restarting engine (ply ${i + 1})...`, `Redémarrage du moteur (coup ${i + 1})...`);
+        killEngine();
+        engine = await startEngine();
+        evals[i] = await evaluate(fens[i], Math.min(depth, 10), 6000);
+      }
+      if (cancelAnalysis) throw new Error('__cancelled__');
     }
     $('prog').firstChild.style.width = '100%';
     let opening = '';
@@ -1778,11 +1880,23 @@ async function analyze(){
     running = false;
     draw();
   } catch (err) {
-    engine = null;
     $('prog').hidden = true;
-    $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message;
+    if (err.message === '__cancelled__') {
+      evals = []; info = [];
+      $('status').textContent = T('Аналіз зупинено.', 'Analysis stopped.', 'Analyse arrêtée.');
+      running = false;
+      draw();
+    } else {
+      killEngine();
+      $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message;
+    }
+  } finally {
+    try { await wake?.release(); } catch {}
+    running = false;
+    cancelAnalysis = false;
+    $('go').disabled = false;
+    $('go').textContent = T('Аналізувати', 'Analyze', 'Analyser');
   }
-  running = false; $('go').disabled = false;
 }
 
 // Відкриті дані chess.com: потрібен лише нік, без пароля
