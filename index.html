@@ -110,7 +110,7 @@ body{overflow-wrap:anywhere}
 #tabs button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:11px 2px;font-size:13.5px}
 #board{margin:16px 0}
 .rank,.file{z-index:3;pointer-events:none;font-size:clamp(8px,2.7vw,11px);font-weight:700;line-height:1}
-.sq .badge{top:-4px;right:-4px;width:44%;height:44%;font-size:clamp(8px,2.8vw,13px);line-height:1;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;border-radius:7px}
+.sq .badge{top:-4px;right:-4px;width:44%;height:44%;z-index:4;font-size:clamp(8px,2.8vw,13px);line-height:1;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;border-radius:7px}
 td{padding:9px 3px}td:first-child{font-size:15px;padding-right:6px}.box{min-width:62px;font-size:21px}
 #comment{overflow-wrap:anywhere}#comment small{display:block;margin-top:6px;color:var(--muted)}
 #tutor{display:flex;gap:12px;align-items:flex-end;margin:4px 0 12px}
@@ -136,16 +136,28 @@ button{white-space:nowrap;line-height:1.2}
 #tabs button{font-size:13px}
 .stats .row{flex-wrap:wrap}.stats small{white-space:normal}
 #top{position:relative}#top h3{margin-right:0}
-#menuBtn{position:absolute;right:0;top:-2px;width:44px;height:44px;padding:0;font-size:22px;background:var(--card);color:var(--text);border:1px solid var(--line)}
-#menuBtn.on{background:var(--accent);color:#14210a}
+#menuBtn{position:absolute;right:0;top:-2px;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--card);color:var(--text);border:1px solid var(--line)}
+#menuBtn svg{width:22px;height:22px}
+#menuBtn.on{background:var(--accent);color:#14210a;border-color:var(--accent)}
+:root[data-theme="blue"] #menuBtn.on{color:#04162e}
+:root[data-theme="white"] #menuBtn.on{color:#ffffff}
+:root[data-theme="violet"] #menuBtn.on{color:#1b0b36}
 #top h3::before{content:"♞\FE0E ";color:var(--accent)}
-#shade{position:fixed;inset:0;background:#0007;z-index:20}
-#menu{position:fixed;top:0;right:0;bottom:0;width:min(50vw,260px);min-width:200px;z-index:21;background:var(--card);border-left:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:8px;box-shadow:-10px 0 30px #0008;animation:slide .2s ease-out}
+#shade{position:fixed;inset:0;background:#0007;z-index:20;backdrop-filter:blur(2px)}
+#menu{position:fixed;top:0;right:0;bottom:0;width:min(74vw,272px);min-width:224px;z-index:21;background:var(--card);border-left:1px solid var(--line);padding:14px 10px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;box-shadow:-10px 0 30px #0008;animation:slide .2s ease-out}
 @keyframes slide{from{transform:translateX(100%)}to{transform:none}}
-#menu .mh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px;margin-bottom:6px}
-#mClose{width:36px;height:36px;padding:0;background:transparent;color:var(--text);border:1px solid var(--line)}
-#menu button{background:transparent;color:var(--text);text-align:left}
-:root[data-theme="white"] #menuBtn,:root[data-theme="white"] #menu button{color:#1c232d}
+#menu .mh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px;margin-bottom:8px;padding:0 4px}
+#mClose{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px}
+#mClose svg{width:18px;height:18px}
+#menu .mSep{height:1px;background:var(--line);margin:6px 4px;flex:none}
+#menu .mItem{display:flex;align-items:center;gap:11px;width:100%;padding:7px 9px;background:transparent;color:var(--text);text-align:left;border:1px solid transparent;border-radius:12px;font-size:14.5px;font-weight:600}
+#menu .mItem:active{background:var(--bg)}
+#menu .mItem.on{background:var(--bg);border-color:var(--accent)}
+#menu .mItem .mIco{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--bg);background:color-mix(in srgb,var(--ic,#8fbf52) 16%,transparent);color:var(--ic,#8fbf52)}
+#menu .mItem .mIco svg{width:18px;height:18px;display:block}
+#menu .mItem .mLbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-theme="white"] #menuBtn,:root[data-theme="white"] #menu .mItem,:root[data-theme="white"] #mClose{color:#1c232d}
+:root[data-theme="white"] #menu .mItem .mIco{background:color-mix(in srgb,var(--ic,#2f6fed) 14%,transparent)}
 #coachRow{display:flex;gap:10px;align-items:flex-end;margin:12px 0}
 #coachRow .av,#tutor .av{width:64px;height:64px;flex:none}#coachRow .av svg,#tutor .av svg{width:100%;height:100%}
 #coachRow #comment{flex:1;min-width:0;margin:0;background:#fff;color:#1d2530;border:0;border-radius:14px;padding:11px 14px;position:relative;min-height:60px}
@@ -399,7 +411,11 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 :root[data-theme="violet"] #voiceAuto.on{color:#1b0b36!important}
 
 /* Тренер компактно над дошкою + швидкий авто-пояснювач Gemini */
-#coachRow{margin:6px 0 8px}
+#setupBox{margin-bottom:4px}
+#anaTop{margin:0 0 6px}
+#anaTop button{padding:9px 10px;font-size:13.5px}
+#board{margin:8px 0!important}
+#coachRow{margin:4px 0 8px}
 #coachRow .av,#tutor .av{width:56px;height:56px}
 #coachRow #comment{padding:9px 12px;min-height:54px;font-size:14px;line-height:1.42}
 #coachRow #comment::before{bottom:14px}
@@ -414,6 +430,41 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 #aiAskRow{display:flex;gap:6px;margin:0 0 8px}
 #aiAskIn{flex:1;min-width:0;padding:10px 12px;border-radius:11px;background:var(--card);color:var(--text);border:1px solid var(--line);font-size:16px!important;outline:none}
 #aiAskIn:focus{border-color:#4285f4}
+
+
+/* ---- Аркадні анімації ходів (стиль Chess.com Arcade) + Конфетті ---- */
+#board.arcade .sq img{z-index:2}
+#board.arcade .sq.hl-w::before,#board.arcade .sq.hl-b::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:2px}
+#board.arcade .sq.hl-w::before{box-shadow:inset 0 0 0 3px #38c6ff,inset 0 0 10px rgba(56,198,255,.32);background:rgba(56,198,255,.09)}
+#board.arcade .sq.hl-w.hl-to::before{box-shadow:inset 0 0 0 3px #5cd3ff,inset 0 0 14px rgba(56,198,255,.45);background:rgba(56,198,255,.17)}
+#board.arcade .sq.hl-b::before{box-shadow:inset 0 0 0 3px #ff4d42,inset 0 0 10px rgba(255,77,66,.32);background:rgba(255,77,66,.09)}
+#board.arcade .sq.hl-b.hl-to::before{box-shadow:inset 0 0 0 3px #ff6359,inset 0 0 14px rgba(255,77,66,.45);background:rgba(255,77,66,.17)}
+.sq.capFlash::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:#ff4630;animation:fxCapFlash .48s cubic-bezier(.15,.85,.3,1) forwards}
+@keyframes fxCapFlash{0%{opacity:.95;box-shadow:inset 0 0 18px #fff8}35%{opacity:.82;background:#ff3b24}100%{opacity:0;background:#ff3b24}}
+.sq.chkFlash::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(255,55,40,.85) 0%,rgba(255,40,30,.35) 55%,transparent 80%);animation:fxChkFlash .65s ease-out forwards}
+@keyframes fxChkFlash{0%{opacity:1;transform:scale(.92)}40%{opacity:.95;transform:scale(1.04)}100%{opacity:0;transform:scale(1)}}
+#fxSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+#fxSvg .fxTrail{animation:fxTrailFade .38s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes fxTrailFade{0%{opacity:.95}45%{opacity:.78}100%{opacity:0}}
+#fxSvg .fxRing{transform-box:fill-box;transform-origin:center;animation:fxRingPop .36s cubic-bezier(.12,.8,.25,1) forwards}
+@keyframes fxRingPop{0%{opacity:.95;transform:scale(.25)}100%{opacity:0;transform:scale(1.85)}}
+#fxSvg .fxSpark{animation:fxSparkFly .38s cubic-bezier(.1,.85,.25,1) forwards}
+@keyframes fxSparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.2)}}
+.capGhost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;animation:fxCapGhost .3s cubic-bezier(.2,.85,.35,1) forwards}
+@keyframes fxCapGhost{0%{opacity:.95;transform:translate(0,0) scale(1) rotate(0deg);filter:brightness(1.5)}100%{opacity:0;transform:translate(var(--gx),var(--gy)) scale(.45) rotate(var(--gr));filter:brightness(2)}}
+#board.fxKick{animation:fxBoardKick .18s ease-out}
+@keyframes fxBoardKick{0%{transform:translate(0,0)}30%{transform:translate(var(--kx,0px),var(--ky,1.8px))}65%{transform:translate(calc(var(--kx,0px) * -.5),calc(var(--ky,1.8px) * -.5))}100%{transform:translate(0,0)}}
+#board.fxMate{animation:fxBoardMate .32s ease-out}
+@keyframes fxBoardMate{0%{transform:scale(1)}22%{transform:scale(1.015) translate(-2px,1.5px)}45%{transform:scale(1.01) translate(2px,-1.5px)}70%{transform:translate(-1px,1px)}100%{transform:scale(1) translate(0,0)}}
+#confettiBox{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#confettiBox .cft{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:cftFall var(--cd,2s) cubic-bezier(.2,.6,.35,1) var(--dl,0s) forwards}
+@keyframes cftFall{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}80%{opacity:1}100%{transform:translate3d(var(--cx,0px),102vh,0) rotate(var(--cr,540deg)) scale(.85);opacity:0}}
+.animRow{display:flex;gap:6px;margin:4px 0 8px}
+.animRow button{flex:1;padding:10px 4px;font-size:13px;background:var(--card);color:var(--text)!important;border:2px solid var(--line);border-radius:11px}
+.animRow button.on{border-color:var(--accent);background:var(--accent);color:#14210a!important}
+:root[data-theme="blue"] .animRow button.on{color:#04162e!important}
+:root[data-theme="white"] .animRow button.on{color:#ffffff!important}
+:root[data-theme="violet"] .animRow button.on{color:#1b0b36!important}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -432,9 +483,9 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <path d="M22 13l18-7 18 7-18 7z" fill="#22304a"/><path d="M30 17v6q10 5 20 0v-6" fill="#2d3f60"/>
 <path d="M58 13v10" stroke="#f2c230" stroke-width="2"/><circle cx="58" cy="25" r="2.3" fill="#f2c230"/>
 <path d="M30 74l-3 5h8zM50 74l-3 5h8z" fill="#f2a31b"/></symbol></svg>
-<div id="top"><h3>Шаховий аналізатор</h3><button id="menuBtn" aria-label="Меню">☰</button></div>
+<div id="top"><h3>Шаховий аналізатор</h3><button id="menuBtn" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div id="shade" hidden></div>
-<div id="menu" hidden><div class="mh"><span id="mTitle">Меню</span> <button id="mClose" aria-label="Закрити">✕</button></div><div id="mGoogle"></div><button id="mPlaySf">⚔️ Гра з SF</button><button id="mGuess">🎯 Вгадай хід</button><button id="mOpen">📖 Дебюти</button><button id="mEnd">♔ Ендшпілі</button><button id="mRush">🔥 Пазл Раш</button><button id="mViz">👁 Сліпі шахи</button><button id="mEdit">✏️ Редактор</button><button id="mPuz">🧩 Задачі</button><button id="mStats">📊 Статистика</button><button id="mSet">⚙️ Налаштування</button></div>
+<div id="menu" hidden><div class="mh"><span id="mTitle">Меню</span> <button id="mClose" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="mGoogle"></div><button id="mPlaySf" class="mItem"></button><button id="mGuess" class="mItem"></button><button id="mOpen" class="mItem"></button><button id="mEnd" class="mItem"></button><button id="mRush" class="mItem"></button><button id="mViz" class="mItem"></button><button id="mEdit" class="mItem"></button><button id="mPuz" class="mItem"></button><div class="mSep"></div><button id="mStats" class="mItem"></button><button id="mSet" class="mItem"></button></div>
 <div id="tabs"><button id="tabMain" class="on">Аналіз</button><button id="tabHist">Минулі</button><button id="tabTheme">Дизайн</button></div>
 <div id="themes" hidden></div>
 <div id="history" hidden></div>
@@ -448,12 +499,15 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <div id="statsBox" hidden></div>
 <div id="settingsBox" hidden></div>
 <div id="main">
-<div class="platRow hidepz"><button id="platCC" class="on">♟ Chess.com</button><button id="platLi">♞ Lichess</button></div>
-<p class="line hidepz"><input id="user" placeholder="Твій нік на chess.com" autocapitalize="off" autocorrect="off"> <button id="load">Мої партії</button></p>
-<div id="games" class="hidepz"></div>
-<textarea id="pgn" class="hidepz" placeholder="Встав сюди PGN партії"></textarea>
-<p class="line hidepz"><select id="depth"><option value="10">Швидко</option><option value="12" selected>Нормально</option><option value="18">Глибоко (довго)</option></select>
+<div id="setupBox" class="hidepz">
+<div class="platRow"><button id="platCC" class="on">♟ Chess.com</button><button id="platLi">♞ Lichess</button></div>
+<p class="line"><input id="user" placeholder="Твій нік на chess.com" autocapitalize="off" autocorrect="off"> <button id="load">Мої партії</button></p>
+<div id="games"></div>
+<textarea id="pgn" placeholder="Встав сюди PGN партії"></textarea>
+<p class="line"><select id="depth"><option value="10">Швидко</option><option value="12" selected>Нормально</option><option value="18">Глибоко (довго)</option></select>
 <button id="go">Аналізувати</button> <button id="flip">⇅</button></p>
+</div>
+<div id="anaTop" class="line hidepz" hidden><button id="pgnToggle" class="btnSec" style="flex:1">📄 Нова партія / PGN</button><button id="stopAna" class="btnDanger" style="flex:1" hidden>⏹ Стоп</button><button id="flipTop" class="btnSec">⇅</button></div>
 <div id="status" class="hidepz"></div>
 <div id="prog" class="hidepz" hidden><i></i></div>
 <div id="sfHead" hidden><span id="sfOppInfo">🤖 SF</span><span id="sfOppClk" class="sfClock">∞</span><span id="sfMyClk" class="sfClock">∞</span></div>
@@ -1013,7 +1067,9 @@ function report(){
 // Власні ходи: line — список зроблених ходів поверх поточної позиції партії
 let lastPzId = '';
 let lpz = null, op = null, eg = null, rush = null, sfGame = null, guess = null, stash = null, lpToken = 0;
-let pvOn = false, pvData = null, blindMode = false;
+let pvOn = false, pvData = null, blindMode = false, pgnOpen = false;
+let animMode = 'arcade'; try { const am = localStorage.getItem('chessAnimMode'); if (['arcade','classic','none'].includes(am)) animMode = am; } catch {}
+let confettiOn = true; try { if (localStorage.getItem('chessConfetti') === '0') confettiOn = false; } catch {}
 let voiceOn = false; try { voiceOn = localStorage.getItem('chessVoice') === '1'; } catch {}
 let drawMode = false, drawColor = '#2ecc71', userArrows = [], userCircles = new Map(), drawFenKey = '';
 let premove = null, pmSel = null;
@@ -1342,6 +1398,158 @@ function speakText(text, force = false){
   } catch {}
 }
 
+
+function setAnimMode(mode){
+  animMode = ['arcade','classic','none'].includes(mode) ? mode : 'arcade';
+  try { localStorage.setItem('chessAnimMode', animMode); } catch {}
+  scheduleCloudSync();
+  draw();
+}
+function setConfetti(on){
+  confettiOn = !!on;
+  try { localStorage.setItem('chessConfetti', confettiOn ? '1' : '0'); } catch {}
+  scheduleCloudSync();
+}
+function launchConfetti(){
+  if (!confettiOn) return;
+  const old = $('confettiBox'); if (old) old.remove();
+  const box = document.createElement('div');
+  box.id = 'confettiBox';
+  const cols = ['#38c6ff','#ff4d42','#f6d743','#4ade80','#a78bfa','#f97316','#f472b6'];
+  for (let i = 0; i < 44; i++) {
+    const p = document.createElement('i');
+    p.className = 'cft';
+    p.style.left = (Math.random() * 100).toFixed(1) + '%';
+    p.style.background = cols[i % cols.length];
+    p.style.setProperty('--cx', ((Math.random() - 0.5) * 160).toFixed(0) + 'px');
+    p.style.setProperty('--cr', ((Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540)).toFixed(0) + 'deg');
+    p.style.setProperty('--cd', (1.5 + Math.random() * 1.1).toFixed(2) + 's');
+    p.style.setProperty('--dl', (Math.random() * 0.25).toFixed(2) + 's');
+    if (i % 3 === 0) { p.style.width = '7px'; p.style.height = '7px'; p.style.borderRadius = '50%'; }
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 2900);
+}
+function castleRookPair(move){
+  if (!move) return null;
+  const s = move.san || '', fl = move.flags || '';
+  if (s.startsWith('O-O-O') || fl.includes('q')) return move.color === 'w' ? ['a1', 'd1'] : ['a8', 'd8'];
+  if (s.startsWith('O-O') || fl.includes('k')) return move.color === 'w' ? ['h1', 'f1'] : ['h8', 'f8'];
+  return null;
+}
+function slidePiece(el, sqEl, fromSq, toSq, arcade, isKnight){
+  if (!el || !fromSq || !toSq) return;
+  const dx = (fromSq.col - toSq.col) * 100;
+  const dy = (fromSq.row - toSq.row) * 100;
+  if (!dx && !dy) return;
+  if (sqEl) { sqEl.style.zIndex = '6'; setTimeout(() => { if (sqEl.style.zIndex === '6') sqEl.style.zIndex = ''; }, 260); }
+  if (arcade && el.animate) {
+    const midLift = isKnight ? -22 : -6;
+    const midScale = isKnight ? 1.18 : 1.08;
+    el.animate([
+      {transform: `translate(${dx}%, ${dy}%) scale(0.96)`},
+      {transform: `translate(${dx * 0.42}%, ${dy * 0.42 + midLift}%) scale(${midScale})`, offset: 0.48},
+      {transform: 'translate(0%, 0%) scale(1.06)', offset: 0.86},
+      {transform: 'translate(0%, 0%) scale(1)'}
+    ], {duration: isKnight ? 235 : 205, easing: 'cubic-bezier(.22, 1, .36, 1)'});
+  } else {
+    el.style.transform = `translate(${dx}%, ${dy}%)`;
+    el.getBoundingClientRect();
+    el.style.transition = 'transform .2s ease-out';
+    el.style.transform = '';
+  }
+}
+function playArcadeEffects(last, squares, chessAfter){
+  const boardEl = $('board');
+  const fromSq = squares[last.from], toSq = squares[last.to];
+  if (!fromSq || !toSq) return;
+  const isW = last.color === 'w';
+  const mainCol = isW ? '#38c6ff' : '#ff4d42';
+  const coreCol = isW ? '#d4f4ff' : '#ffd4cf';
+  const x1 = fromSq.col * 10 + 5, y1 = fromSq.row * 10 + 5;
+  const x2 = toSq.col * 10 + 5, y2 = toSq.row * 10 + 5;
+  const gid = 'fxG' + Math.floor(Math.random() * 1e6);
+  let svgParts = `<defs>
+    <linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
+      <stop offset="0%" stop-color="${mainCol}" stop-opacity="0"/>
+      <stop offset="40%" stop-color="${mainCol}" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="${mainCol}" stop-opacity="0.92"/>
+    </linearGradient>
+    <filter id="${gid}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+  </defs>`;
+  // Світловий шлейф за фігурою (як у Chess.com Arcade)
+  svgParts += `<g class="fxTrail">
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#${gid})" stroke-width="6.4" stroke-linecap="round" filter="url(#${gid}b)"/>
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#${gid})" stroke-width="3.6" stroke-linecap="round"/>
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${coreCol}" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+  </g>`;
+  // Додатковий шлейф для тури при рокіровці
+  const cr = castleRookPair(last);
+  if (cr && squares[cr[0]] && squares[cr[1]]) {
+    const rx1 = squares[cr[0]].col * 10 + 5, ry1 = squares[cr[0]].row * 10 + 5;
+    const rx2 = squares[cr[1]].col * 10 + 5, ry2 = squares[cr[1]].row * 10 + 5;
+    svgParts += `<g class="fxTrail" opacity=".72">
+      <line x1="${rx1}" y1="${ry1}" x2="${rx2}" y2="${ry2}" stroke="${mainCol}" stroke-width="4.2" stroke-linecap="round" opacity=".55"/>
+      <line x1="${rx1}" y1="${ry1}" x2="${rx2}" y2="${ry2}" stroke="${coreCol}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+    </g>`;
+  }
+  // Ефект взяття: червоно-помаранчевий спалах, ударна хвиля, іскри, виліт збитої фігури і мікро-струс дошки
+  if (last.captured) {
+    const capSqName = (last.flags && last.flags.includes('e')) ? (last.to[0] + last.from[1]) : last.to;
+    const capSq = squares[capSqName] || toSq;
+    capSq.d.classList.add('capFlash');
+    const cx = capSq.col * 10 + 5, cy = capSq.row * 10 + 5;
+    svgParts += `<circle class="fxRing" cx="${cx}" cy="${cy}" r="4.5" fill="none" stroke="#fff3e0" stroke-width="1.5"/>`;
+    svgParts += `<circle class="fxRing" cx="${cx}" cy="${cy}" r="3.2" fill="none" stroke="#ff5733" stroke-width="2.2"/>`;
+    for (let s = 0; s < 8; s++) {
+      const ang = (s / 8) * Math.PI * 2 + 0.2;
+      const dist = 5.5 + (s % 2) * 3;
+      const sx = (Math.cos(ang) * dist).toFixed(1) + 'px';
+      const sy = (Math.sin(ang) * dist).toFixed(1) + 'px';
+      const sc = s % 2 ? '#ffe082' : '#ff5733';
+      svgParts += `<circle class="fxSpark" cx="${cx}" cy="${cy}" r="${s % 2 ? 1.15 : 1.45}" fill="${sc}" style="--sx:${sx};--sy:${sy}"/>`;
+    }
+    const vicColor = last.color === 'w' ? 'b' : 'w';
+    const ghost = document.createElement('img');
+    ghost.className = 'capGhost';
+    ghost.src = PIECES + vicColor + last.captured.toUpperCase() + '.svg';
+    const vx = toSq.col - fromSq.col, vy = toSq.row - fromSq.row;
+    const vlen = Math.hypot(vx, vy) || 1;
+    ghost.style.setProperty('--gx', (vx / vlen * 42).toFixed(0) + '%');
+    ghost.style.setProperty('--gy', (vy / vlen * 42 - 18).toFixed(0) + '%');
+    ghost.style.setProperty('--gr', ((vx >= 0 ? 1 : -1) * 28) + 'deg');
+    capSq.d.appendChild(ghost);
+    setTimeout(() => ghost.remove(), 340);
+    boardEl.classList.remove('fxKick');
+    boardEl.style.setProperty('--kx', (vx / vlen * 1.8).toFixed(1) + 'px');
+    boardEl.style.setProperty('--ky', (vy / vlen * 1.8).toFixed(1) + 'px');
+    boardEl.getBoundingClientRect();
+    boardEl.classList.add('fxKick');
+  }
+  // Шах / Мат: червоне сяйво на королі + струс дошки при маті
+  const sanStr = last.san || '';
+  if (sanStr.includes('+') || sanStr.includes('#')) {
+    const kColor = chessAfter.turn();
+    const bArr = chessAfter.board();
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+      const p = bArr[r][f];
+      if (p && p.type === 'k' && p.color === kColor) {
+        const kSq = squares['abcdefgh'[f] + (8 - r)];
+        if (kSq) kSq.d.classList.add('chkFlash');
+      }
+    }
+    if (sanStr.includes('#')) {
+      boardEl.classList.remove('fxKick', 'fxMate');
+      boardEl.getBoundingClientRect();
+      boardEl.classList.add('fxMate');
+    }
+  }
+  boardEl.insertAdjacentHTML('beforeend', `<svg id="fxSvg" viewBox="0 0 80 80">${svgParts}</svg>`);
+  const fxEl = boardEl.querySelector('#fxSvg');
+  setTimeout(() => { if (fxEl && fxEl.parentNode === boardEl) fxEl.remove(); }, 460);
+}
+
 function playMoveSound(move){
   const key = move ? move.from + move.to + move.after : '';
   if (key === soundKey) return;
@@ -1359,11 +1567,21 @@ function playMoveSound(move){
 function draw(){
   showOpening();
   const inSpecial = !!lpz || !!op || !!eg || !!rush || !!sfGame || !!guess;
+  const hasSession = running || info.length > 0 || line_.length > 0 || !!playing || !!puzzle;
+  $('setupBox').hidden = inSpecial || (hasSession && !pgnOpen);
+  $('anaTop').hidden = inSpecial || !hasSession;
+  $('pgnToggle').hidden = running;
+  $('stopAna').hidden = !running;
+  $('pgnToggle').textContent = pgnOpen
+    ? T('✕ Сховати PGN', '✕ Hide PGN', '✕ Masquer PGN')
+    : T('📄 Нова партія / PGN', '📄 New game / PGN', '📄 Nouvelle partie / PGN');
+  $('coachRow').hidden = inSpecial || !hasSession;
   const curFenNow = shownFen();
   const fenChanged = curFenNow !== drawFenKey;
   if (fenChanged) { drawFenKey = curFenNow; userArrows = []; userCircles.clear(); cancelAutoAi(); $('aiAskRow').hidden = true; }
   $('micToggle').classList.toggle('on', voiceRec.active);
   $('playBox').hidden = (!info.length && fens[0] === START_FEN) || running || inSpecial;
+  $('board').classList.toggle('arcade', animMode === 'arcade');
   $('board').classList.toggle('blind', blindMode);
   $('board').classList.toggle('drawing', drawMode);
   $('drawBar').hidden = !drawMode;
@@ -1391,7 +1609,12 @@ function draw(){
     const p = board[r][f];
     const d = document.createElement('div');
     d.className = 'sq ' + ((r + f) % 2 ? 'd' : 'l');
-    if (last && (name === last.from || name === last.to)) d.classList.add('hl');
+    if (last && (name === last.from || name === last.to)) {
+      if (animMode === 'arcade') {
+        d.classList.add(last.color === 'w' ? 'hl-w' : 'hl-b');
+        if (name === last.to) d.classList.add('hl-to');
+      } else d.classList.add('hl');
+    }
     if (p) {
       const img = document.createElement('img');
       img.src = PIECES + p.color + p.type.toUpperCase() + '.svg';
@@ -1412,11 +1635,19 @@ function draw(){
   }
   const mv = fresh && last && squares[last.to] && squares[last.from];
   const pic = mv && squares[last.to].d.querySelector('img');
-  if (pic) {
-    pic.style.transform = `translate(${(squares[last.from].col - squares[last.to].col) * 100}%, ${(squares[last.from].row - squares[last.to].row) * 100}%)`;
-    pic.getBoundingClientRect();
-    pic.style.transition = 'transform .2s ease-out';
-    pic.style.transform = '';
+  if (pic && animMode !== 'none') {
+    const isArc = animMode === 'arcade';
+    slidePiece(pic, squares[last.to].d, squares[last.from], squares[last.to], isArc, last.piece === 'n');
+    const cr = castleRookPair(last);
+    if (cr && squares[cr[0]] && squares[cr[1]]) {
+      const rPic = squares[cr[1]].d.querySelector('img');
+      if (rPic) slidePiece(rPic, squares[cr[1]].d, squares[cr[0]], squares[cr[1]], isArc, false);
+    }
+    if (isArc) playArcadeEffects(last, squares, c);
+  }
+  if (fresh && last && (last.san || '').includes('#')) {
+    const isWinMate = (!sfGame && !playing && !eg) || (playing && c.turn() !== playing);
+    if (isWinMate) launchConfetti();
   }
   const arrows = [];
   if (sfGame) {}
@@ -1504,6 +1735,8 @@ function draw(){
       openingTxt: $('opening')?.textContent?.trim() || '',
       prefetchIdx: cur < moves.length ? cur : -1
     });
+  } else if (running) {
+    $('comment').innerHTML = `<b>⏳ ${T('Аналізую партію...', 'Analyzing game...', 'Analyse en cours...')}</b><br><small>${T('Stockfish розбирає ходи — зараз покажу оцінку і поясню кожен хід.', 'Stockfish is evaluating — I will explain every move in a moment.', 'Stockfish évalue — j’expliquerai chaque coup dans un instant.')}</small>`;
   } else $('comment').textContent = !info.length
     ? T('Привіт! Я твій тренер. Вибери партію або встав PGN і натисни «Аналізувати», а я розкажу про кожен хід.', 'Hi! I’m your coach. Pick a game or paste a PGN and tap “Analyze”, and I’ll walk you through every move.', 'Salut ! Je suis votre entraîneur. Choisissez une partie ou collez un PGN et cliquez sur « Analyser » pour que je commente chaque coup.')
     : (evals[0]?.best
@@ -1612,7 +1845,7 @@ function openSaved(item){
   if (running) return;
   const hist = readPgn(item.pgn).history({verbose:true});
   if (!hist.length) return;
-  stopLive(); line_ = [];
+  stopLive(); line_ = []; pgnOpen = false;
   $('pgn').value = item.pgn;
   moves = hist;
   fens = [moves[0].before, ...moves.map(m => m.after)];
@@ -1674,16 +1907,32 @@ function applyLang(){
   $('menuBtn').setAttribute('aria-label', T('Меню', 'Menu', 'Menu'));
   $('mTitle').textContent = T('Меню', 'Menu', 'Menu');
   $('mClose').setAttribute('aria-label', T('Закрити', 'Close', 'Fermer'));
-  $('mPlaySf').textContent = T('⚔️ Гра з SF', '⚔️ Play vs SF', '⚔️ Jouer vs SF');
-  $('mGuess').textContent = T('🎯 Вгадай хід', '🎯 Guess the Move', '🎯 Deviner le coup');
-  $('mOpen').textContent = T('📖 Дебюти', '📖 Openings', '📖 Ouvertures');
-  $('mEnd').textContent = T('♔ Ендшпілі', '♔ Endgames', '♔ Finales');
-  $('mRush').textContent = T('🔥 Пазл Раш', '🔥 Puzzle Rush', '🔥 Puzzle Rush');
-  $('mViz').textContent = T('👁 Сліпі шахи', '👁 Blindfold', '👁 Jeu à l’aveugle');
-  $('mEdit').textContent = T('✏️ Редактор', '✏️ Board Editor', '✏️ Éditeur');
-  $('mPuz').textContent = T('🧩 Задачі', '🧩 Puzzles', '🧩 Problèmes');
-  $('mStats').textContent = T('📊 Статистика', '📊 Statistics', '📊 Statistiques');
-  $('mSet').textContent = T('⚙️ Налаштування', '⚙️ Settings', '⚙️ Réglages');
+  const MENU_ICONS = {
+    mPlaySf: ['#4ade80', '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>'],
+    mGuess:  ['#f59e0b', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>'],
+    mOpen:   ['#38bdf8', '<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H9a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 0 2 20z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H15a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 1 22 20z"/>'],
+    mEnd:    ['#a78bfa', '<path d="M3 17.5h18l1-9.5-5.2 3.8L12 5 7.2 11.8 2 8z"/><path d="M4 21h16"/>'],
+    mRush:   ['#f97316', '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'],
+    mViz:    ['#2dd4bf', '<path d="M10.7 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.3 4.3"/><path d="M6.6 6.6A17.3 17.3 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/><path d="M3 3l18 18"/>'],
+    mEdit:   ['#f472b6', '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>'],
+    mPuz:    ['#8fbf52', '<path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57a2.4 2.4 0 0 1 0 3.4l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-3.41 0l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.46-.18.89-.53.97-1.02a1.03 1.03 0 0 0-.29-.88L2.7 13.7a2.4 2.4 0 0 1 0-3.4l1.53-1.53c.24-.24.58-.35.92-.3.52.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7a2.4 2.4 0 0 1 3.4 0l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.46.18-.89.53-.97 1.02Z"/>'],
+    mStats:  ['#60a5fa', '<path d="M3 20h18"/><rect x="4.5" y="12" width="3.5" height="8" rx="1"/><rect x="10.25" y="7.5" width="3.5" height="12.5" rx="1"/><rect x="16" y="3.5" width="3.5" height="16.5" rx="1"/>'],
+    mSet:    ['#94a3b8', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>']
+  };
+  const setM = (id, lbl) => {
+    const [col, path] = MENU_ICONS[id];
+    $(id).innerHTML = `<span class="mIco" style="--ic:${col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span><span class="mLbl">${lbl}</span>`;
+  };
+  setM('mPlaySf', T('Гра з SF', 'Play vs SF', 'Jouer vs SF'));
+  setM('mGuess', T('Вгадай хід', 'Guess the Move', 'Deviner le coup'));
+  setM('mOpen', T('Дебюти', 'Openings', 'Ouvertures'));
+  setM('mEnd', T('Ендшпілі', 'Endgames', 'Finales'));
+  setM('mRush', T('Пазл Раш', 'Puzzle Rush', 'Puzzle Rush'));
+  setM('mViz', T('Сліпі шахи', 'Blindfold', 'Jeu à l’aveugle'));
+  setM('mEdit', T('Редактор', 'Board Editor', 'Éditeur'));
+  setM('mPuz', T('Задачі', 'Puzzles', 'Problèmes'));
+  setM('mStats', T('Статистика', 'Statistics', 'Statistiques'));
+  setM('mSet', T('Налаштування', 'Settings', 'Réglages'));
   $('tabMain').textContent = T('Аналіз', 'Analysis', 'Analyse');
   $('tabHist').textContent = T('Минулі', 'History', 'Historique');
   $('tabTheme').textContent = T('Дизайн', 'Design', 'Design');
@@ -1695,6 +1944,7 @@ function applyLang(){
   dOpts[1].textContent = T('Нормально', 'Normal', 'Normal');
   dOpts[2].textContent = T('Глибоко (довго)', 'Deep (slow)', 'Profond (lent)');
   $('go').textContent = running ? T('⏹ Стоп', '⏹ Stop', '⏹ Arrêter') : T('Аналізувати', 'Analyze', 'Analyser');
+  $('stopAna').textContent = T('⏹ Стоп', '⏹ Stop', '⏹ Arrêter');
   $('playHead').textContent = T('🤖 Гра з двіжком', '🤖 Play vs engine', '🤖 Jouer contre le moteur');
   $('level').setAttribute('aria-label', T('Сила двіжка', 'Engine strength', 'Force du moteur'));
   $('lvlWeak').textContent = T('слабше', 'weaker', 'plus faible');
@@ -1933,6 +2183,8 @@ function showTab(tab){
   $('settingsBox').hidden = tab !== 'settings';
   if (tab === 'settings') showSettings();
   $('menuBtn').className = pz || opTab || egTab || rushTab || vizTab || edTab || sfTab || gTab || tab === 'stats' || tab === 'settings' ? 'on' : '';
+  const mTabMap = {playsf:'mPlaySf', guess:'mGuess', openings:'mOpen', endgames:'mEnd', rush:'mRush', viz:'mViz', editor:'mEdit', puz:'mPuz', stats:'mStats', settings:'mSet'};
+  for (const [k, id] of Object.entries(mTabMap)) $(id).classList.toggle('on', tab === k);
   $('menu').hidden = $('shade').hidden = true;
   if (tab === 'stats') { const l = readSaved(); $('statsBox').innerHTML = l.length ? statsHtml(l) : `<div class="stats">${T('Статистика з’явиться після аналізу партій.', 'Stats will appear after you analyze some games.', 'Les statistiques apparaîtront après l’analyse de vos parties.')}</div>`; }
   if (pz) enterLichess();
@@ -2050,6 +2302,17 @@ function showThemes(){
     pg.appendChild(b);
   }
   $('themes').appendChild(pSec);
+  const aSec = document.createElement('div'); aSec.className = 'designSec';
+  aSec.innerHTML = `<h4>⚡ ${T('Анімація ходів', 'Move animations', 'Animations des coups')}</h4>
+    <div class="animRow">
+      <button data-am="arcade" class="${animMode === 'arcade' ? 'on' : ''}">⚡ ${T('Аркада', 'Arcade', 'Arcade')}</button>
+      <button data-am="classic" class="${animMode === 'classic' ? 'on' : ''}">🎞 ${T('Звичайна', 'Classic', 'Classique')}</button>
+      <button data-am="none" class="${animMode === 'none' ? 'on' : ''}">🚫 ${T('Вимкн.', 'None', 'Aucune')}</button>
+    </div>
+    <button id="cftToggle" class="${confettiOn ? 'on' : ''}" style="justify-content:space-between;padding:10px 12px;font-size:14px"><span>🎉 ${T('Конфетті при перемозі / маті', 'Win / checkmate confetti', 'Confettis de victoire')}</span><b>${confettiOn ? T('Увімкнено ✓', 'On ✓', 'Activé ✓') : T('Вимкнено', 'Off', 'Désactivé')}</b></button>`;
+  aSec.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { setAnimMode(b.dataset.am); showThemes(); });
+  aSec.querySelector('#cftToggle').onclick = () => { setConfetti(!confettiOn); if (confettiOn) launchConfetti(); showThemes(); };
+  $('themes').appendChild(aSec);
   const box = document.createElement('div');
   box.className = 'coaches';
   box.innerHTML = `<h4>${T('Тренер', 'Coach', 'Entraîneur')}</h4>`;
@@ -2471,6 +2734,7 @@ function lpMove(move){
 function finishPuzzle(){
   const z = lpz;
   z.done = true; z.busy = false;
+  launchConfetti();
   const how = z.usedHint
     ? T('з підказкою', 'with a hint', 'avec un indice')
     : z.wrong
@@ -2600,10 +2864,12 @@ async function analyze(){
   catch (err) { $('status').textContent = T('Не вдалося прочитати партію: ', 'Could not read the game: ', 'Impossible de lire la partie : ') + err.message; return; }
   const history = game.history({verbose:true});
   if (!history.length) { $('status').textContent = T('У PGN немає ходів.', 'The PGN has no moves.', 'Le PGN ne contient aucun coup.'); return; }
-  stopLive(); line_ = [];
+  stopLive(); line_ = []; pgnOpen = false;
   running = true; cancelAnalysis = false;
   $('go').textContent = T('⏹ Стоп', '⏹ Stop', '⏹ Arrêter');
   $('playBox').hidden = true;
+  draw();
+  $('anaTop').scrollIntoView({block:'start', behavior:'smooth'});
   let wake = null;
   try { wake = await navigator.wakeLock?.request('screen'); } catch {}
   try {
@@ -2816,7 +3082,7 @@ async function analyze(){
     openingName = opening;
     saveAnalysis();
     setTimeout(() => $('prog').hidden = true, 400);
-    $('coachRow').scrollIntoView({block:'start', behavior:'smooth'});
+    $('anaTop').scrollIntoView({block:'start', behavior:'smooth'});
     const notes = [];
     if (!book) notes.push(T('повна база дебютів не завантажилась, перевір інтернет', 'the full opening database did not load, check your connection', 'la base d’ouvertures complète n’a pas été chargée, vérifiez la connexion'));
     if (explorer.error === 'token') notes.push(T('токен Lichess не підійшов, перевір його в налаштуваннях', 'the Lichess token was rejected, check it in Settings', 'le jeton Lichess a été refusé, vérifiez-le dans les réglages'));
@@ -2932,7 +3198,6 @@ async function loadGames(){
         flipped = !g.white;
         box.innerHTML = '';
         analyze();
-        $('status').scrollIntoView();
       };
       box.appendChild(b);
     }
@@ -2968,7 +3233,8 @@ function renderMenuGoogle(){
     </div>`;
     $('mGCard').onclick = () => showTab('settings');
   } else {
-    box.innerHTML = `<button id="mGLogin" style="width:100%;margin-bottom:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)!important">🔐 ${T('Увійти через Google', 'Sign in with Google', 'Connexion Google')}</button>`;
+    const gSvg = '<svg width="18" height="18" viewBox="0 0 48 48" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+    box.innerHTML = `<button id="mGLogin" style="display:flex;align-items:center;gap:9px;width:100%;margin-bottom:6px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text)!important;font-size:13.5px">${gSvg}<span>${T('Увійти через Google', 'Sign in with Google', 'Connexion Google')}</span></button>`;
     $('mGLogin').onclick = () => {
       if (!googleClientId()) {
         gAuth.status = T('Спочатку встав свій Google Client ID нижче (одноразове налаштування).', 'First paste your Google Client ID below (one-time setup).', 'Collez d’abord votre Google Client ID ci-dessous.');
@@ -3046,7 +3312,7 @@ function buildSyncPayload(){
     records: readRecords(),
     egDone: readEgDone(),
     prefs: {
-      theme, coach, lang, boardStyle, pieceSet,
+      theme, coach, lang, boardStyle, pieceSet, animMode, confettiOn,
       chessUser: (() => { try { return localStorage.getItem('chessUser') || ''; } catch { return ''; } })(),
       lichessUser: (() => { try { return localStorage.getItem('lichessUser') || ''; } catch { return ''; } })()
     }
@@ -3094,6 +3360,8 @@ function mergeSyncPayload(remote){
   if (remote.prefs?.lichessUser && !localStorage.getItem('lichessUser')) try { localStorage.setItem('lichessUser', remote.prefs.lichessUser); } catch {}
   if (remote.prefs?.boardStyle && !localStorage.getItem('chessBoardStyle')) setBoardStyle(remote.prefs.boardStyle);
   if (remote.prefs?.pieceSet && !localStorage.getItem('chessPieceSet')) setPieceSet(remote.prefs.pieceSet);
+  if (remote.prefs?.animMode && !localStorage.getItem('chessAnimMode')) setAnimMode(remote.prefs.animMode);
+  if (remote.prefs?.confettiOn != null && localStorage.getItem('chessConfetti') == null) setConfetti(remote.prefs.confettiOn);
   return buildSyncPayload();
 }
 
@@ -4152,6 +4420,7 @@ function checkEndgameOver(){
   const isDraw = c.isDraw();
   const success = (z.item.goal === 'win' && iWon) || (z.item.goal === 'draw' && (isDraw || iWon));
   if (success) {
+    launchConfetti();
     const d = readEgDone(); d[z.item.id] = Date.now(); writeEgDone(d); scheduleCloudSync();
     z.msg = {kind:'ok', title: iWon ? T('🏆 Мат! Ендшпіль пройдено!', '🏆 Checkmate! Endgame mastered!', '🏆 Mat ! Finale réussie !') : T('🤝 Нічия втримана! Ендшпіль пройдено!', '🤝 Draw held! Endgame mastered!', '🤝 Nulle tenue ! Finale réussie !'), text: T(`Рівень Stockfish: ${egElo} Elo. Спробуй підняти Elo або вибери наступний ендшпіль!`, `Stockfish level: ${egElo} Elo. Try higher Elo or pick the next endgame!`, `Niveau Stockfish : ${egElo} Elo. Essayez plus fort !`)};
   } else if (iLost) {
@@ -5347,6 +5616,7 @@ function checkSfOver(){
   if (c.isCheckmate()) {
     const res = c.turn() === 'w' ? '0-1' : '1-0';
     const won = c.turn() !== z.side;
+    if (won) launchConfetti();
     endSfGame(res, won ? T('🏆 Мат! Ти переміг Stockfish!', '🏆 Checkmate! You beat Stockfish!', '🏆 Mat ! Vous avez battu Stockfish !') : T('❌ Мат. Stockfish переміг.', '❌ Checkmate. Stockfish wins.', '❌ Mat. Stockfish gagne.'));
   } else {
     endSfGame('1/2-1/2', T('🤝 Нічия!', '🤝 Draw!', '🤝 Partie nulle !'));
@@ -5998,7 +6268,9 @@ renderMenuGoogle();
 showLevel();
 applyCoach();
 $('back').onclick = () => { if (running) return; stopLive(); line_ = []; draw(); };
-$('flip').onclick = () => { flipped = !flipped; draw(); };
+$('flip').onclick = $('flipTop').onclick = () => { flipped = !flipped; draw(); };
+$('pgnToggle').onclick = () => { pgnOpen = !pgnOpen; draw(); };
+$('stopAna').onclick = analyze;
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   if (running) return;
   const n = b.dataset.n;
