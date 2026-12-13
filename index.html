@@ -202,7 +202,7 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <p class="line hidepz"><input id="user" placeholder="Твій нік на chess.com" autocapitalize="off" autocorrect="off"> <button id="load">Мої партії</button></p>
 <div id="games" class="hidepz"></div>
 <textarea id="pgn" class="hidepz" placeholder="Встав сюди PGN партії"></textarea>
-<p class="line hidepz"><select id="depth"><option value="10">Швидко</option><option value="14" selected>Нормально</option><option value="18">Глибоко (довго)</option></select>
+<p class="line hidepz"><select id="depth"><option value="10">Швидко</option><option value="12" selected>Нормально</option><option value="18">Глибоко (довго)</option></select>
 <button id="go">Аналізувати</button> <button id="flip">⇅</button></p>
 <div id="status" class="hidepz"></div>
 <div id="prog" class="hidepz" hidden><i></i></div>
@@ -312,40 +312,35 @@ async function loadBook(){
   } catch { return null; }
   return bookCache;
 }
-// ---- Lichess Opening Explorer (потрібен безкоштовний токен Lichess) ----
-const EXP_MASTERS = 5, EXP_ALL = 50; // скільки партій потрібно, щоб хід вважався теорією
+// ---- Теорія у стилі Chess.com: ECO-база + Lichess Masters (без любительських зівків) ----
+const EXP_MASTERS = 10, EXP_SHARE = 0.01, MAX_BOOK_PLY = 26, BOOK_MAX_LOSS = 0.09;
+const EXPLORER_KEY = 'chessExplorerV2';
 const explorer = {cache: new Map(), blockedUntil: 0, bad: false, chain: Promise.resolve(), error: ''};
-try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('chessExplorer')) || {})) explorer.cache.set(k, v); } catch {}
+try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(EXPLORER_KEY)) || {})) explorer.cache.set(k, v); } catch {}
 const lichessToken = () => { try { return (localStorage.getItem('chessLichessToken') || '').trim(); } catch { return ''; } };
 function saveExplorerCache(){
-  try { localStorage.setItem('chessExplorer', JSON.stringify(Object.fromEntries([...explorer.cache].slice(-600)))); } catch {}
+  try { localStorage.setItem(EXPLORER_KEY, JSON.stringify(Object.fromEntries([...explorer.cache].slice(-400)))); } catch {}
 }
 const pause = ms => new Promise(r => setTimeout(r, ms));
-// Запити йдуть по черзі з паузою, щоб не впертися в ліміт Lichess
-function explore(fen){
-  const key = epd(fen);
+// Запит до бази майстрів (FIDE OTB) за позицією ДО ходу: одразу знаємо і число партій, і частку ходу
+function exploreMasters(beforeFen){
+  const key = epd(beforeFen);
   if (explorer.cache.has(key)) return Promise.resolve(explorer.cache.get(key));
   const token = lichessToken();
   if (!token || explorer.bad || Date.now() < explorer.blockedUntil) return Promise.resolve(null);
   const job = explorer.chain.then(async () => {
     if (explorer.cache.has(key)) return explorer.cache.get(key);
-    const get = async path => {
-      const r = await fetch(`https://explorer.lichess.ovh/${path}&fen=${encodeURIComponent(fen)}&moves=0&topGames=0&recentGames=0`,
-        {headers:{Authorization:'Bearer ' + token}, signal: AbortSignal.timeout(12000)});
-      await pause(250);
-      if (r.status === 401 || r.status === 403) { explorer.bad = true; explorer.error = 'token'; throw new Error('auth'); }
-      if (r.status === 429) { explorer.blockedUntil = Date.now() + 60000; explorer.error = 'limit'; throw new Error('limit'); }
-      if (!r.ok) throw new Error('http ' + r.status);
-      const d = await r.json();
-      return {games: d.white + d.draws + d.black, opening: d.opening};
-    };
-    const masters = await get('masters?x=1');
-    let games = masters.games, from = 'masters', opening = masters.opening, isBook = games >= EXP_MASTERS;
-    if (!isBook) {
-      const all = await get('lichess?speeds=blitz,rapid,classical');
-      games = all.games; from = 'lichess'; opening = all.opening || opening; isBook = games >= EXP_ALL;
-    }
-    const result = {book: isBook, games, from, name: opening?.name || '', eco: opening?.eco || ''};
+    const r = await fetch(`https://explorer.lichess.ovh/masters?fen=${encodeURIComponent(beforeFen)}&moves=20&topGames=0`,
+      {headers:{Authorization:'Bearer ' + token}, signal: AbortSignal.timeout(12000)});
+    await pause(250);
+    if (r.status === 401 || r.status === 403) { explorer.bad = true; explorer.error = 'token'; throw new Error('auth'); }
+    if (r.status === 429) { explorer.blockedUntil = Date.now() + 60000; explorer.error = 'limit'; throw new Error('limit'); }
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    const total = (d.white || 0) + (d.draws || 0) + (d.black || 0);
+    const movesMap = {};
+    for (const mv of d.moves || []) movesMap[mv.san] = (mv.white || 0) + (mv.draws || 0) + (mv.black || 0);
+    const result = {total, moves: movesMap, name: d.opening?.name || '', eco: d.opening?.eco || ''};
     explorer.cache.set(key, result);
     return result;
   }).catch(() => null);
@@ -366,15 +361,19 @@ const TAG = {
 const badge = t => `<span class="badge" style="background:${TAG[t][2]}">${TAG[t][0]}</span>`;
 
 let fens = [new Chess().fen()], moves = [], evals = [], info = [], cur = 0, flipped = false, running = false, cancelAnalysis = false;
-let engine = null;
+let engine = null, activeWorkers = [];
+
+function killWorker(w){
+  if (!w) return;
+  try { w._abort = null; w.onmessage = w.onerror = w.onmessageerror = null; w.terminate(); } catch {}
+}
 
 function killEngine(){
-  if (!engine) return;
-  try { engine.onmessage = engine.onerror = engine.onmessageerror = null; engine.terminate(); } catch {}
+  killWorker(engine);
   engine = null;
 }
 
-function startEngine(){
+function startEngine(hash = 16, mpv = 2){
   return new Promise((resolve, reject) => {
     let w;
     try { w = new Worker('stockfish-19-lite-single.js'); }
@@ -384,7 +383,7 @@ function startEngine(){
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      try { w.onmessage = w.onerror = w.onmessageerror = null; w.terminate(); } catch {}
+      killWorker(w);
       reject(new Error(msg));
     };
     const timer = setTimeout(() => fail(T('рушій не відповідає', 'the engine is not responding', 'le moteur ne répond pas')), 30000);
@@ -393,8 +392,9 @@ function startEngine(){
     w.onmessage = e => {
       const s = String(e.data).trim();
       if (s === 'uciok') {
-        w.postMessage('setoption name Hash value 16');
-        w.postMessage('setoption name MultiPV value 2');
+        w.postMessage('setoption name Hash value ' + hash);
+        w.postMessage('setoption name MultiPV value ' + mpv);
+        w._mpv = mpv;
         w.postMessage('isready');
       } else if (s === 'readyok') {
         if (settled) return;
@@ -429,14 +429,13 @@ function syncEngine(w, newGame = false){
   });
 }
 
-// Оцінка позиції з боку того, хто ходить (з лімітом часу на хід і захистом від зависання воркера)
-function evaluate(fen, depth, maxMs){
+// Оцінка позиції на конкретному воркері (із movetime + захистом від зависання)
+function evaluateOn(w, fen, depth, maxMs, mpv = 2){
   const c = new Chess(fen);
   if (c.isCheckmate()) return Promise.resolve({win:0, text:'мат', best:null, second:null});
   if (c.isDraw()) return Promise.resolve({win:0.5, text:'0.00', best:null, second:null});
-  const w = engine;
   if (!w) return Promise.reject(new Error(T('рушій не запущено', 'engine not started', 'moteur non démarré')));
-  const softMs = maxMs ?? (depth <= 10 ? 4000 : depth <= 14 ? 7000 : 14000);
+  const softMs = maxMs ?? (depth <= 10 ? 1500 : depth <= 14 ? 4000 : 9000);
   return new Promise((resolve, reject) => {
     let score = null, boundScore = {type:'cp', v:0}, second = null, settled = false;
     const toWin = x => x.type === 'mate' ? (x.v > 0 ? 1 : 0) : 1 / (1 + Math.exp(-0.00368208 * x.v));
@@ -445,11 +444,13 @@ function evaluate(fen, depth, maxMs){
       settled = true;
       clearTimeout(softTimer);
       clearTimeout(hardTimer);
+      w._abort = null;
       w.onmessage = w.onerror = w.onmessageerror = null;
       fn(val);
     };
     const ok = finish(resolve), fail = finish(reject);
-    const softTimer = setTimeout(() => { try { w.postMessage('stop'); } catch {} }, softMs);
+    w._abort = () => fail(new Error('__cancelled__'));
+    const softTimer = setTimeout(() => { try { w.postMessage('stop'); } catch {} }, softMs + 150);
     const hardTimer = setTimeout(() => fail(new Error(T('рушій завис на позиції', 'engine timed out on position', 'le moteur s’est figé sur la position'))), softMs + 5000);
     w.onerror = () => fail(new Error(T('збій рушія Stockfish', 'Stockfish worker crashed', 'plantage du moteur Stockfish')));
     w.onmessageerror = () => fail(new Error(T('помилка рушія Stockfish', 'Stockfish message error', 'erreur du moteur Stockfish')));
@@ -474,10 +475,16 @@ function evaluate(fen, depth, maxMs){
         ok({win, text, best: best === '(none)' ? null : best, second: second ? toWin(second) : null});
       }
     };
+    if (w._mpv !== mpv) {
+      w.postMessage('setoption name MultiPV value ' + mpv);
+      w._mpv = mpv;
+    }
     w.postMessage('position fen ' + fen);
-    w.postMessage('go depth ' + depth);
+    w.postMessage(`go depth ${depth} movetime ${softMs}`);
   });
 }
+
+const evaluate = (fen, depth, maxMs, mpv = 2) => evaluateOn(engine, fen, depth, maxMs, mpv);
 
 // Скільки матеріалу можна виграти взяттями на цьому полі
 function exchange(chess, square){
@@ -647,7 +654,7 @@ function classify(i, book, prevTag){
 // Текст пояснення створюється заново, щоб відповідати вибраній мові
 function explain(i){
   const x = info[i];
-  const book = x.book === undefined ? (x.tag === 'book' ? '' : undefined) : x.book === null ? undefined : x.book;
+  const book = x.tag === 'book' ? (x.book || '') : undefined;
   try { return classify(i, book, info[i-1]?.tag).text; } catch { return x.text || ''; }
 }
 
@@ -729,10 +736,10 @@ function analyzeLive(){
   queue = queue.then(async () => {
     if (my !== token) return;
     engine = engine || await startEngine();
-    const before = await evaluate(move.before, 12);
+    const before = await evaluate(move.before, 12, 1500, 1);
     for (const depth of [8, 11, 14, 16, 18]) {
       if (my !== token) return;
-      const after = await evaluate(move.after, depth);
+      const after = await evaluate(move.after, depth, depth <= 11 ? 1000 : depth <= 14 ? 2500 : 7000, 1);
       if (my !== token) return;
       live = {before, after, depth};
       draw();
@@ -754,8 +761,8 @@ function engineMove(){
     engine = engine || await startEngine();
     const rate = async move => {
       if (!move || move.res) return;
-      const before = await evaluate(move.before, 12);
-      const after = await evaluate(move.after, 12);
+      const before = await evaluate(move.before, 12, 1200, 1);
+      const after = await evaluate(move.after, 12, 1200, 1);
       if (my !== token) return;
       move.res = {before, after};
       draw();
@@ -767,7 +774,7 @@ function engineMove(){
     if (c.turn() === playing || !c.moves().length) return;
     const [, skill, depth] = LEVELS[$('level').value];
     engine.postMessage('setoption name Skill Level value ' + skill);
-    const {best} = await evaluate(fen, depth, 6000);
+    const {best} = await evaluate(fen, depth, 4000, 1);
     engine?.postMessage('setoption name Skill Level value 20');
     if (my !== token) return;
     const reply = c.moves({verbose:true}).find(m => m.from + m.to + (m.promotion || '') === best);
@@ -953,7 +960,10 @@ function draw(){
     }
   } else if (cur && info[cur-1]) {
     const x = info[cur-1];
-    $('comment').innerHTML = `<b>${badge(x.tag)} ${last.san}: ${TAG[x.tag][1]}</b><br>${explain(cur-1)}<small>${x.tag === 'book' ? '' : `${T('Оцінка','Evaluation','Évaluation')}: ${evText(evals[cur-1].text)} → ${evText(e.text)}`}${BAD.includes(x.tag) ? T('. Зеленою стрілкою показано кращий хід', '. The green arrow shows the better move', '. La flèche verte montre le meilleur coup') : ''}</small>`;
+    const evalNote = x.tag === 'book'
+      ? (e && (e.best || e.text !== '0.00') ? `${T('Оцінка','Evaluation','Évaluation')}: ${evText(e.text)}` : '')
+      : `${T('Оцінка','Evaluation','Évaluation')}: ${evText(evals[cur-1].text)} → ${evText(e.text)}`;
+    $('comment').innerHTML = `<b>${badge(x.tag)} ${last.san}: ${TAG[x.tag][1]}</b><br>${explain(cur-1)}<small>${evalNote}${BAD.includes(x.tag) ? T('. Зеленою стрілкою показано кращий хід', '. The green arrow shows the better move', '. La flèche verte montre le meilleur coup') : ''}</small>`;
   } else $('comment').textContent = !info.length
     ? T('Привіт! Я твій тренер. Вибери партію або встав PGN і натисни «Аналізувати», а я розкажу про кожен хід.', 'Hi! I’m your coach. Pick a game or paste a PGN and tap “Analyze”, and I’ll walk you through every move.', 'Salut ! Je suis votre entraîneur. Choisissez une partie ou collez un PGN et cliquez sur « Analyser » pour que je commente chaque coup.')
     : (evals[0]?.best
@@ -1015,8 +1025,17 @@ function showOpening(){
   const bk = bookCache || fallback;
   let name = '', eco = '';
   if (info.length && !lpz && !line_.length) {
-    for (let j = 0; j < cur && j < info.length; j++) if (info[j].book) { name = info[j].book; eco = info[j].eco || ''; }
-  } else if (bk && !lpz) for (const f of [...fens.slice(0, cur + 1), ...line_.map(m => m.after)]) name = bk.get(epd(f)) || name;
+    for (let j = 0; j < cur && j < info.length; j++) {
+      const nm = info[j].openName || info[j].book;
+      if (nm) { name = nm; eco = info[j].eco || ''; }
+    }
+  } else if (bk && !lpz && fens[0] === START_FEN) {
+    for (const f of [...fens.slice(1, cur + 1), ...line_.map(m => m.after)]) {
+      const hit = bk.get(epd(f));
+      if (hit === undefined) break;
+      if (hit) name = hit;
+    }
+  }
   eco = eco || ECO.get(name) || '';
   $('opening').textContent = name ? '📖 ' + (eco ? eco + ' · ' : '') + dispName(name) : '';
 }
@@ -1168,7 +1187,7 @@ function showSettings(){
   $('tokenIn').value = lichessToken();
   $('settingsBox').querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
   $('tokenSave').onclick = () => { try { localStorage.setItem('chessLichessToken', $('tokenIn').value.trim()); } catch {} explorer.bad = false; explorer.blockedUntil = 0; puzzleNoAuth = false; showSettings(); };
-  $('tokenDel').onclick = () => { try { localStorage.removeItem('chessLichessToken'); localStorage.removeItem('chessExplorer'); } catch {} explorer.cache.clear(); puzzleNoAuth = false; showSettings(); };
+  $('tokenDel').onclick = () => { try { localStorage.removeItem('chessLichessToken'); localStorage.removeItem('chessExplorer'); localStorage.removeItem(EXPLORER_KEY); } catch {} explorer.cache.clear(); puzzleNoAuth = false; showSettings(); };
   $('clearHist').onclick = () => { if (confirm(T('Видалити всі збережені аналізи?', 'Delete all saved analyses?', 'Supprimer toutes les analyses enregistrées ?'))) { writeSaved([]); showSettings(); } };
 }
 let activeTab = 'main';
@@ -1391,7 +1410,7 @@ function tryPuzzle(move){
   queue = queue.then(async () => {
     if (puzzle !== task) return;
     engine = engine || await startEngine();
-    const after = await evaluate(move.after, 12, 5000);
+    const after = await evaluate(move.after, 12, 2000, 1);
     finish(before.win - (1 - after.win) <= 0.03);
   }).catch(() => { killEngine(); finish(false); });
 }
@@ -1787,7 +1806,10 @@ function statsHtml(list){
 async function analyze(){
   if (running) {
     cancelAnalysis = true;
-    if (engine) try { engine.postMessage('stop'); } catch {}
+    for (const w of activeWorkers) {
+      try { w.postMessage('stop'); } catch {}
+      try { w._abort?.(); } catch {}
+    }
     $('status').textContent = T('Зупиняю аналіз...', 'Stopping analysis...', 'Arrêt de l’analyse...');
     return;
   }
@@ -1807,64 +1829,206 @@ async function analyze(){
     if (cancelAnalysis) throw new Error('__cancelled__');
     moves = history;
     fens = [moves[0].before, ...moves.map(m => m.after)];
-    evals = []; info = []; cur = 0; $('moves').innerHTML = ''; $('summary').innerHTML = '';
+    evals = new Array(fens.length).fill(null); info = []; cur = 0; $('moves').innerHTML = ''; $('summary').innerHTML = '';
     $('prog').hidden = false;
-    // 1. Теорія: локальна база Lichess + (якщо є токен) Opening Explorer. Рушій для цих ходів не потрібен
+    $('prog').firstChild.style.width = '0%';
+    // 1. Теорія у стилі Chess.com: суворо безперервно з 1-го ходу, до MAX_BOOK_PLY, ECO-база + Lichess Masters
     $('status').textContent = T('Завантажую базу дебютів...', 'Loading the opening database...', 'Chargement de la base d’ouvertures...');
     const book = await loadBook();
     if (cancelAnalysis) throw new Error('__cancelled__');
     const bk = book || fallbackBook();
     explorer.error = '';
-    const theory = [];
+    const theory = new Array(moves.length).fill(null);
     let inBook = moves[0].before === START_FEN, used = false;
-    for (let i = 0; i < moves.length; i++) {
+    for (let i = 0; i < moves.length && inBook && i < MAX_BOOK_PLY; i++) {
       if (cancelAnalysis) throw new Error('__cancelled__');
       const local = bk.get(epd(moves[i].after));
-      let ex = null;
-      if (inBook && lichessToken()) {
-        $('status').textContent = T(`Перевіряю дебют: хід ${i + 1}...`, `Checking the opening: move ${i + 1}...`, `Vérification de l’ouverture : coup ${i + 1}...`);
-        ex = await explore(moves[i].after);
-        if (ex) used = true;
+      if (local !== undefined) {
+        theory[i] = {name: local, eco: ECO.get(local) || ''};
+        continue;
       }
-      const isBook = local !== undefined || !!ex?.book;
-      theory[i] = isBook ? {name: ex?.name || local || '', eco: ex?.eco || '', games: ex?.games} : null;
-      if (!isBook) inBook = false;
+      // Локальна ECO-база закінчилась: якщо є токен Lichess, перевіряємо базу майстрів (FIDE OTB)
+      if (lichessToken()) {
+        $('status').textContent = T(`Перевіряю дебют (Masters): хід ${i + 1}...`, `Checking opening (Masters): move ${i + 1}...`, `Vérification d’ouverture (Maîtres) : coup ${i + 1}...`);
+        const ex = await exploreMasters(moves[i].before);
+        if (ex) used = true;
+        const mGames = ex?.moves?.[moves[i].san] || 0;
+        const share = ex?.total ? mGames / ex.total : 0;
+        if (mGames >= EXP_MASTERS && (share >= EXP_SHARE || mGames >= 50)) {
+          theory[i] = {name: ex.name || '', eco: ex.eco || '', games: mGames};
+          continue;
+        }
+      }
+      inBook = false;
     }
     if (used) saveExplorerCache();
     let firstReal = theory.findIndex(x => !x);
     if (firstReal < 0) firstReal = moves.length;
-    // 2. Рушій: тільки для позицій після виходу з теорії
+
+    // 2. Швидкий паралельний аналіз: пул воркерів + MultiPV 1 на всіх ходах + точковий MultiPV 2 лише для «!»
+    const depth = +$('depth').value;
+    const isFast = depth <= 10, isNorm = depth <= 12;
+    const bookDepth = isFast ? 8 : isNorm ? 9 : 11;
+    const bookMs = isFast ? 140 : isNorm ? 200 : 500;
+    const perMoveMs = isFast ? 280 : isNorm ? 500 : 3500;
+    const mpv2Depth = isFast ? 9 : isNorm ? 11 : 14;
+    const mpv2Ms = isFast ? 220 : isNorm ? 380 : 1200;
+
+    // Форсовані позиції (1 легальний хід) та повтори не перераховуємо двічі
+    const forced = new Array(moves.length).fill(false);
+    for (let i = 0; i < moves.length; i++) {
+      try { if (new Chess(fens[i]).moves().length === 1) forced[i] = true; } catch {}
+    }
+    const epdMap = new Map();
+    const jobs = [];
+    for (let i = 0; i < fens.length; i++) {
+      if (i === 0 && fens[0] === START_FEN) {
+        evals[0] = {win: 0.525, text: '+0.25', best: 'e2e4', second: 0.52};
+        continue;
+      }
+      if (i < moves.length && forced[i]) continue;
+      const c = new Chess(fens[i]);
+      if (c.isCheckmate()) { evals[i] = {win:0, text:'мат', best:null, second:null}; continue; }
+      if (c.isDraw()) { evals[i] = {win:0.5, text:'0.00', best:null, second:null}; continue; }
+      const isBookPos = i < firstReal;
+      const d = isBookPos ? bookDepth : depth;
+      const ms = isBookPos ? bookMs : perMoveMs;
+      const k = epd(fens[i]);
+      const existing = epdMap.get(k);
+      if (existing) {
+        if (d > existing.d) { existing.d = d; existing.ms = ms; }
+        existing.indices.push(i);
+      } else {
+        const job = {fen: fens[i], d, ms, indices: [i]};
+        epdMap.set(k, job);
+        jobs.push(job);
+      }
+    }
+
     $('status').textContent = T('Запускаю Stockfish...', 'Starting Stockfish...', 'Démarrage de Stockfish...');
     if (engine) {
       try { await syncEngine(engine, true); }
       catch { killEngine(); }
     }
-    engine = engine || await startEngine();
-    const depth = +$('depth').value;
-    const perMoveMs = depth <= 10 ? 4000 : depth <= 14 ? 7000 : 14000;
-    for (let i = 0; i < fens.length; i++) {
-      if (cancelAnalysis) throw new Error('__cancelled__');
-      $('prog').firstChild.style.width = (i / fens.length * 100) + '%';
-      if (i < firstReal) { evals[i] = {win:.5, text:'0.00', best:null, second:null}; continue; }
-      $('status').textContent = T(`Аналіз: ${i + 1} з ${fens.length}. Не згортай програму.`, `Analysis: ${i + 1} of ${fens.length}. Keep the app open.`, `Analyse : ${i + 1} sur ${fens.length}. Ne fermez pas l’application.`);
-      try {
-        evals[i] = await evaluate(fens[i], depth, perMoveMs);
-      } catch (e) {
-        if (cancelAnalysis) throw new Error('__cancelled__');
-        // Перезапускаємо воркер і повторюємо цю позицію на безпечній глибині
-        $('status').textContent = T(`Перезапускаю рушій (хід ${i + 1})...`, `Restarting engine (ply ${i + 1})...`, `Redémarrage du moteur (coup ${i + 1})...`);
-        killEngine();
-        engine = await startEngine();
-        evals[i] = await evaluate(fens[i], Math.min(depth, 10), 6000);
+    if (!engine) engine = await startEngine(16, 1);
+    if (cancelAnalysis) throw new Error('__cancelled__');
+    const cores = navigator.hardwareConcurrency || 4;
+    const targetPool = Math.max(1, Math.min(4, Math.floor(cores / 2), jobs.length || 1));
+    const pool = [engine];
+    if (targetPool > 1) {
+      const spawned = await Promise.allSettled(Array.from({length: targetPool - 1}, () => startEngine(8, 1)));
+      for (const r of spawned) if (r.status === 'fulfilled') pool.push(r.value);
+    }
+    activeWorkers = pool;
+    if (cancelAnalysis) throw new Error('__cancelled__');
+
+    const runPool = async (list, mpv, onDone) => {
+      let nextIdx = 0;
+      const workerLoop = async slot => {
+        while (!cancelAnalysis) {
+          const idx = nextIdx++;
+          if (idx >= list.length) break;
+          const job = list[idx];
+          let res;
+          try {
+            res = await evaluateOn(pool[slot], job.fen, job.d, job.ms, mpv);
+          } catch (e) {
+            if (cancelAnalysis || e.message === '__cancelled__') throw new Error('__cancelled__');
+            killWorker(pool[slot]);
+            pool[slot] = await startEngine(slot === 0 ? 16 : 8, mpv);
+            if (slot === 0) engine = pool[0];
+            activeWorkers = pool;
+            res = await evaluateOn(pool[slot], job.fen, Math.min(job.d, 9), 3000, mpv);
+          }
+          if (cancelAnalysis) throw new Error('__cancelled__');
+          onDone(job, res);
+        }
+      };
+      await Promise.all(pool.map((_, slot) => workerLoop(slot)));
+    };
+
+    // Прохід 1: усі унікальні позиції з MultiPV = 1
+    let doneCount = 0;
+    const totalP1 = Math.max(1, jobs.length);
+    await runPool(jobs, 1, (job, res) => {
+      for (const idx of job.indices) evals[idx] = {...res};
+      doneCount++;
+      $('prog').firstChild.style.width = (doneCount / totalP1 * 88) + '%';
+      $('status').textContent = T(
+        `Аналіз: ${doneCount} з ${jobs.length} (${pool.length} пот.). Не згортай програму.`,
+        `Analysis: ${doneCount} of ${jobs.length} (${pool.length} thr.). Keep the app open.`,
+        `Analyse : ${doneCount} sur ${jobs.length} (${pool.length} fils). Ne fermez pas l’application.`
+      );
+    });
+
+    // Форсовані позиції отримують точну оцінку з наступного ходу
+    for (let i = moves.length - 1; i >= 0; i--) {
+      if (!forced[i] || evals[i]) continue;
+      const next = evals[i + 1];
+      const uci = moves[i].from + moves[i].to + (moves[i].promotion || '');
+      const win = 1 - next.win;
+      let text = next.text;
+      if (next.text === 'мат') text = 'мат у 1';
+      else if (next.text.startsWith('мат у ') && win === 1) text = 'мат у ' + (+next.text.slice(6) + 1);
+      evals[i] = {win, text, best: uci, second: null};
+    }
+
+    // Визначаємо реальні теоретичні ходи (без дебютних зівків)
+    let stillBook = moves[0].before === START_FEN;
+    const isBookMove = new Array(moves.length).fill(false);
+    for (let i = 0; i < moves.length; i++) {
+      const t = theory[i];
+      const loss = Math.max(0, evals[i].win - (1 - evals[i+1].win));
+      const isMate = new Chess(moves[i].after).isCheckmate();
+      const okBook = stillBook && !!t && !isMate && loss < BOOK_MAX_LOSS;
+      if (!okBook) stillBook = false;
+      isBookMove[i] = okBook;
+    }
+
+    // Прохід 2: точковий MultiPV = 2 лише для кандидатів у «Чудовий хід» (!)
+    const greatJobs = [];
+    for (let i = 0; i < moves.length; i++) {
+      if (isBookMove[i] || forced[i]) continue;
+      const m = moves[i], uci = m.from + m.to + (m.promotion || '');
+      const recapture = i > 0 && m.captured && moves[i-1].captured && moves[i-1].to === m.to;
+      if (evals[i].best === uci && !recapture && evals[i].win < 0.97 && evals[i].second == null) {
+        greatJobs.push({fen: fens[i], d: mpv2Depth, ms: mpv2Ms, idx: i});
       }
-      if (cancelAnalysis) throw new Error('__cancelled__');
+    }
+    if (greatJobs.length) {
+      let gDone = 0;
+      $('status').textContent = T(
+        `Уточнюю ключові ходи: 0 з ${greatJobs.length}...`,
+        `Refining key moves: 0 of ${greatJobs.length}...`,
+        `Affinage des coups clés : 0 sur ${greatJobs.length}...`
+      );
+      await runPool(greatJobs, 2, (job, res) => {
+        const curEv = evals[job.idx];
+        if (res.best === curEv.best && res.second != null) {
+          const gap = Math.max(0, res.win - res.second);
+          curEv.second = curEv.win - gap;
+        } else {
+          curEv.second = curEv.win;
+        }
+        gDone++;
+        $('prog').firstChild.style.width = (88 + gDone / greatJobs.length * 12) + '%';
+        $('status').textContent = T(
+          `Уточнюю ключові ходи: ${gDone} з ${greatJobs.length}...`,
+          `Refining key moves: ${gDone} of ${greatJobs.length}...`,
+          `Affinage des coups clés : ${gDone} sur ${greatJobs.length}...`
+        );
+      });
     }
     $('prog').firstChild.style.width = '100%';
+
     let opening = '';
     moves.forEach((m, i) => {
       const t = theory[i];
-      info[i] = classify(i, t ? t.name : undefined, info[i-1]?.tag);
-      if (t) { info[i].eco = t.eco; if (t.name) opening = t.name; }
+      info[i] = classify(i, isBookMove[i] ? (t.name || '') : undefined, info[i-1]?.tag);
+      if (t) {
+        if (t.eco) info[i].eco = t.eco;
+        if (t.name) { info[i].openName = t.name; opening = t.name; }
+      }
     });
     renderResults();
     openingName = opening;
@@ -1881,17 +2045,23 @@ async function analyze(){
     draw();
   } catch (err) {
     $('prog').hidden = true;
+    for (const w of activeWorkers) killWorker(w);
+    engine = null;
+    activeWorkers = [];
     if (err.message === '__cancelled__') {
       evals = []; info = [];
       $('status').textContent = T('Аналіз зупинено.', 'Analysis stopped.', 'Analyse arrêtée.');
       running = false;
       draw();
     } else {
-      killEngine();
       $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message;
     }
   } finally {
     try { await wake?.release(); } catch {}
+    for (const w of activeWorkers) {
+      if (w && w !== engine) killWorker(w);
+    }
+    activeWorkers = [];
     running = false;
     cancelAnalysis = false;
     $('go').disabled = false;
