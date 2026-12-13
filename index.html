@@ -263,6 +263,96 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 .gSyncDot{width:8px;height:8px;border-radius:50%;background:#3fa34d;flex:none}
 .codePill{display:inline-block;padding:4px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-family:monospace;font-size:12.5px;word-break:break-all;margin:4px 0}
 
+
+/* ---- 5 дизайнів дошки (перекривають стандартну тему) ---- */
+:root[data-board="classic"] .l{background:#e8d7b3!important;color:#b18965!important}
+:root[data-board="classic"] .d{background:#b18965!important;color:#e8d7b3!important}
+:root[data-board="classic"] #board,:root[data-board="classic"] .opMini,:root[data-board="classic"] .vizBoard,:root[data-board="classic"] .edBoard{border-color:#4a3b2d!important}
+:root[data-board="emerald"] .l{background:#eeeed2!important;color:#769656!important}
+:root[data-board="emerald"] .d{background:#769656!important;color:#eeeed2!important}
+:root[data-board="emerald"] #board,:root[data-board="emerald"] .opMini,:root[data-board="emerald"] .vizBoard,:root[data-board="emerald"] .edBoard{border-color:#4c6634!important}
+:root[data-board="ocean"] .l{background:#dee8f4!important;color:#5d86b3!important}
+:root[data-board="ocean"] .d{background:#5d86b3!important;color:#dee8f4!important}
+:root[data-board="ocean"] #board,:root[data-board="ocean"] .opMini,:root[data-board="ocean"] .vizBoard,:root[data-board="ocean"] .edBoard{border-color:#1d3557!important}
+:root[data-board="walnut"] .l{background:#d7c0a3!important;color:#8b5a3c!important}
+:root[data-board="walnut"] .d{background:#8b5a3c!important;color:#d7c0a3!important}
+:root[data-board="walnut"] #board,:root[data-board="walnut"] .opMini,:root[data-board="walnut"] .vizBoard,:root[data-board="walnut"] .edBoard{border-color:#4a2e1d!important}
+:root[data-board="slate"] .l{background:#d9dee3!important;color:#677381!important}
+:root[data-board="slate"] .d{background:#677381!important;color:#d9dee3!important}
+:root[data-board="slate"] #board,:root[data-board="slate"] .opMini,:root[data-board="slate"] .vizBoard,:root[data-board="slate"] .edBoard{border-color:#3e4752!important}
+#board.blind .sq img{opacity:0!important;transition:opacity .2s}
+#board.blind.peek .sq img{opacity:1!important}
+
+/* ---- Платформа Chess.com / Lichess та Топ-2 лінії Stockfish ---- */
+.platRow{display:flex;gap:5px;margin:0 0 8px}
+.platRow button{flex:1;padding:8px 6px;font-size:13px;background:var(--card);color:var(--muted)!important;border:1px solid var(--line);border-radius:10px}
+.platRow button.on{background:var(--accent);color:#14210a!important;border-color:var(--accent)}
+:root[data-theme="blue"] .platRow button.on{color:#04162e!important}
+:root[data-theme="white"] .platRow button.on{color:#ffffff!important}
+:root[data-theme="violet"] .platRow button.on{color:#1b0b36!important}
+#pvBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px}
+.pvRow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:8px;cursor:pointer}
+.pvRow:active{background:var(--bg)}
+.pvRow+.pvRow{border-top:1px solid var(--line)}
+.pvDot{width:10px;height:10px;border-radius:50%;flex:none}
+.pvEval{font-weight:800;font-size:12.5px;min-width:52px;padding:2px 6px;border-radius:6px;background:var(--bg);text-align:center;flex:none;border:1px solid var(--line)}
+.pvMoves{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.pvHead{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:4px;padding:0 4px}
+#pvToggle.on,#blindToggle.on{border-color:var(--accent)!important;background:var(--accent)!important;color:#14210a!important}
+:root[data-theme="blue"] #pvToggle.on,:root[data-theme="blue"] #blindToggle.on{color:#04162e!important}
+:root[data-theme="white"] #pvToggle.on,:root[data-theme="white"] #blindToggle.on{color:#ffffff!important}
+:root[data-theme="violet"] #pvToggle.on,:root[data-theme="violet"] #blindToggle.on{color:#1b0b36!important}
+
+/* ---- Вкладка Дизайн: дошки та фігури ---- */
+.designSec{margin-top:16px}
+.designSec h4{margin:0 0 8px;font-size:15px}
+.swatchGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.swatchBtn{display:flex;align-items:center;gap:9px;padding:9px 10px!important;background:var(--card)!important;color:var(--text)!important;border:2px solid var(--line)!important;border-radius:12px;text-align:left;font-size:13.5px!important;white-space:normal}
+.swatchBtn.on{border-color:var(--accent)!important}
+.sqSw{width:34px;height:34px;border-radius:7px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;flex:none;border:1px solid #8886}
+.pieceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pieceBtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px!important;background:var(--card)!important;color:var(--text)!important;border:2px solid var(--line)!important;border-radius:12px;font-size:12.5px!important}
+.pieceBtn.on{border-color:var(--accent)!important}
+.pieceBtn img{width:40px;height:40px}
+
+/* ---- Нові розділи: Візуалізація, Ендшпілі, Пазл Раш, Редактор ---- */
+#vizBox,#egCatalog,#rushBox,#editorBox{animation:fade .22s ease-out}
+.segTabs{display:flex;gap:5px;margin-bottom:10px}
+.segTabs button{flex:1;padding:10px 4px;font-size:13px;background:var(--card);color:var(--text)!important;border:1px solid var(--line);border-radius:11px}
+.segTabs button.on{background:var(--accent);color:#14210a!important;border-color:var(--accent)}
+:root[data-theme="blue"] .segTabs button.on{color:#04162e!important}
+:root[data-theme="white"] .segTabs button.on{color:#ffffff!important}
+:root[data-theme="violet"] .segTabs button.on{color:#1b0b36!important}
+.vizBig{font-size:48px;font-weight:900;text-align:center;letter-spacing:2px;margin:10px 0;color:var(--accent);line-height:1.1}
+.vizStat{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.vizBoard,.edBoard{display:grid;grid-template-columns:repeat(8,1fr);margin:10px 0;border-radius:8px;overflow:hidden;border:3px solid #4a3b2d;box-shadow:0 8px 24px #0007}
+.vizBoard .sq.hit{box-shadow:inset 0 0 0 4px #3fa34d!important;background:#3fa34d77!important}
+.vizBoard .sq.miss{box-shadow:inset 0 0 0 4px #e05252!important;background:#e0525277!important}
+.vizPiecesList{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6}
+.colorChoice{display:flex;gap:10px;margin:12px 0}
+.colorChoice button{flex:1;padding:22px 10px;font-size:17px;border-radius:14px}
+.colorChoice .cW{background:#f1f1f1!important;color:#1b1b1b!important;border:2px solid #ccc!important}
+.colorChoice .cB{background:#2d2b28!important;color:#fff!important;border:2px solid #555!important}
+
+/* Ендшпілі та Пазл Раш */
+#egHead,#rushHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 8px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px}
+#egBar,#rushBar{display:flex;gap:6px;margin:10px 0}
+#egBar button,#rushBar button{flex:1;min-width:0;padding:12px 4px;font-size:13.5px}
+.eloBox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.eloBox .head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14.5px}
+.eloBox input[type="range"]{width:100%;height:34px;accent-color:var(--accent);margin:4px 0}
+.rushLives{letter-spacing:2px;font-size:16px}
+.rushClock{font-weight:800;font-variant-numeric:tabular-nums;font-size:16px;color:var(--accent)}
+
+/* Редактор дошки */
+.edPal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.edPal button{padding:4px;aspect-ratio:1;background:var(--card)!important;border:2px solid var(--line)!important;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.edPal button.on{border-color:var(--accent)!important;background:var(--bg)!important}
+.edPal img{width:100%;height:100%}
+.edChecks{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:13.5px;align-items:center}
+.edChecks label{display:flex;align-items:center;gap:4px;cursor:pointer;background:var(--card);padding:6px 10px;border-radius:9px;border:1px solid var(--line)}
+#menu{overflow-y:auto}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -282,14 +372,19 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <path d="M30 74l-3 5h8zM50 74l-3 5h8z" fill="#f2a31b"/></symbol></svg>
 <div id="top"><h3>Шаховий аналізатор</h3><button id="menuBtn" aria-label="Меню">☰</button></div>
 <div id="shade" hidden></div>
-<div id="menu" hidden><div class="mh"><span id="mTitle">Меню</span> <button id="mClose" aria-label="Закрити">✕</button></div><div id="mGoogle"></div><button id="mOpen">📖 Дебюти</button><button id="mPuz">🧩 Задачі</button><button id="mStats">📊 Статистика</button><button id="mSet">⚙️ Налаштування</button></div>
+<div id="menu" hidden><div class="mh"><span id="mTitle">Меню</span> <button id="mClose" aria-label="Закрити">✕</button></div><div id="mGoogle"></div><button id="mOpen">📖 Дебюти</button><button id="mEnd">♔ Ендшпілі</button><button id="mRush">🔥 Пазл Раш</button><button id="mViz">👁 Візуалізація</button><button id="mEdit">✏️ Редактор дошки</button><button id="mPuz">🧩 Задачі</button><button id="mStats">📊 Статистика</button><button id="mSet">⚙️ Налаштування</button></div>
 <div id="tabs"><button id="tabMain" class="on">Аналіз</button><button id="tabHist">Минулі</button><button id="tabTheme">Дизайн</button></div>
 <div id="themes" hidden></div>
 <div id="history" hidden></div>
 <div id="opCatalog" hidden></div>
+<div id="egCatalog" hidden></div>
+<div id="rushBox" hidden></div>
+<div id="vizBox" hidden></div>
+<div id="editorBox" hidden></div>
 <div id="statsBox" hidden></div>
 <div id="settingsBox" hidden></div>
 <div id="main">
+<div class="platRow hidepz"><button id="platCC" class="on">♟ Chess.com</button><button id="platLi">♞ Lichess</button></div>
 <p class="line hidepz"><input id="user" placeholder="Твій нік на chess.com" autocapitalize="off" autocorrect="off"> <button id="load">Мої партії</button></p>
 <div id="games" class="hidepz"></div>
 <textarea id="pgn" class="hidepz" placeholder="Встав сюди PGN партії"></textarea>
@@ -297,6 +392,8 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <button id="go">Аналізувати</button> <button id="flip">⇅</button></p>
 <div id="status" class="hidepz"></div>
 <div id="prog" class="hidepz" hidden><i></i></div>
+<div id="egHead" hidden><b id="egTitle"></b><span id="egEloLbl"></span></div>
+<div id="rushHead" hidden><b id="rushScore">✅ 0</b><span id="rushLives" class="rushLives">❤️❤️❤️</span><span id="rushClock" class="rushClock">3:00</span></div>
 <div id="opHead" hidden><b id="opTitle"></b><span id="opStep"></span></div>
 <div id="opModeBar" hidden><button data-opm="learn">📚 Вивчення</button><button data-opm="drill">🎯 Тренування</button><button data-opm="srs">🧠 Повторення</button></div>
 <div id="tutor" hidden><div class="av"><svg viewBox="0 0 80 80"><use href="#coachSvg"/></svg></div><div class="bubble"><b id="tTitle"></b><div id="tText"></div></div></div>
@@ -304,6 +401,7 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <div id="bar" class="hidepz"><div id="fill"></div><span id="num">0.00</span></div>
 <div id="board"></div>
 <div id="nav" class="hidepz"><button data-n="start">⏮</button><button data-n="-1">◀</button><button data-n="1">▶</button><button data-n="end">⏭</button></div>
+<div id="pvBox" class="hidepz" hidden></div>
 <div id="playBox" hidden>
 <div class="head"><span id="playHead">🤖 Гра з двіжком</span><b id="levelName"></b></div>
 <input id="level" type="range" min="0" max="6" step="1" value="2" aria-label="Сила двіжка">
@@ -313,12 +411,14 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 </div>
 <button id="back" class="hidepz">↩ Повернутися до партії</button>
 <div id="promo" hidden></div>
+<div id="egBar" hidden><button id="egHint" class="btnSec">💡 Хід</button><button id="egRetry" class="btnSec" aria-label="Спочатку">↺</button><button id="egFlip" class="btnSec">⇅</button><button id="egBack" class="btnSec">✕ Список</button></div>
+<div id="rushBar" hidden><button id="rushQuit" class="btnSec">✕ Завершити</button><button id="rushAgain" hidden>↺ Ще раз</button></div>
 <div id="opBar" hidden><button id="opHint">💡 Підказка</button><button id="opRetry" aria-label="Спочатку">↺</button><button id="opNext">Далі ▶</button><button id="opBack">✕</button></div>
 <div id="lpBar" hidden><button id="lpHint">💡 Підказка</button><button id="lpRetry" aria-label="Спочатку">↺</button><button id="lpNext">Далі ▶</button></div>
 <div id="lpOpts" hidden><select id="angle" aria-label="Тема задач"><option value="">Будь-які задачі</option><option value="mateIn1">Мат в 1 хід</option><option value="mateIn2">Мат у 2 ходи</option><option value="mateIn3">Мат у 3 ходи</option><option value="fork">Вилка</option><option value="pin">Зв’язка</option><option value="hangingPiece">Незахищена фігура</option><option value="sacrifice">Жертва</option><option value="endgame">Ендшпіль</option></select><button id="lpExit">✕ Вийти</button></div>
 <div id="puzzleBar" class="line" hidden><button id="hint">💡 Підказка</button><button id="solve">Відповідь</button><button id="next">Далі ▶</button><button id="quit">✕</button></div>
 <div id="coachRow" class="hidepz"><div class="av"><svg viewBox="0 0 80 80"><use href="#coachSvg"/></svg></div><div id="comment">Привіт! Я твій тренер. Вибери партію або встав PGN і натисни «Аналізувати», а я розкажу про кожен хід.</div></div>
-<div class="line hidepz"><button id="train" style="flex:1" hidden>🎯 Виправ свої помилки</button><button id="mute">🔊</button></div>
+<div class="line hidepz"><button id="train" style="flex:1" hidden>🎯 Виправ свої помилки</button><button id="pvToggle" class="btnSec" style="flex:1">🔎 Топ-2 лінії</button><button id="blindToggle" class="btnSec" title="Сліпа дошка">👁</button><button id="mute">🔊</button></div>
 <div id="graph" class="hidepz"></div>
 <div id="summary" class="hidepz"></div>
 <div id="moves" class="hidepz"></div>
@@ -444,9 +544,28 @@ function exploreMasters(beforeFen){
   return job;
 }
 
-const PIECES = 'https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/';
+const PIECE_BASE = 'https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/';
+const PIECE_SETS = [
+  ['cburnett', ['Класика', 'Classic (CBurnett)', 'Classique']],
+  ['merida', ['Меріда', 'Merida', 'Merida']],
+  ['alpha', ['Альфа', 'Alpha', 'Alpha']],
+  ['maestro', ['Маестро', 'Maestro', 'Maestro']],
+  ['california', ['Каліфорнія', 'California', 'California']]
+];
+const BOARD_STYLES = [
+  ['classic', ['Дерево', 'Wood', 'Bois'], '#e8d7b3', '#b18965'],
+  ['emerald', ['Смарагд', 'Emerald', 'Émeraude'], '#eeeed2', '#769656'],
+  ['ocean', ['Океан', 'Ocean', 'Océan'], '#dee8f4', '#5d86b3'],
+  ['walnut', ['Горіх', 'Walnut', 'Noyer'], '#d7c0a3', '#8b5a3c'],
+  ['slate', ['Слейт', 'Slate', 'Ardoise'], '#d9dee3', '#677381']
+];
+let pieceSet = 'cburnett', boardStyle = 'classic';
+try { const ps = localStorage.getItem('chessPieceSet'); if (PIECE_SETS.some(x => x[0] === ps)) pieceSet = ps; } catch {}
+try { const bs = localStorage.getItem('chessBoardStyle'); if (BOARD_STYLES.some(x => x[0] === bs)) boardStyle = bs; } catch {}
+let PIECES = PIECE_BASE + pieceSet + '/';
+const preloadPieces = () => { for (const c of 'wb') for (const t of 'PNBRQK') new Image().src = PIECES + c + t + '.svg'; };
+preloadPieces();
 const VAL = {p:1,n:3,b:3,r:5,q:9,k:100};
-for (const c of 'wb') for (const t of 'PNBRQK') new Image().src = PIECES + c + t + '.svg';
 // [значок, назва (залежить від мови), колір]
 const tg = (i, u, e, f, c) => ({0:i, get 1(){ return T(u, e, f); }, 2:c});
 const TAG = {
@@ -533,8 +652,10 @@ function evaluateOn(w, fen, depth, maxMs, mpv = 2){
   if (!w) return Promise.reject(new Error(T('рушій не запущено', 'engine not started', 'moteur non démarré')));
   const softMs = maxMs ?? (depth <= 10 ? 1500 : depth <= 14 ? 4000 : 9000);
   return new Promise((resolve, reject) => {
-    let score = null, boundScore = {type:'cp', v:0}, second = null, settled = false;
+    let score = null, boundScore = {type:'cp', v:0}, second = null, pv1 = [], pv2 = [], settled = false;
     const toWin = x => x.type === 'mate' ? (x.v > 0 ? 1 : 0) : 1 / (1 + Math.exp(-0.00368208 * x.v));
+    const sign = c.turn() === 'w' ? 1 : -1;
+    const fmtSc = sc => sc.type === 'mate' ? (sc.v * sign >= 0 ? '+' : '-') + 'M' + Math.abs(sc.v) : (sign * sc.v > 0 ? '+' : '') + (sign * sc.v / 100).toFixed(2);
     const finish = fn => val => {
       if (settled) return;
       settled = true;
@@ -555,9 +676,11 @@ function evaluateOn(w, fen, depth, maxMs, mpv = 2){
       const m = s.match(/score (cp|mate) (-?\d+)/);
       if (m) {
         const parsed = {type:m[1], v:+m[2]};
+        const pvM = s.match(/\bpv\s+(.+)$/);
+        const movesPv = pvM ? pvM[1].trim().split(/\s+/).slice(0, 8) : null;
         if (!/bound/.test(s)) {
-          if (/ multipv 2 /.test(s)) second = parsed;
-          else score = parsed;
+          if (/ multipv 2 /.test(s)) { second = parsed; if (movesPv) pv2 = movesPv; }
+          else { score = parsed; if (movesPv) pv1 = movesPv; }
         } else if (!/ multipv 2 /.test(s)) {
           boundScore = parsed;
         }
@@ -565,10 +688,13 @@ function evaluateOn(w, fen, depth, maxMs, mpv = 2){
       if (s.startsWith('bestmove')) {
         const sc = score || boundScore;
         const win = toWin(sc);
-        const sign = c.turn() === 'w' ? 1 : -1;
         const text = sc.type === 'mate' ? 'мат у ' + Math.abs(sc.v) : (sign * sc.v > 0 ? '+' : '') + (sign * sc.v / 100).toFixed(2);
         const best = s.split(/\s+/)[1] || null;
-        ok({win, text, best: best === '(none)' ? null : best, second: second ? toWin(second) : null});
+        const lines = [];
+        if (pv1.length) lines.push({score: fmtSc(sc), pv: pv1, win});
+        else if (best && best !== '(none)') lines.push({score: fmtSc(sc), pv: [best], win});
+        if (second && pv2.length) lines.push({score: fmtSc(second), pv: pv2, win: toWin(second)});
+        ok({win, text, best: best === '(none)' ? null : best, second: second ? toWin(second) : null, lines});
       }
     };
     if (w._mpv !== mpv) {
@@ -813,34 +939,77 @@ function report(){
 
 // Власні ходи: line — список зроблених ходів поверх поточної позиції партії
 let lastPzId = '';
-let lpz = null, op = null, stash = null, lpToken = 0; // задачі з Lichess та тренажер дебютів
+let lpz = null, op = null, eg = null, rush = null, stash = null, lpToken = 0;
+let pvOn = false, pvData = null, blindMode = false;
 let playing = null; // колір, яким грає людина проти рушія
 let line_ = [], selected = null, live = null, token = 0, queue = Promise.resolve();
 const shownFen = () => line_.length ? line_[line_.length - 1].after : fens[cur];
 
 function stopLive(){
-  puzzle = null; $('promo').hidden = true; playing = null; token++; live = null; selected = null;
+  puzzle = null; $('promo').hidden = true; playing = null; token++; live = null; pvData = null; selected = null;
   if (!running && engine) try { engine.postMessage('stop'); } catch {}
 }
 
-// Рушій рахує все глибше й оновлює оцінку; новий хід скасовує старий розрахунок
-function analyzeLive(){
+function formatPvSan(fen, pvUci, maxPlies = 6){
+  try {
+    const c = new Chess(fen), out = [];
+    for (const u of (pvUci || []).slice(0, maxPlies)) {
+      const nu = normalizeUci(c.fen(), u);
+      const num = c.turn() === 'w' ? c.moveNumber() + '.' : (out.length ? '' : c.moveNumber() + '...');
+      const mv = c.move({from:nu.slice(0,2), to:nu.slice(2,4), promotion:nu[4]});
+      if (!mv) break;
+      out.push(num + mv.san);
+    }
+    return out.join(' ');
+  } catch { return ''; }
+}
+
+// Рушій рахує все глибше й оновлює оцінку + Топ-2 лінії (MultiPV=2)
+function analyzeLive(forcePos = false){
   const my = ++token;
   live = null;
   const move = line_[line_.length - 1];
-  if (!move) return;
+  const fen = shownFen();
+  if (!move && !forcePos && !pvOn) return;
+  pvData = {fen, depth: 0, lines: [], loading: true};
+  drawPvBox();
   queue = queue.then(async () => {
     if (my !== token) return;
-    engine = engine || await startEngine();
-    const before = await evaluate(move.before, 12, 1500, 1);
-    for (const depth of [8, 11, 14, 16, 18]) {
+    engine = engine || await startEngine(16, 2);
+    const before = move ? await evaluate(move.before, 12, 1500, 1) : null;
+    for (const depth of [9, 12, 15, 17]) {
       if (my !== token) return;
-      const after = await evaluate(move.after, depth, depth <= 11 ? 1000 : depth <= 14 ? 2500 : 7000, 1);
+      const after = await evaluate(fen, depth, depth <= 12 ? 1500 : depth <= 15 ? 3200 : 6500, 2);
       if (my !== token) return;
-      live = {before, after, depth};
+      if (move && before) live = {before, after, depth};
+      pvData = {fen, depth, lines: after.lines || [], loading: false, evalObj: after};
       draw();
     }
   }).catch(err => { killEngine(); $('status').textContent = T('Помилка: ', 'Error: ', 'Erreur : ') + err.message; });
+}
+
+function drawPvBox(){
+  const box = $('pvBox');
+  const active = !running && !playing && !puzzle && !lpz && !op && !eg && !rush && (pvOn || line_.length > 0);
+  if (!active || !pvData) { box.hidden = true; return; }
+  box.hidden = false;
+  if (pvData.loading && !pvData.lines.length) {
+    box.innerHTML = `<div class="pvHead"><span>🔎 Stockfish (Top-2)</span><span>${T('рахую...', 'thinking...', 'calcul...')}</span></div>`;
+    return;
+  }
+  const dots = ['#2f80ed', '#16a69a'];
+  box.innerHTML = `<div class="pvHead"><span>🔎 Stockfish (Top-2)</span><span>${T('глибина','depth','profondeur')} ${pvData.depth}</span></div>`
+    + pvData.lines.slice(0, 2).map((ln, idx) => `<div class="pvRow" data-pv-idx="${idx}">
+      <span class="pvDot" style="background:${dots[idx]}"></span>
+      <span class="pvEval">${escHtml(ln.score)}</span>
+      <span class="pvMoves">${escHtml(formatPvSan(pvData.fen, ln.pv, 6))}</span>
+    </div>`).join('');
+  box.querySelectorAll('.pvRow').forEach(row => row.onclick = () => {
+    const ln = pvData?.lines?.[+row.dataset.pvIdx];
+    if (!ln?.pv?.[0]) return;
+    const mv = vmove(shownFen(), ln.pv[0]);
+    if (mv) makeMove(mv);
+  });
 }
 
 // [назва, Skill Level, глибина]
@@ -912,6 +1081,8 @@ const liveTag = () => tagOf(line_[line_.length - 1], live);
 
 function makeMove(move){
   $('promo').hidden = true;
+  if (eg) { egMove(move); return; }
+  if (rush) { rushMove(move); return; }
   if (op) { opMove(move); return; }
   if (lpz) { lpMove(move); return; }
   if (puzzle) { tryPuzzle(move); return; }
@@ -933,7 +1104,7 @@ function askPromotion(options){
 }
 
 function tap(name){
-  if (running || (puzzle && (puzzle.busy || puzzle.done)) || (lpz && (lpz.loading || lpz.error || lpz.busy || lpz.done)) || (op && (op.busy || op.done))) return;
+  if (running || (puzzle && (puzzle.busy || puzzle.done)) || (lpz && (lpz.loading || lpz.error || lpz.busy || lpz.done)) || (op && (op.busy || op.done)) || (eg && (eg.busy || eg.done)) || (rush && (rush.busy || rush.done))) return;
   $('promo').hidden = true;
   const c = new Chess(shownFen());
   if (playing && c.turn() !== playing) return;
@@ -968,18 +1139,22 @@ function playMoveSound(move){
 
 function draw(){
   showOpening();
-  $('playBox').hidden = !info.length || running || !!lpz || !!op;
+  const inSpecial = !!lpz || !!op || !!eg || !!rush;
+  $('playBox').hidden = (!info.length && fens[0] === START_FEN) || running || inSpecial;
+  $('board').classList.toggle('blind', blindMode);
+  $('blindToggle').classList.toggle('on', blindMode);
+  $('pvToggle').classList.toggle('on', pvOn);
   const c = new Chess(shownFen());
   const own = line_.length > 0;
   const last = own ? line_[line_.length - 1] : cur ? moves[cur-1] : null;
   const fresh = !!last && (last.from + last.to + last.after) !== soundKey;
   playMoveSound(last);
   if (fresh && !muted) try { navigator.vibrate?.(8); } catch {}
-  const shown = playing ? last?.res?.after : own ? live?.after : evals[cur];
-  const best = playing || puzzle || lpz || op ? null : shown?.best;
+  const shown = playing ? last?.res?.after : own ? live?.after : (pvData?.fen === shownFen() && pvData.evalObj ? pvData.evalObj : evals[cur]);
+  const best = playing || puzzle || inSpecial ? null : shown?.best;
   const targets = selected ? c.moves({square:selected, verbose:true}).map(m => m.to) : [];
-  const tag = op ? (op.mark && op.mark.move === last ? op.mark.tag : null) : lpz ? (lpz.grade && lpz.grade.move === last ? lpz.grade.tag : null) : puzzle ? null : playing ? (last?.res && tagOf(last, last.res)) : own ? (live && liveTag()) : info[cur-1]?.tag;
-  $('back').style.display = !lpz && !op && (own || playing) ? 'block' : 'none';
+  const tag = eg || rush ? null : op ? (op.mark && op.mark.move === last ? op.mark.tag : null) : lpz ? (lpz.grade && lpz.grade.move === last ? lpz.grade.tag : null) : puzzle ? null : playing ? (last?.res && tagOf(last, last.res)) : own ? (live && liveTag()) : info[cur-1]?.tag;
+  $('back').style.display = !inSpecial && (own || playing) ? 'block' : 'none';
   const board = c.board();
   $('board').innerHTML = '';
   const squares = {};
@@ -1014,15 +1189,24 @@ function draw(){
     pic.style.transition = 'transform .2s ease-out';
     pic.style.transform = '';
   }
-  let arrow = null;
-  if (op) arrow = op.arrow;
-  else if (lpz) arrow = lpz.arrow && {uci:lpz.arrow, color:'#2f80ed'};
-  else if (puzzle) arrow = puzzle.arrow && {uci:puzzle.arrow, color:'#2f80ed'};
+  const arrows = [];
+  if (eg) { if (eg.arrow) arrows.push({uci: eg.arrow, color:'#3fa34d', op:.85}); }
+  else if (rush) { if (rush.arrow) arrows.push({uci: rush.arrow, color:'#e05252', op:.85}); }
+  else if (op) { if (op.arrow) arrows.push({...op.arrow, op:.8}); }
+  else if (lpz) { if (lpz.arrow) arrows.push({uci:lpz.arrow, color:'#2f80ed', op:.8}); }
+  else if (puzzle) { if (puzzle.arrow) arrows.push({uci:puzzle.arrow, color:'#2f80ed', op:.8}); }
   else if (!playing) {
-    const fix = own ? live?.before?.best : evals[cur-1]?.best;
-    arrow = BAD.includes(tag) && fix ? {uci:fix, color:'#3fa34d'} : best ? {uci:best, color:'#2f80ed'} : null;
+    if ((pvOn || own) && pvData?.fen === shownFen() && pvData.lines?.length) {
+      if (pvData.lines[1]?.pv?.[0]) arrows.push({uci: pvData.lines[1].pv[0], color:'#16a69a', op:.52});
+      if (pvData.lines[0]?.pv?.[0]) arrows.push({uci: pvData.lines[0].pv[0], color:'#2f80ed', op:.82});
+    } else {
+      const fix = own ? live?.before?.best : evals[cur-1]?.best;
+      const a1 = BAD.includes(tag) && fix ? {uci:fix, color:'#3fa34d', op:.8} : best ? {uci:best, color:'#2f80ed', op:.78} : null;
+      if (a1) arrows.push(a1);
+    }
   }
-  drawArrow(arrow?.uci, arrow?.color);
+  drawArrows(arrows);
+  drawPvBox();
   drawGraph();
   drawPuzzle();
   const e = puzzle ? null : shown;
@@ -1038,7 +1222,11 @@ function draw(){
   const played = playing ? line_.filter(m => !m.old) : [];
   $('gameMoves').innerHTML = played.map(m => `<span>${m.san} ${m.res ? badge(tagOf(m, m.res)) : '…'}</span>`).join('');
   $('play').textContent = playing ? T('Почати заново з цієї позиції', 'Restart from this position', 'Recommencer depuis cette position') : T('Продовжити грати з цієї позиції проти двіжка', 'Keep playing from this position against the engine', 'Continuer à jouer contre le moteur depuis cette position');
-  if (op) {
+  if (eg) {
+    renderEgTutor();
+  } else if (rush) {
+    renderRushTutor();
+  } else if (op) {
     renderOpTutor();
   } else if (lpz) {
     renderTutor();
@@ -1086,7 +1274,7 @@ function popIfChanged(el){
   $('board').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
   $('board').addEventListener('touchend', e => {
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    if (Math.abs(dx) < 60 || Math.abs(dy) > 40 || playing || puzzle || lpz || op || line_.length || running || !info.length) return;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > 40 || playing || puzzle || lpz || op || eg || rush || line_.length || running || !info.length) return;
     document.querySelector(`#nav [data-n="${dx < 0 ? 1 : -1}"]`).click();
   }, {passive:true});
 })();
@@ -1122,7 +1310,7 @@ const UA = {
  'Indian Defense':'Індійський захист','Nimzowitsch Defense':'Захист Німцовича (1...Nc6)','Owen Defense':'Захист Оуена'
 };
 function showOpening(){
-  if (op) { $('opening').textContent = ''; return; }
+  if (op || eg || rush) { $('opening').textContent = ''; return; }
   const bk = bookCache || fallback;
   let name = '', eco = '';
   if (info.length && !lpz && !line_.length) {
@@ -1214,6 +1402,10 @@ function setLang(code){
   if (!$('themes').hidden) showThemes();
   if (!$('settingsBox').hidden) showSettings();
   if (!$('opCatalog').hidden) renderOpCatalog();
+  if (!$('egCatalog').hidden) renderEgCatalog();
+  if (!$('rushBox').hidden) renderRushLobby();
+  if (!$('vizBox').hidden) renderViz();
+  if (!$('editorBox').hidden) renderEditor();
   if (!$('statsBox').hidden) {
     const l = readSaved();
     $('statsBox').innerHTML = l.length ? statsHtml(l) : `<div class="stats">${T('Статистика з’явиться після аналізу партій.', 'Stats will appear after you analyze some games.', 'Les statistiques apparaîtront après l’analyse de vos parties.')}</div>`;
@@ -1229,13 +1421,17 @@ function applyLang(){
   $('mTitle').textContent = T('Меню', 'Menu', 'Menu');
   $('mClose').setAttribute('aria-label', T('Закрити', 'Close', 'Fermer'));
   $('mOpen').textContent = T('📖 Дебюти', '📖 Openings', '📖 Ouvertures');
+  $('mEnd').textContent = T('♔ Ендшпілі', '♔ Endgames', '♔ Finales');
+  $('mRush').textContent = T('🔥 Пазл Раш', '🔥 Puzzle Rush', '🔥 Puzzle Rush');
+  $('mViz').textContent = T('👁 Візуалізація', '👁 Blindfold & Viz', '👁 Visualisation');
+  $('mEdit').textContent = T('✏️ Редактор дошки', '✏️ Board Editor', '✏️ Éditeur');
   $('mPuz').textContent = T('🧩 Задачі', '🧩 Puzzles', '🧩 Problèmes');
   $('mStats').textContent = T('📊 Статистика', '📊 Statistics', '📊 Statistiques');
   $('mSet').textContent = T('⚙️ Налаштування', '⚙️ Settings', '⚙️ Réglages');
   $('tabMain').textContent = T('Аналіз', 'Analysis', 'Analyse');
   $('tabHist').textContent = T('Минулі', 'History', 'Historique');
   $('tabTheme').textContent = T('Дизайн', 'Design', 'Design');
-  $('user').placeholder = T('Твій нік на chess.com', 'Your chess.com username', 'Votre pseudo chess.com');
+  $('user').placeholder = platform === 'lichess' ? T('Твій нік на lichess.org', 'Your lichess.org username', 'Votre pseudo lichess.org') : T('Твій нік на chess.com', 'Your chess.com username', 'Votre pseudo chess.com');
   $('load').textContent = T('Мої партії', 'My games', 'Mes parties');
   $('pgn').placeholder = T('Встав сюди PGN партії', 'Paste game PGN here', 'Collez le PGN de la partie ici');
   const dOpts = $('depth').options;
@@ -1275,6 +1471,11 @@ function applyLang(){
   $('solve').textContent = T('Відповідь', 'Solution', 'Solution');
   $('next').textContent = T('Далі ▶', 'Next ▶', 'Suivant ▶');
   $('train').textContent = T('🎯 Виправ свої помилки', '🎯 Fix your mistakes', '🎯 Corrigez vos erreurs');
+  $('pvToggle').textContent = T('🔎 Топ-2 лінії', '🔎 Top-2 lines', '🔎 Top-2 lignes');
+  $('egHint').textContent = T('💡 Хід', '💡 Hint', '💡 Indice');
+  $('egBack').textContent = T('✕ Список', '✕ List', '✕ Liste');
+  $('rushQuit').textContent = T('✕ Завершити', '✕ Finish', '✕ Quitter');
+  $('rushAgain').textContent = T('↺ Ще раз', '↺ Play again', '↺ Rejouer');
 }
 function showSettings(){
   const has = !!lichessToken();
@@ -1354,6 +1555,23 @@ function showSettings(){
     </div>
   </div>
 
+
+  <div class="setCard">
+    <div class="setHead">
+      <h4>📡 ${T('Повний офлайн-режим (PWA)', 'Full Offline Mode (PWA)', 'Mode hors ligne (PWA)')}</h4>
+      <span class="setPill ${offlineOn() ? 'ok' : ''}">${offlineOn() ? T('Увімкнено ✓', 'Enabled ✓', 'Activé ✓') : T('Вимкнено', 'Off', 'Désactivé')}</span>
+    </div>
+    <span class="setMuted" id="offStat">${offlineState.msg || T(
+      'Кешує сайт, Stockfish, фігури та базу дебютів у пам’ять браузера (потрібен файл sw.js поруч із index.html). Аналіз, ендшпілі, дебюти, візуалізація й 24 задачі працюють без інтернету.',
+      'Caches the app, Stockfish, pieces, and openings in browser storage (requires sw.js next to index.html). Analysis, endgames, openings, blindfold & 24 puzzles work offline.',
+      'Met en cache le site, Stockfish, les pièces et les ouvertures (nécessite sw.js). Analyse, finales, ouvertures et 24 problèmes fonctionnent hors ligne.'
+    )}</span>
+    <div class="line" style="margin-bottom:6px">
+      <button id="offToggle" style="flex:1">${offlineOn() ? '⏸ ' + T('Вимкнути офлайн', 'Disable offline', 'Désactiver') : '⚡ ' + T('Увімкнути офлайн', 'Enable offline', 'Activer')}</button>
+      <button id="offCacheNow" class="btnSec" style="flex:1.1">⬇️ ${T('Завантажити кеш', 'Download cache', 'Mettre en cache')}</button>
+    </div>
+    <span class="setMuted" style="margin:0">${navigator.onLine ? '🟢 ' + T('Зараз є підключення до мережі', 'Currently online', 'En ligne') : '🟠 ' + T('Зараз пристрій офлайн', 'Device is currently offline', 'Appareil hors ligne')}</span>
+  </div>
   <div class="setCard">
     <div class="setHead"><h4>💾 ${T('Резервна копія і дані', 'Backup & Data', 'Sauvegarde et données')}</h4></div>
     <div class="line">
@@ -1383,31 +1601,44 @@ function showSettings(){
   };
   $('tokenSave').onclick = () => { try { localStorage.setItem('chessLichessToken', $('tokenIn').value.trim()); } catch {} explorer.bad = false; explorer.blockedUntil = 0; puzzleNoAuth = false; showSettings(); };
   $('tokenDel').onclick = () => { try { localStorage.removeItem('chessLichessToken'); localStorage.removeItem('chessExplorer'); localStorage.removeItem(EXPLORER_KEY); } catch {} explorer.cache.clear(); puzzleNoAuth = false; showSettings(); };
+  $('offToggle').onclick = toggleOfflineMode;
+  $('offCacheNow').onclick = cacheAllOffline;
   $('expJson').onclick = exportBackupJson;
   $('impJson').onchange = e => importBackupJson(e.target.files[0]);
   $('clearHist').onclick = () => { if (confirm(T('Видалити всі збережені аналізи?', 'Delete all saved analyses?', 'Supprimer toutes les analyses enregistrées ?'))) { writeSaved([]); scheduleCloudSync(); showSettings(); } };
 }
 let activeTab = 'main';
 function showTab(tab){
-  const pz = tab === 'puz', opTab = tab === 'openings';
-  if (running && (pz || opTab)) { openMenu(false); $('status').textContent = T('Зачекай завершення аналізу, перш ніж перемикатися.', 'Wait for the analysis to finish first.', 'Attendez la fin de l’analyse d’abord.'); return; }
+  const pz = tab === 'puz', opTab = tab === 'openings', egTab = tab === 'endgames', rushTab = tab === 'rush', vizTab = tab === 'viz', edTab = tab === 'editor';
+  if (running && (pz || opTab || egTab || rushTab || vizTab || edTab)) { openMenu(false); $('status').textContent = T('Зачекай завершення аналізу, перш ніж перемикатися.', 'Wait for the analysis to finish first.', 'Attendez la fin de l’analyse d’abord.'); return; }
   if (!pz && lpz) exitLichess();
   if (!opTab && op) exitOpening();
+  if (!egTab && eg) exitEndgame();
+  if (!rushTab && rush) exitRush();
+  if (!vizTab) stopVizTimer();
   activeTab = tab;
-  const showMain = tab === 'main' || pz || (opTab && !!op);
+  const showMain = tab === 'main' || pz || (opTab && !!op) || (egTab && !!eg) || (rushTab && !!rush);
   for (const [name, box, button] of [['main','main','tabMain'], ['history','history','tabHist'], ['themes','themes','tabTheme']]) {
     $(box).hidden = name === 'main' ? !showMain : tab !== name;
     $(button).className = tab === name ? 'on' : '';
   }
   $('opCatalog').hidden = !(opTab && !op);
+  $('egCatalog').hidden = !(egTab && !eg);
+  $('rushBox').hidden = !(rushTab && !rush);
+  $('vizBox').hidden = !vizTab;
+  $('editorBox').hidden = !edTab;
   $('statsBox').hidden = tab !== 'stats';
   $('settingsBox').hidden = tab !== 'settings';
   if (tab === 'settings') showSettings();
-  $('menuBtn').className = pz || opTab || tab === 'stats' || tab === 'settings' ? 'on' : '';
+  $('menuBtn').className = pz || opTab || egTab || rushTab || vizTab || edTab || tab === 'stats' || tab === 'settings' ? 'on' : '';
   $('menu').hidden = $('shade').hidden = true;
   if (tab === 'stats') { const l = readSaved(); $('statsBox').innerHTML = l.length ? statsHtml(l) : `<div class="stats">${T('Статистика з’явиться після аналізу партій.', 'Stats will appear after you analyze some games.', 'Les statistiques apparaîtront après l’analyse de vos parties.')}</div>`; }
   if (pz) enterLichess();
   if (opTab && !op) renderOpCatalog();
+  if (egTab && !eg) renderEgCatalog();
+  if (rushTab && !rush) renderRushLobby();
+  if (vizTab) renderViz();
+  if (edTab) renderEditor();
   if (tab === 'history') showSaved();
   if (tab === 'themes') showThemes();
 }
@@ -1465,8 +1696,26 @@ function pickImage(file){
   im.src = url;
 }
 
+function setBoardStyle(code){
+  boardStyle = BOARD_STYLES.some(x => x[0] === code) ? code : 'classic';
+  document.documentElement.dataset.board = boardStyle;
+  try { localStorage.setItem('chessBoardStyle', boardStyle); } catch {}
+  scheduleCloudSync();
+}
+function setPieceSet(code){
+  pieceSet = PIECE_SETS.some(x => x[0] === code) ? code : 'cburnett';
+  PIECES = PIECE_BASE + pieceSet + '/';
+  preloadPieces();
+  miniBoardCache.clear();
+  try { localStorage.setItem('chessPieceSet', pieceSet); } catch {}
+  scheduleCloudSync();
+  draw();
+}
 function showThemes(){
   $('themes').innerHTML = '';
+  const h1 = document.createElement('h4'); h1.style.margin = '2px 0 8px';
+  h1.textContent = T('🎨 Тема інтерфейсу', '🎨 Interface theme', '🎨 Thème de l’interface');
+  $('themes').appendChild(h1);
   for (const [code, labels, bg, accent] of THEMES) {
     const label = T(labels[0], labels[1], labels[2]);
     const b = document.createElement('button');
@@ -1475,6 +1724,28 @@ function showThemes(){
     b.onclick = () => { setTheme(code); showThemes(); };
     $('themes').appendChild(b);
   }
+  const bSec = document.createElement('div'); bSec.className = 'designSec';
+  bSec.innerHTML = `<h4>♟ ${T('Дизайн дошки (5)', 'Board design (5)', 'Style d’échiquier (5)')}</h4><div class="swatchGrid"></div>`;
+  const sg = bSec.querySelector('.swatchGrid');
+  for (const [code, labels, light, dark] of BOARD_STYLES) {
+    const b = document.createElement('button');
+    b.className = 'swatchBtn' + (code === boardStyle ? ' on' : '');
+    b.innerHTML = `<span class="sqSw"><span style="background:${light}"></span><span style="background:${dark}"></span><span style="background:${dark}"></span><span style="background:${light}"></span></span><span>${T(labels[0], labels[1], labels[2])}${code === boardStyle ? ' ✓' : ''}</span>`;
+    b.onclick = () => { setBoardStyle(code); showThemes(); };
+    sg.appendChild(b);
+  }
+  $('themes').appendChild(bSec);
+  const pSec = document.createElement('div'); pSec.className = 'designSec';
+  pSec.innerHTML = `<h4>♞ ${T('Стиль фігур (5)', 'Piece style (5)', 'Style de pièces (5)')}</h4><div class="pieceGrid"></div>`;
+  const pg = pSec.querySelector('.pieceGrid');
+  for (const [code, labels] of PIECE_SETS) {
+    const b = document.createElement('button');
+    b.className = 'pieceBtn' + (code === pieceSet ? ' on' : '');
+    b.innerHTML = `<img src="${PIECE_BASE}${code}/wN.svg" alt=""><span>${T(labels[0], labels[1], labels[2])}${code === pieceSet ? ' ✓' : ''}</span>`;
+    b.onclick = () => { setPieceSet(code); showThemes(); };
+    pg.appendChild(b);
+  }
+  $('themes').appendChild(pSec);
   const box = document.createElement('div');
   box.className = 'coaches';
   box.innerHTML = `<h4>${T('Тренер', 'Coach', 'Entraîneur')}</h4>`;
@@ -1494,6 +1765,7 @@ function showThemes(){
   $('themes').appendChild(box);
 }
 try { setTheme(localStorage.getItem('chessTheme') || ''); } catch {}
+document.documentElement.dataset.board = boardStyle;
 
 // ---- тактичні мотиви ----
 // Вилка, зв'язка або мат після ходу uci
@@ -1541,25 +1813,29 @@ function looseSquare(m){
 }
 
 // ---- стрілка найкращого ходу ----
-function drawArrow(uci, color = '#2f80ed'){
-  if (!uci || uci === '(none)') return;
+function drawArrows(list){
+  const valid = (list || []).filter(a => a && a.uci && a.uci !== '(none)' && a.uci.length >= 4);
+  if (!valid.length) return;
   const point = sq => {
     let x = 'abcdefgh'.indexOf(sq[0]), y = 8 - +sq[1];
     if (flipped) { x = 7 - x; y = 7 - y; }
     return [x * 10 + 5, y * 10 + 5];
   };
-  const [x1, y1] = point(uci.slice(0,2)), [x2, y2] = point(uci.slice(2,4));
-  const a = Math.atan2(y2 - y1, x2 - x1), cos = Math.cos(a), sin = Math.sin(a);
-  const bx = x2 - 4 * cos, by = y2 - 4 * sin;
-  $('board').insertAdjacentHTML('beforeend', `<svg id="arrows" viewBox="0 0 80 80" opacity=".75">
-    <line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>
-    <polygon points="${x2},${y2} ${bx - 2.8 * sin},${by + 2.8 * cos} ${bx + 2.8 * sin},${by - 2.8 * cos}" fill="${color}"/></svg>`);
+  const body = valid.map(({uci, color = '#2f80ed', op = .75}) => {
+    const [x1, y1] = point(uci.slice(0,2)), [x2, y2] = point(uci.slice(2,4));
+    const a = Math.atan2(y2 - y1, x2 - x1), cos = Math.cos(a), sin = Math.sin(a);
+    const bx = x2 - 4 * cos, by = y2 - 4 * sin;
+    return `<g opacity="${op}"><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>
+      <polygon points="${x2},${y2} ${bx - 2.8 * sin},${by + 2.8 * cos} ${bx + 2.8 * sin},${by - 2.8 * cos}" fill="${color}"/></g>`;
+  }).join('');
+  $('board').insertAdjacentHTML('beforeend', `<svg id="arrows" viewBox="0 0 80 80">${body}</svg>`);
 }
+const drawArrow = (uci, color = '#2f80ed') => drawArrows(uci ? [{uci, color}] : []);
 
 // ---- графік партії ----
 function drawGraph(){
   const box = $('graph');
-  if (!info.length || running || playing || puzzle || lpz || op) { box.innerHTML = ''; return; }
+  if (!info.length || running || playing || puzzle || lpz || op || eg || rush) { box.innerHTML = ''; return; }
   const n = evals.length - 1;
   const y = i => { const e = evals[i], turn = fens[i].split(' ')[1]; return 100 - (turn === 'w' ? e.win : 1 - e.win) * 100; };
   const x = i => i / n * 300;
@@ -1618,7 +1894,7 @@ function tryPuzzle(move){
 }
 function drawPuzzle(){
   $('puzzleBar').hidden = !puzzle;
-  $('train').hidden = !info.length || running || !!puzzle || !!lpz || !!op || !mistakes().length;
+  $('train').hidden = !info.length || running || !!puzzle || !!lpz || !!op || !!eg || !!rush || !mistakes().length;
   if (puzzle) $('playBox').hidden = true;
 }
 
@@ -2271,39 +2547,85 @@ async function analyze(){
   }
 }
 
-// Відкриті дані chess.com: потрібен лише нік, без пароля
+// Відкриті дані Chess.com та Lichess: потрібен лише нік, без пароля
+let platform = 'chesscom';
+try { if (localStorage.getItem('chessPlatform') === 'lichess') platform = 'lichess'; } catch {}
+function setPlatform(p){
+  platform = p === 'lichess' ? 'lichess' : 'chesscom';
+  try { localStorage.setItem('chessPlatform', platform); } catch {}
+  $('platCC').className = platform === 'chesscom' ? 'on' : '';
+  $('platLi').className = platform === 'lichess' ? 'on' : '';
+  try { $('user').value = localStorage.getItem(platform === 'lichess' ? 'lichessUser' : 'chessUser') || ''; } catch {}
+  $('user').placeholder = platform === 'lichess'
+    ? T('Твій нік на lichess.org', 'Your lichess.org username', 'Votre pseudo lichess.org')
+    : T('Твій нік на chess.com', 'Your chess.com username', 'Votre pseudo chess.com');
+  $('games').innerHTML = '';
+}
+
 async function loadGames(){
-  const user = $('user').value.trim().toLowerCase();
+  const rawUser = $('user').value.trim();
+  const user = rawUser.toLowerCase();
   const box = $('games');
   if (!user) { box.textContent = T('Впиши свій нік.', 'Enter your username.', 'Saisissez votre pseudo.'); return; }
   box.textContent = T('Завантажую...', 'Loading...', 'Chargement...');
-  const get = async url => {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(r.status === 404
-      ? T('такого ніку не знайдено', 'username not found', 'pseudo introuvable')
-      : T('chess.com відповів ', 'chess.com returned ', 'chess.com a répondu ') + r.status);
-    return r.json();
-  };
   try {
-    const {archives} = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
-    let list = [];
-    for (let i = archives.length - 1; i >= 0 && list.length < 20; i--) {
-      const {games} = await get(archives[i]);
-      list.push(...games.filter(g => g.rules === 'chess' && g.pgn).reverse());
+    let items = [];
+    if (platform === 'lichess') {
+      const tok = lichessToken();
+      const url = `https://lichess.org/api/games/user/${encodeURIComponent(rawUser)}?max=20&pgnInJson=true&opening=true`;
+      let r = await fetch(url, {headers: {Accept:'application/x-ndjson', ...(tok ? {Authorization:'Bearer ' + tok} : {})}});
+      if ((r.status === 401 || r.status === 403) && tok) r = await fetch(url, {headers: {Accept:'application/x-ndjson'}});
+      if (!r.ok) throw new Error(r.status === 404
+        ? T('такого ніку на Lichess не знайдено', 'Lichess username not found', 'pseudo Lichess introuvable')
+        : 'Lichess HTTP ' + r.status);
+      const txt = await r.text();
+      try { localStorage.setItem('lichessUser', rawUser); } catch {}
+      for (const line of txt.split('\n')) {
+        if (!line.trim()) continue;
+        try {
+          const g = JSON.parse(line);
+          if (!g.pgn || (g.variant && g.variant !== 'standard')) continue;
+          const wName = g.players?.white?.user?.name || g.players?.white?.user?.id || 'White';
+          const bName = g.players?.black?.user?.name || g.players?.black?.user?.id || 'Black';
+          const white = wName.toLowerCase() === user;
+          const oppName = white ? bName : wName;
+          const oppRating = (white ? g.players?.black?.rating : g.players?.white?.rating) || '?';
+          const win = (white && g.winner === 'white') || (!white && g.winner === 'black');
+          const loss = (white && g.winner === 'black') || (!white && g.winner === 'white');
+          items.push({white, oppName, oppRating, win, loss, when: g.lastMoveAt || g.createdAt || Date.now(), pgn: g.pgn});
+        } catch {}
+      }
+    } else {
+      const get = async url => {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(r.status === 404
+          ? T('такого ніку не знайдено', 'username not found', 'pseudo introuvable')
+          : T('chess.com відповів ', 'chess.com returned ', 'chess.com a répondu ') + r.status);
+        return r.json();
+      };
+      const {archives} = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
+      let list = [];
+      for (let i = archives.length - 1; i >= 0 && list.length < 20; i--) {
+        const {games} = await get(archives[i]);
+        list.push(...games.filter(g => g.rules === 'chess' && g.pgn).reverse());
+      }
+      try { localStorage.setItem('chessUser', user); } catch {}
+      items = list.slice(0, 20).map(g => {
+        const white = g.white.username.toLowerCase() === user;
+        const me = white ? g.white : g.black, opp = white ? g.black : g.white;
+        return {white, oppName: opp.username, oppRating: opp.rating, win: me.result === 'win', loss: opp.result === 'win', when: g.end_time * 1000, pgn: g.pgn};
+      });
     }
-    try { localStorage.setItem('chessUser', user); } catch {}
     box.innerHTML = '';
-    if (!list.length) { box.textContent = T('Партій не знайдено.', 'No games found.', 'Aucune partie trouvée.'); return; }
-    for (const g of list.slice(0, 20)) {
-      const white = g.white.username.toLowerCase() === user;
-      const me = white ? g.white : g.black, opp = white ? g.black : g.white;
-      const mark = me.result === 'win' ? T('🟢 Перемога','🟢 Win','🟢 Victoire') : opp.result === 'win' ? T('🔴 Поразка','🔴 Loss','🔴 Défaite') : T('⚪ Нічия','⚪ Draw','⚪ Nulle');
+    if (!items.length) { box.textContent = T('Партій не знайдено.', 'No games found.', 'Aucune partie trouvée.'); return; }
+    for (const g of items) {
+      const mark = g.win ? T('🟢 Перемога','🟢 Win','🟢 Victoire') : g.loss ? T('🔴 Поразка','🔴 Loss','🔴 Défaite') : T('⚪ Нічия','⚪ Draw','⚪ Nulle');
       const b = document.createElement('button');
-      b.textContent = `${mark} · ${white ? T('білими','as White','avec les Blancs') : T('чорними','as Black','avec les Noirs')} ${T('проти','vs','contre')} ${opp.username} (${opp.rating}) · ${new Date(g.end_time * 1000).toLocaleDateString(LOCALE())}`;
+      b.textContent = `${mark} · ${g.white ? T('білими','as White','avec les Blancs') : T('чорними','as Black','avec les Noirs')} ${T('проти','vs','contre')} ${g.oppName} (${g.oppRating}) · ${new Date(g.when).toLocaleDateString(LOCALE())}`;
       b.onclick = () => {
         if (running) return;
         $('pgn').value = g.pgn;
-        flipped = !white;
+        flipped = !g.white;
         box.innerHTML = '';
         analyze();
         $('status').scrollIntoView();
@@ -2412,14 +2734,17 @@ function googleSignOut(){
 
 function buildSyncPayload(){
   return {
-    v: 1,
+    v: 2,
     updatedAt: Date.now(),
     analyses: readSaved(),
     srs: readSRS(),
     customOpenings: readCustomOpenings(),
+    records: readRecords(),
+    egDone: readEgDone(),
     prefs: {
-      theme, coach, lang,
-      chessUser: (() => { try { return localStorage.getItem('chessUser') || ''; } catch { return ''; } })()
+      theme, coach, lang, boardStyle, pieceSet,
+      chessUser: (() => { try { return localStorage.getItem('chessUser') || ''; } catch { return ''; } })(),
+      lichessUser: (() => { try { return localStorage.getItem('lichessUser') || ''; } catch { return ''; } })()
     }
   };
 }
@@ -2451,11 +2776,20 @@ function mergeSyncPayload(remote){
   const mergedCustom = [...byId.values()];
   writeCustomOpenings(mergedCustom);
 
-  // 4. Нік chess.com, якщо локально порожній
-  if (remote.prefs?.chessUser && !$('user').value.trim()) {
-    $('user').value = remote.prefs.chessUser;
-    try { localStorage.setItem('chessUser', remote.prefs.chessUser); } catch {}
+  // 4. Рекорди Пазл Раш / Візуалізації та пройдені ендшпілі
+  if (remote.records) {
+    const loc = readRecords(), m = {...loc};
+    for (const [k, v] of Object.entries(remote.records)) m[k] = Math.max(+loc[k] || 0, +v || 0);
+    writeRecords(m);
   }
+  if (remote.egDone) {
+    writeEgDone({...remote.egDone, ...readEgDone()});
+  }
+  // 5. Ніки та стилі, якщо локально не задані
+  if (remote.prefs?.chessUser && !localStorage.getItem('chessUser')) try { localStorage.setItem('chessUser', remote.prefs.chessUser); } catch {}
+  if (remote.prefs?.lichessUser && !localStorage.getItem('lichessUser')) try { localStorage.setItem('lichessUser', remote.prefs.lichessUser); } catch {}
+  if (remote.prefs?.boardStyle && !localStorage.getItem('chessBoardStyle')) setBoardStyle(remote.prefs.boardStyle);
+  if (remote.prefs?.pieceSet && !localStorage.getItem('chessPieceSet')) setPieceSet(remote.prefs.pieceSet);
   return buildSyncPayload();
 }
 
@@ -3311,6 +3645,724 @@ function renderOpTutor(){
   $('opNext').textContent = z.mode === 'srs' ? T('Пропустити ▶', 'Skip ▶', 'Passer ▶') : T('Наст. лінія ▶', 'Next line ▶', 'Suivant ▶');
 }
 
+
+// =========================================================================
+// ---- Рекорди, Офлайн-режим (SW), Ендшпілі, Пазл Раш, Візуалізація, Редактор ----
+// =========================================================================
+const REC_KEY = 'chessTrainerRecords';
+const EG_DONE_KEY = 'chessEndgamesDone';
+const readRecords = () => { try { return JSON.parse(localStorage.getItem(REC_KEY)) || {}; } catch { return {}; } };
+const writeRecords = r => { try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch {} };
+const bumpRecord = (k, val) => { const r = readRecords(); if (val > (+r[k] || 0)) { r[k] = val; writeRecords(r); scheduleCloudSync(); return true; } return false; };
+const readEgDone = () => { try { return JSON.parse(localStorage.getItem(EG_DONE_KEY)) || {}; } catch { return {}; } };
+const writeEgDone = d => { try { localStorage.setItem(EG_DONE_KEY, JSON.stringify(d)); } catch {} };
+
+// ---- Повний офлайн-режим (Service Worker) ----
+const offlineOn = () => { try { return localStorage.getItem('chessOfflineMode') === '1'; } catch { return false; } };
+const offlineState = {msg: ''};
+
+async function registerOfflineSW(){
+  if (!('serviceWorker' in navigator)) throw new Error(T('Браузер не підтримує Service Worker.', 'Browser does not support Service Workers.', 'Service Worker non pris en charge.'));
+  const reg = await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  return reg;
+}
+
+async function toggleOfflineMode(){
+  if (offlineOn()) {
+    try { localStorage.setItem('chessOfflineMode', '0'); } catch {}
+    offlineState.msg = T('Вимикаю офлайн-режим і очищаю кеш...', 'Disabling offline mode and clearing cache...', 'Désactivation du mode hors ligne...');
+    if (!$('settingsBox').hidden) showSettings();
+    try {
+      const regs = await navigator.serviceWorker?.getRegistrations() || [];
+      for (const r of regs) { r.active?.postMessage({type: 'CLEAR_CACHE'}); await r.unregister(); }
+      if (window.caches) { const ks = await caches.keys(); for (const k of ks) await caches.delete(k); }
+      offlineState.msg = T('Офлайн-режим вимкнено, кеш очищено.', 'Offline mode disabled, cache cleared.', 'Mode hors ligne désactivé, cache vidé.');
+    } catch (e) { offlineState.msg = '⚠️ ' + e.message; }
+    if (!$('settingsBox').hidden) showSettings();
+  } else {
+    try { localStorage.setItem('chessOfflineMode', '1'); } catch {}
+    await cacheAllOffline();
+  }
+}
+
+async function cacheAllOffline(){
+  offlineState.msg = T('⏳ Завантажую файли, Stockfish, фігури та дебюти в офлайн-кеш...', '⏳ Caching app, Stockfish, pieces and openings...', '⏳ Mise en cache en cours...');
+  if (!$('settingsBox').hidden) showSettings();
+  try {
+    try { localStorage.setItem('chessOfflineMode', '1'); } catch {}
+    const reg = await registerOfflineSW();
+    const sw = reg.active || navigator.serviceWorker.controller;
+    const urls = [
+      './', './index.html', './manifest.json', './icon.png',
+      './stockfish-19-lite-single.js', './stockfish-19-lite-single.wasm',
+      'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm',
+      ...[...'abcde'].map(f => `https://raw.githubusercontent.com/lichess-org/chess-openings/master/${f}.tsv`)
+    ];
+    for (const c of 'wb') for (const t of 'PNBRQK') urls.push(PIECES + c + t + '.svg');
+    if (sw) {
+      await new Promise(resolve => {
+        const onMsg = ev => {
+          if (ev.data?.type === 'CACHE_DONE') {
+            navigator.serviceWorker.removeEventListener('message', onMsg);
+            offlineState.msg = T(`✅ Готово! Закешовано ${ev.data.ok} з ${ev.data.total} файлів — тепер сайт працює офлайн.`, `✅ Ready! Cached ${ev.data.ok} of ${ev.data.total} files for offline use.`, `✅ Prêt ! ${ev.data.ok}/${ev.data.total} fichiers mis en cache.`);
+            resolve();
+          }
+        };
+        navigator.serviceWorker.addEventListener('message', onMsg);
+        sw.postMessage({type: 'CACHE_URLS', urls});
+        setTimeout(() => { navigator.serviceWorker.removeEventListener('message', onMsg); resolve(); }, 25000);
+      });
+    } else {
+      offlineState.msg = T('✅ Service Worker активовано. Онови сторінку один раз для завершення кешування.', '✅ Service Worker active. Reload once to complete caching.', '✅ Service Worker actif. Rechargez une fois.');
+    }
+  } catch (err) {
+    offlineState.msg = '⚠️ ' + T('Не вдалося увімкнути офлайн (перевір, чи залито файл sw.js у репозиторій): ', 'Offline setup failed (make sure sw.js is uploaded): ', 'Échec (vérifiez sw.js) : ') + err.message;
+  }
+  if (!$('settingsBox').hidden) showSettings();
+}
+
+// ---- Тренажер ендшпілів проти Stockfish із вибором Elo ----
+const ENDGAMES = [{"id":"kr_k","side":"w","goal":"win","cat":"mate","fen":"4k3/8/8/8/8/8/8/4K2R w K - 0 1","name":["Мат турою (K+R vs K)","Rook Mate (K+R vs K)","Mat de la tour (R+T vs R)"],"tip":["Відрізай короля турою по горизонталях і підводь свого короля в опозицію.","Cut off the king with the rook and walk your king into opposition.","Coupez le roi avec la tour et approchez votre roi en opposition."]},{"id":"kq_k","side":"w","goal":"win","cat":"mate","fen":"8/8/4k3/8/8/8/3Q4/4K3 w - - 0 1","name":["Мат ферзем (K+Q vs K)","Queen Mate (K+Q vs K)","Mat de la dame (R+D vs R)"],"tip":["Затискай короля ферзем на хід коня до краю, обережно — не постав пат!","Push the king to the edge at a knight's distance — watch out for stalemate!","Poussez le roi au bord à distance de cavalier — attention au pat !"]},{"id":"kbb_k","side":"w","goal":"win","cat":"mate","fen":"8/8/4k3/8/8/8/2BB4/4K3 w - - 0 1","name":["Мат двома слонами","Two Bishops Mate","Mat des deux fous"],"tip":["Тримай слонів поруч — вони створюють бар’єр, а король витісняє суперника в кут.","Keep bishops side by side to build a barrier while your king drives the enemy to a corner.","Gardez les fous côte à côte pour créer un mur pendant que le roi chasse l’adversaire."]},{"id":"kp_k_win","side":"w","goal":"win","cat":"pawn","fen":"4k3/8/8/8/4K3/8/4P3/8 w - - 0 1","name":["Пішак: ключові поля й опозиція","King + Pawn: Key Squares","Roi + Pion : cases clés"],"tip":["Веди короля ПОПЕРЕДУ пішака! Займи ключові поля на 6-й горизонталі — тоді пішак пройде.","Keep your king IN FRONT of the pawn! Reach the 6th rank key squares to promote.","Gardez votre roi DEVANT le pion ! Atteignez la 6e rangée pour promouvoir."]},{"id":"kp_k_draw","side":"b","goal":"draw","cat":"pawn","fen":"8/8/4k3/8/4P3/4K3/8/8 b - - 0 1","name":["Пішак: тримай опозицію (нічия)","King vs Pawn: Hold Opposition","Roi contre pion : opposition"],"tip":["Відступай королем прямо назад по лінії e (Ke7) і бери опозицію, коли білий король піде вперед.","Retreat straight back (Ke7) and take the opposition whenever White's king advances.","Reculez tout droit (Re7) et prenez l’opposition quand le roi blanc avance."]},{"id":"pawn_break","side":"w","goal":"win","cat":"pawn","fen":"8/ppp5/8/PPP5/8/8/5K2/7k w - - 0 1","name":["Пішаковий прорив 3 на 3","3 vs 3 Pawn Breakthrough","Percée de pions 3 contre 3"],"tip":["Класична жертва b6! — один із пішаків гарантовано проривається у ферзі.","Classic b6! breakthrough — sacrifice to force an unstoppable passed pawn.","Percée classique b6 ! — sacrifiez pour créer un pion passé imparable."]},{"id":"lucena","side":"w","goal":"win","cat":"rook","fen":"3K4/3P1k2/8/8/8/8/1R6/2r5 w - - 0 1","name":["Позиція Луцени (міст)","Lucena Position (Bridge)","Position de Lucena (Pont)"],"tip":["Відріж чорного короля (Re2!), потім підніми туру на 4-ту горизонталь, щоб перекрити шахи (побудуй «міст»).","Cut off Black's king (Re2!), lift your rook to the 4th rank, and build the bridge against checks.","Coupez le roi noir (Te2 !), placez la tour sur la 4e rangée et construisez le pont."]},{"id":"philidor","side":"b","goal":"draw","cat":"rook","fen":"4k3/R7/4P3/4K3/8/8/1r6/8 b - - 0 1","name":["Позиція Філідора (захист)","Philidor Defense (Draw)","Défense Philidor (Nulle)"],"tip":["Постав туру на 6-ту горизонталь (Rb6!), не пускай білого короля; щойно піде e7 — переходь на шахи з тилу (Rb1!).","Put your rook on the 6th rank (Rb6!); once White plays e7, switch to checks from behind (Rb1!).","Placez la tour sur la 6e rangée (Tb6 !) ; après e7, donnez des échecs par derrière (Tb1 !)."]},{"id":"q_vs_p7","side":"w","goal":"win","cat":"queen","fen":"8/8/8/8/1Q6/8/3pk3/6K1 w - - 0 1","name":["Ферзь проти пішака на 7-й","Queen vs 7th-Rank Pawn","Dame contre pion en 7e"],"tip":["Шахами заганяй чорного короля прямо ПЕРЕД пішака на d1 — щоразу, коли він там, підводь свого короля на крок ближче!","Use checks to force Black's king IN FRONT of the pawn (d1), gaining a tempo to walk your king closer!","Forcez le roi noir DEVANT son pion par des échecs pour rapprocher votre roi à chaque temps gagné !"]},{"id":"wrong_bishop","side":"b","goal":"draw","cat":"minor","fen":"8/5k2/8/7P/6BK/8/8/8 b - - 0 1","name":["Слон і крайній пішак (нічия)","Wrong-Color Bishop Draw","Fou de mauvaise couleur (Nulle)"],"tip":["Білий слон не контролює поле перетворення h8! Просто забіжи королем у кут g8/h8 — і це мертва нічия.","White's bishop cannot control h8! Simply march your king to g8/h8 for a dead draw.","Le fou blanc ne contrôle pas h8 ! Rejoignez simplement g8/h8 pour une nulle théorique."]},{"id":"outside_passer","side":"w","goal":"win","cat":"pawn","fen":"8/5ppp/4k3/8/P7/4K3/5PPP/8 w - - 0 1","name":["Віддалений прохідний пішак","Outside Passed Pawn","Pion passé éloigné"],"tip":["Штовхай пішака «a», щоб відволікти чорного короля на край, а своїм королем з’їж пішаків королівського флангу.","Push the a-pawn to lure Black's king away, then invade the kingside with your own king.","Poussez le pion a pour détourner le roi noir, puis envahissez l’aile roi."]},{"id":"rook_extra_pawn","side":"w","goal":"win","cat":"rook","fen":"6k1/5ppp/8/8/2R5/1P6/5PPP/r5K1 w - - 0 1","name":["Практичний туровий ендшпіль","Practical Rook Endgame","Finale de tours pratique"],"tip":["Зайвий пішак на ферзевому фланзі: перекрий шах, активізуй короля й веди прохідного вперед.","Extra queenside pawn: block the check, activate your king, and push the passer.","Pion de plus à l’aile dame : parez l’échec, activez le roi et poussez le pion passé."]}];
+let egElo = 1500;
+try { const e = +localStorage.getItem('chessEgElo'); if (e >= 800 && e <= 2800) egElo = e; } catch {}
+let egFilter = 'all';
+
+function renderEgCatalog(){
+  const box = $('egCatalog'), done = readEgDone();
+  const cats = [
+    ['all', T('Усі', 'All', 'Tous')],
+    ['mate', T('Мати', 'Mates', 'Mats')],
+    ['pawn', T('Пішакові', 'Pawns', 'Pions')],
+    ['rook', T('Турові', 'Rooks', 'Tours')],
+    ['queen', T('Інші', 'Other', 'Autres')]
+  ];
+  const doneCnt = ENDGAMES.filter(x => done[x.id]).length;
+  let h = `<div class="eloBox">
+    <div class="head"><span>♔ ${T('Тренажер ендшпілів', 'Endgame Trainer', 'Entraîneur de finales')}</span><span style="color:var(--accent)">Stockfish ${egElo} Elo</span></div>
+    <input id="egEloRange" type="range" min="800" max="2800" step="100" value="${egElo}">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>800 Elo</span><span>${T('Пройдено','Completed','Réussi')}: <b>${doneCnt}/${ENDGAMES.length}</b></span><span>2800 Elo</span></div>
+  </div>
+  <div class="segTabs">${cats.map(([k, lbl]) => `<button data-egc="${k}" class="${egFilter === k ? 'on' : ''}">${lbl}</button>`).join('')}</div>`;
+
+  const list = ENDGAMES.filter(e => egFilter === 'all' || (egFilter === 'queen' ? (e.cat === 'queen' || e.cat === 'minor') : e.cat === egFilter));
+  for (const e of list) {
+    const isDone = !!done[e.id];
+    const goalTxt = e.goal === 'win' ? T('🏆 Виграти', '🏆 Win', '🏆 Gagner') : T('🤝 Втримати нічию', '🤝 Hold draw', '🤝 Tenir la nulle');
+    h += `<div class="opCard">
+      <div class="opCardMain" data-eg-id="${e.id}">
+        ${miniBoardHtml(e.fen, e.side === 'b')}
+        <div class="opCardInfo">
+          <div class="opCardTop">
+            <span class="opSide ${e.side}">${e.side === 'w' ? '♔' : '♚'}</span>
+            <span class="opName">${escHtml(opText(e.name))}</span>
+            ${isDone ? '<span class="setPill ok">✓</span>' : ''}
+          </div>
+          <div class="opMeta"><b>${goalTxt}</b><br>${escHtml(opText(e.tip))}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+  box.innerHTML = h;
+  $('egEloRange').oninput = ev => {
+    egElo = +ev.target.value;
+    try { localStorage.setItem('chessEgElo', String(egElo)); } catch {}
+    renderEgCatalog();
+  };
+  box.querySelectorAll('[data-egc]').forEach(b => b.onclick = () => { egFilter = b.dataset.egc; renderEgCatalog(); });
+  box.querySelectorAll('[data-eg-id]').forEach(el => el.onclick = () => {
+    const item = ENDGAMES.find(x => x.id === el.dataset.egId);
+    if (item) startEndgame(item);
+  });
+}
+
+function startEndgame(item){
+  if (!stash) { stopLive(); line_ = []; stash = {moves, fens, evals, info, cur, flipped}; }
+  document.body.classList.add('pz');
+  $('egCatalog').hidden = true; $('main').hidden = false;
+  $('egHead').hidden = $('egBar').hidden = $('tutor').hidden = false;
+  $('opHead').hidden = $('opModeBar').hidden = $('opBar').hidden = $('lpBar').hidden = $('lpOpts').hidden = $('rushHead').hidden = $('rushBar').hidden = true;
+  eg = {item, busy: false, done: false, arrow: null, token: ++token, msg: {
+    kind: '',
+    title: `${opText(item.name)} · ${item.goal === 'win' ? T('Ціль: виграти', 'Goal: win', 'Objectif : gagner') : T('Ціль: нічия', 'Goal: draw', 'Objectif : nulle')}`,
+    text: opText(item.tip)
+  }};
+  moves = []; fens = [item.fen]; cur = 0; evals = []; info = []; line_ = []; selected = null;
+  flipped = item.side === 'b'; soundKey = '';
+  draw();
+}
+
+function exitEndgame(){
+  if (!eg) return;
+  eg.token++; eg = null; token++;
+  if (stash) { ({moves, fens, evals, info, cur, flipped} = stash); stash = null; }
+  line_ = []; selected = null;
+  document.body.classList.remove('pz');
+  $('egHead').hidden = $('egBar').hidden = $('tutor').hidden = true;
+  draw();
+}
+
+function checkEndgameOver(){
+  const z = eg; if (!z) return false;
+  const c = new Chess(shownFen());
+  if (!c.isGameOver()) return false;
+  z.done = true; z.busy = false; z.arrow = null;
+  const iWon = c.isCheckmate() && c.turn() !== z.item.side;
+  const iLost = c.isCheckmate() && c.turn() === z.item.side;
+  const isDraw = c.isDraw();
+  const success = (z.item.goal === 'win' && iWon) || (z.item.goal === 'draw' && (isDraw || iWon));
+  if (success) {
+    const d = readEgDone(); d[z.item.id] = Date.now(); writeEgDone(d); scheduleCloudSync();
+    z.msg = {kind:'ok', title: iWon ? T('🏆 Мат! Ендшпіль пройдено!', '🏆 Checkmate! Endgame mastered!', '🏆 Mat ! Finale réussie !') : T('🤝 Нічия втримана! Ендшпіль пройдено!', '🤝 Draw held! Endgame mastered!', '🤝 Nulle tenue ! Finale réussie !'), text: T(`Рівень Stockfish: ${egElo} Elo. Спробуй підняти Elo або вибери наступний ендшпіль!`, `Stockfish level: ${egElo} Elo. Try higher Elo or pick the next endgame!`, `Niveau Stockfish : ${egElo} Elo. Essayez plus fort !`)};
+  } else if (iLost) {
+    z.msg = {kind:'no', title: T('❌ Stockfish поставив мат', '❌ Stockfish checkmated you', '❌ Stockfish vous a maté'), text: T('Натисни ↺ щоб спробувати ще раз або знизь Elo в списку.', 'Tap ↺ to retry or lower the Elo in the list.', 'Cliquez sur ↺ pour réessayer.')};
+  } else {
+    z.msg = {kind:'hint', title: T('🤝 Нічия (пат або повторення)', '🤝 Draw (stalemate or repetition)', '🤝 Nulle (pat ou répétition)'), text: T('Тут була перемога — натисни ↺ і спробуй дотиснути без пату!', 'This position is winning — tap ↺ and try again!', 'La position était gagnante — cliquez sur ↺ !')};
+  }
+  draw();
+  return true;
+}
+
+function egMove(move){
+  const z = eg; if (!z || z.busy || z.done) return;
+  line_.push(move); selected = null; z.arrow = null;
+  if (checkEndgameOver()) return;
+  z.busy = true;
+  z.msg = {kind:'', title: T(`Stockfish (${egElo} Elo) думає...`, `Stockfish (${egElo} Elo) is thinking...`, `Stockfish (${egElo} Elo) réfléchit...`), text: opText(z.item.tip)};
+  draw();
+  const my = ++z.token;
+  queue = queue.then(async () => {
+    if (eg !== z || z.token !== my) return;
+    engine = engine || await startEngine(16, 1);
+    const fen = shownFen();
+    if (egElo >= 1350) {
+      engine.postMessage('setoption name Skill Level value 20');
+      engine.postMessage('setoption name UCI_LimitStrength value true');
+      engine.postMessage('setoption name UCI_Elo value ' + Math.min(2850, egElo));
+    } else {
+      engine.postMessage('setoption name UCI_LimitStrength value false');
+      const sk = Math.max(0, Math.round((egElo - 800) / 120));
+      engine.postMessage('setoption name Skill Level value ' + sk);
+    }
+    const d = egElo < 1000 ? 3 : egElo < 1350 ? 6 : egElo < 1800 ? 10 : 14;
+    const res = await evaluate(fen, d, 2500, 1);
+    engine?.postMessage('setoption name UCI_LimitStrength value false');
+    engine?.postMessage('setoption name Skill Level value 20');
+    if (eg !== z || z.token !== my) return;
+    const c = new Chess(fen);
+    const u = normalizeUci(fen, res.best);
+    const reply = u ? c.moves({verbose:true}).find(m => m.from + m.to + (m.promotion || '') === u) : null;
+    if (reply) line_.push(reply);
+    z.busy = false;
+    if (checkEndgameOver()) return;
+    z.msg = {kind:'', title: T('Твій хід', 'Your turn', 'À vous de jouer'), text: reply ? T(`Stockfish відповів ${reply.san}. `, `Stockfish replied ${reply.san}. `, `Stockfish a répondu ${reply.san}. `) + opText(z.item.tip) : opText(z.item.tip)};
+    draw();
+  }).catch(() => { killEngine(); if (eg === z) { z.busy = false; draw(); } });
+}
+
+function egHint(){
+  const z = eg; if (!z || z.busy || z.done) return;
+  z.busy = true;
+  z.msg = {kind:'hint', title: T('💡 Шукаю найкращий хід...', '💡 Finding best move...', '💡 Recherche du meilleur coup...'), text: opText(z.item.tip)};
+  draw();
+  const my = ++z.token;
+  queue = queue.then(async () => {
+    if (eg !== z || z.token !== my) return;
+    engine = engine || await startEngine(16, 1);
+    engine.postMessage('setoption name UCI_LimitStrength value false');
+    engine.postMessage('setoption name Skill Level value 20');
+    const fen = shownFen();
+    const res = await evaluate(fen, 14, 3000, 1);
+    if (eg !== z || z.token !== my) return;
+    z.busy = false;
+    z.arrow = normalizeUci(fen, res.best);
+    z.msg = {kind:'hint', title: T(`💡 Підказка: ${san(fen, z.arrow)}`, `💡 Hint: ${san(fen, z.arrow)}`, `💡 Indice : ${san(fen, z.arrow)}`), text: opText(z.item.tip)};
+    draw();
+  }).catch(() => { killEngine(); if (eg === z) { z.busy = false; draw(); } });
+}
+
+function renderEgTutor(){
+  const z = eg; if (!z) return;
+  $('egHead').hidden = $('egBar').hidden = $('tutor').hidden = false;
+  $('egTitle').textContent = opText(z.item.name);
+  $('egEloLbl').textContent = `🤖 ${egElo} Elo`;
+  if (z.msg) { $('tTitle').textContent = z.msg.title; $('tTitle').className = z.msg.kind || ''; $('tText').textContent = z.msg.text; }
+  $('egHint').disabled = z.busy || z.done;
+}
+
+// ---- Пазл Раш (3 хвилини + Виживання) ----
+const RUSH_BANK = [{"fen":"6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1","sol":["d1d8"],"rating":800,"theme":"backRankMate"},{"fen":"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4","sol":["h5f7"],"rating":820,"theme":"mateIn1"},{"fen":"3r2k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1","sol":["d8d1"],"rating":840,"theme":"backRankMate"},{"fen":"5k2/5P2/5K2/8/8/8/8/7R w - - 0 1","sol":["h1h8"],"rating":870,"theme":"mateIn1"},{"fen":"rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2","sol":["d8h4"],"rating":890,"theme":"mateIn1"},{"fen":"6rk/6pp/7N/8/8/8/5PPP/6K1 w - - 0 1","sol":["h6f7"],"rating":930,"theme":"smotheredMate"},{"fen":"r4rk1/ppp2ppp/8/8/8/6Q1/PB3PPP/6K1 w - - 0 1","sol":["g3g7"],"rating":960,"theme":"mateIn1"},{"fen":"6k1/pb3ppp/8/8/8/6q1/PPP2PPP/R4RK1 b - - 0 1","sol":["g3g2"],"rating":980,"theme":"mateIn1"},{"fen":"7k/2R5/5N2/8/8/8/8/6K1 w - - 0 1","sol":["c7h7"],"rating":1020,"theme":"mateIn1"},{"fen":"6k1/5ppp/8/8/8/7n/6PP/6RK b - - 0 1","sol":["h3f2"],"rating":1050,"theme":"smotheredMate"},{"fen":"4k3/4q3/8/8/8/8/5PPP/3R2K1 w - - 0 1","sol":["d1e1","e8d7","e1e7"],"rating":1080,"theme":"pin"},{"fen":"r5k1/5p2/6p1/8/8/8/5PP1/6KR w - - 0 1","sol":["h1h8","g8g7","h8a8"],"rating":1100,"theme":"skewer"},{"fen":"5rk1/5ppp/2N5/8/8/Q7/5PPP/3R2K1 w - - 0 1","sol":["a3f8","g8f8","d1d8"],"rating":1120,"theme":"sacrifice"},{"fen":"r1bqk2r/pp3ppp/2n1pn2/1N1p4/3P4/8/PPP2PPP/R1BQK2R w KQkq - 0 1","sol":["b5c7","e8d7","c7a8"],"rating":1150,"theme":"fork"},{"fen":"5r1k/pp2N1pp/8/7Q/8/2R5/PPP2PPP/6K1 w - - 0 1","sol":["h5h7","h8h7","c3h3"],"rating":1200,"theme":"sacrifice"},{"fen":"3r2k1/5ppp/q7/8/8/2n5/5PPP/5RK1 b - - 0 1","sol":["a6f1","g1f1","d8d1"],"rating":1250,"theme":"sacrifice"},{"fen":"5rk1/ppp2ppp/8/4Q3/8/8/PPP2PPP/4R1K1 w - - 0 1","sol":["e5e8","f8e8","e1e8"],"rating":1280,"theme":"backRankMate"},{"fen":"4r1k1/5ppp/8/8/8/4q3/5PPP/3R2K1 b - - 0 1","sol":["e3e1","d1e1","e8e1"],"rating":1320,"theme":"backRankMate"},{"fen":"2kr3r/pp3ppp/2n5/8/Q4B2/8/PPP2PPP/2KR1B2 w - - 0 1","sol":["a4c6","b7c6","f1a6"],"rating":1350,"theme":"sacrifice"},{"fen":"r4rk1/ppp2ppp/8/5N2/8/3B3Q/PPP2PPP/6K1 w - - 0 1","sol":["f5e7","g8h8","h3h7"],"rating":1380,"theme":"mateIn2"},{"fen":"r4r1k/ppp3pp/7N/8/8/1Q6/PPP2PPP/6K1 w - - 0 1","sol":["b3g8","f8g8","h6f7"],"rating":1400,"theme":"smotheredMate"},{"fen":"4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16","sol":["b3b8","d7b8","d1d8"],"rating":1450,"theme":"sacrifice"},{"fen":"5rk1/5p2/5pP1/5Q2/8/8/5PP1/6KR w - - 0 1","sol":["h1h8","g8h8","f5h5","h8g8","h5h7"],"rating":1480,"theme":"sacrifice"},{"fen":"r4r1k/ppp3pp/8/6N1/8/1Q6/PPP2PPP/6K1 w - - 0 1","sol":["g5f7","h8g8","f7h6","g8h8","b3g8","f8g8","h6f7"],"rating":1650,"theme":"smotheredMate"}];
+let rushTick = null;
+function clearRushTimer(){ if (rushTick) { clearInterval(rushTick); rushTick = null; } }
+
+function renderRushLobby(){
+  const r = readRecords();
+  $('rushBox').innerHTML = `
+    <div class="setCard">
+      <div class="setHead"><h4>🔥 ${T('Пазл Раш (Puzzle Rush)', 'Puzzle Rush', 'Puzzle Rush')}</h4><span class="setPill ok">⚡ ${RUSH_BANK.length}+ ${T('задач','puzzles','problèmes')}</span></div>
+      <span class="setMuted">${T(
+        'Розв’язуй тактичні задачі одну за одною зі зростаючою складністю! У тебе 3 життя ❤️❤️❤️. Працює миттєво навіть офлайн, а онлайн автоматично підвантажує нові задачі з Lichess.',
+        'Solve tactical puzzles back-to-back with increasing difficulty! You get 3 lives ❤️❤️❤️. Works instantly even offline, and fetches extra Lichess puzzles when online.',
+        'Résolvez des problèmes tactiques à la suite ! Vous avez 3 vies ❤️❤️❤️. Fonctionne même hors ligne.'
+      )}</span>
+      <div class="line" style="margin-top:10px">
+        <button id="rushStart3" style="flex:1">⏱ ${T('3 хвилини', '3 Minutes', '3 Minutes')}</button>
+        <button id="rushStartSurv" class="btnSec" style="flex:1">❤️ ${T('Виживання', 'Survival', 'Survie')}</button>
+      </div>
+    </div>
+    <div class="setCard">
+      <div class="setHead"><h4>🏆 ${T('Твої рекорди', 'Your Records', 'Vos records')}</h4></div>
+      <div class="vizStat" style="margin-bottom:6px"><span>⏱ ${T('3 хвилини', '3 Minutes', '3 Minutes')}</span><b>${r.rush3 || 0}</b></div>
+      <div class="vizStat" style="margin-bottom:0"><span>❤️ ${T('Виживання', 'Survival', 'Survie')}</span><b>${r.rushSurv || 0}</b></div>
+    </div>`;
+  $('rushStart3').onclick = () => startRush('3min');
+  $('rushStartSurv').onclick = () => startRush('surv');
+}
+
+function prefetchRushLichess(z){
+  if (!navigator.onLine || offlineOn() || z.fetching || z.done) return;
+  z.fetching = true;
+  const themes = ['mateIn1','fork','hangingPiece','mateIn2','pin','sacrifice','endgame'];
+  const angle = themes[Math.min(themes.length - 1, Math.floor(z.score / 3))];
+  fetch('https://lichess.org/api/puzzle/next?angle=' + angle + '&t=' + Date.now(), {signal: AbortSignal.timeout(8000), cache:'no-store'})
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d?.puzzle || rush !== z || z.done) return;
+      const p = d.puzzle, toks = pgnTokens(d.game.pgn), first = p.solution[0];
+      for (const cnt of [p.initialPly + 1, toks.length, p.initialPly + 2]) {
+        if (cnt < 1 || cnt > toks.length) continue;
+        try {
+          const c = new Chess(); toks.slice(0, cnt).forEach(t => c.move(t));
+          const u = normalizeUci(c.fen(), first);
+          c.move({from:u.slice(0,2), to:u.slice(2,4), promotion:u[4]}); c.undo();
+          z.queue.push({fen: c.fen(), sol: p.solution, rating: p.rating, theme: p.themes?.[0] || 'tactic'});
+          break;
+        } catch {}
+      }
+    }).catch(() => {}).finally(() => { if (rush === z) z.fetching = false; });
+}
+
+function startRush(mode){
+  clearRushTimer();
+  if (!stash) { stopLive(); line_ = []; stash = {moves, fens, evals, info, cur, flipped}; }
+  document.body.classList.add('pz');
+  $('rushBox').hidden = true; $('main').hidden = false;
+  $('rushHead').hidden = $('rushBar').hidden = $('tutor').hidden = false;
+  $('opHead').hidden = $('opModeBar').hidden = $('opBar').hidden = $('lpBar').hidden = $('lpOpts').hidden = $('egHead').hidden = $('egBar').hidden = true;
+  $('rushAgain').hidden = true;
+  const tier1 = RUSH_BANK.filter(x => x.rating <= 1050).sort(() => Math.random() - .5);
+  const tier2 = RUSH_BANK.filter(x => x.rating > 1050).sort(() => Math.random() - .5);
+  rush = {mode, score: 0, lives: 3, timeLeft: mode === '3min' ? 180 : null, queue: [...tier1, ...tier2], idx: 0, curPz: null, step: 0, busy: false, done: false, arrow: null, fetching: false, msg: null};
+  if (mode === '3min') {
+    rushTick = setInterval(() => {
+      if (!rush || rush.done) { clearRushTimer(); return; }
+      rush.timeLeft--;
+      const m = Math.floor(rush.timeLeft / 60), s = rush.timeLeft % 60;
+      $('rushClock').textContent = `${m}:${String(s).padStart(2, '0')}`;
+      if (rush.timeLeft <= 0) finishRush(T('⏱ Час вийшов!', '⏱ Time is up!', '⏱ Temps écoulé !'));
+    }, 1000);
+  }
+  nextRushPuzzle();
+}
+
+function exitRush(){
+  clearRushTimer();
+  if (!rush) return;
+  rush = null;
+  if (stash) { ({moves, fens, evals, info, cur, flipped} = stash); stash = null; }
+  line_ = []; selected = null;
+  document.body.classList.remove('pz');
+  $('rushHead').hidden = $('rushBar').hidden = $('tutor').hidden = true;
+  draw();
+}
+
+function nextRushPuzzle(){
+  const z = rush; if (!z || z.done) return;
+  if (z.idx >= z.queue.length - 3) prefetchRushLichess(z);
+  if (z.idx >= z.queue.length) z.queue.push(...RUSH_BANK.slice().sort(() => Math.random() - .5));
+  const p = z.queue[z.idx++];
+  z.curPz = p; z.step = 0; z.busy = false; z.arrow = null;
+  const c = new Chess(p.fen);
+  moves = []; fens = [p.fen]; cur = 0; evals = []; info = []; line_ = []; selected = null;
+  flipped = c.turn() === 'b'; soundKey = '';
+  z.msg = {kind:'', title: c.turn() === 'w' ? T('Хід білих', 'White to move', 'Trait aux Blancs') : T('Хід чорних', 'Black to move', 'Trait aux Noirs'), text: T(`Задача #${z.score + 1} · рейтинг ~${p.rating}`, `Puzzle #${z.score + 1} · rating ~${p.rating}`, `Problème #${z.score + 1} · ~${p.rating}`)};
+  draw();
+}
+
+function rushMove(move){
+  const z = rush; if (!z || z.busy || z.done || !z.curPz) return;
+  const exp = normalizeUci(move.before, z.curPz.sol[z.step]);
+  const ok = move.from + move.to + (move.promotion || '') === exp || new Chess(move.after).isCheckmate();
+  line_.push(move); selected = null;
+  if (ok) {
+    z.step++;
+    if (z.step >= z.curPz.sol.length || new Chess(move.after).isCheckmate()) {
+      z.score++; z.busy = true;
+      if (!muted) beep([587, 880], .08);
+      z.msg = {kind:'ok', title: T(`✅ +1! Рахунок: ${z.score}`, `✅ +1! Score: ${z.score}`, `✅ +1 ! Score : ${z.score}`), text: T('Наступна задача...', 'Next puzzle...', 'Problème suivant...')};
+      draw();
+      setTimeout(() => { if (rush === z && !z.done) nextRushPuzzle(); }, 450);
+    } else {
+      z.busy = true; draw();
+      setTimeout(() => {
+        if (rush !== z || z.done) return;
+        const rUci = normalizeUci(shownFen(), z.curPz.sol[z.step]);
+        try { line_.push(new Chess(shownFen()).move({from:rUci.slice(0,2), to:rUci.slice(2,4), promotion:rUci[4]})); } catch {}
+        z.step++; z.busy = false; draw();
+      }, 300);
+    }
+  } else {
+    z.lives--; z.busy = true; z.arrow = exp;
+    if (!muted) beep([200, 150], .12);
+    z.msg = {kind:'no', title: T(`❌ Помилка! Залишилось життів: ${z.lives}`, `❌ Wrong! Lives left: ${z.lives}`, `❌ Faux ! Vies : ${z.lives}`), text: T(`Правильно було: ${san(move.before, exp)}`, `Correct was: ${san(move.before, exp)}`, `Bonne réponse : ${san(move.before, exp)}`)};
+    draw();
+    setTimeout(() => {
+      if (rush !== z || z.done) return;
+      if (z.lives <= 0) finishRush(T('💔 Усі 3 життя витрачено!', '💔 Out of lives!', '💔 Plus de vies !'));
+      else nextRushPuzzle();
+    }, 950);
+  }
+}
+
+function finishRush(reason){
+  clearRushTimer();
+  const z = rush; if (!z || z.done) return;
+  z.done = true; z.busy = false;
+  const key = z.mode === '3min' ? 'rush3' : 'rushSurv';
+  const isNew = bumpRecord(key, z.score);
+  const best = readRecords()[key] || z.score;
+  z.msg = {
+    kind: isNew ? 'ok' : 'hint',
+    title: `${reason} · ${T('Рахунок', 'Score', 'Score')}: ${z.score}${isNew ? ' 🏆 ' + T('НОВИЙ РЕКОРД!', 'NEW RECORD!', 'NOUVEAU RECORD !') : ''}`,
+    text: T(`Найкращий результат у цьому режимі: ${best}.`, `Best score in this mode: ${best}.`, `Meilleur score : ${best}.`)
+  };
+  $('rushAgain').hidden = false;
+  draw();
+}
+
+function renderRushTutor(){
+  const z = rush; if (!z) return;
+  $('rushHead').hidden = $('rushBar').hidden = $('tutor').hidden = false;
+  $('rushScore').textContent = `✅ ${z.score}`;
+  $('rushLives').textContent = '❤️'.repeat(Math.max(0, z.lives)) + '🖤'.repeat(Math.max(0, 3 - z.lives));
+  if (z.mode === '3min') {
+    const m = Math.floor(z.timeLeft / 60), s = z.timeLeft % 60;
+    $('rushClock').textContent = `${m}:${String(s).padStart(2, '0')}`;
+  } else $('rushClock').textContent = '∞';
+  if (z.msg) { $('tTitle').textContent = z.msg.title; $('tTitle').className = z.msg.kind || ''; $('tText').textContent = z.msg.text; }
+}
+
+// ---- Тренажер візуалізації та сліпої гри (3 міні-режими) ----
+const BLIND_PUZZLES = [{"fen":"6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1","sol":"d1d8","hint":["Мат по останній горизонталі","Back-rank mate","Mat du couloir"]},{"fen":"7k/5Q2/6K1/8/8/8/8/8 w - - 0 1","sol":"f7g7","hint":["Мат ферзем під захистом короля","Queen mate supported by king","Mat de la dame soutenue par le roi"]},{"fen":"7k/2R5/5N2/8/8/8/8/6K1 w - - 0 1","sol":"c7h7","hint":["Арабський мат турою й конем","Arabian mate with rook and knight","Mat arabe tour et cavalier"]},{"fen":"5k2/5P2/5K2/8/8/8/8/7R w - - 0 1","sol":"h1h8","hint":["Лінійний мат турою по 8-й","Rook mate on the 8th rank","Mat de la tour sur la 8e"]},{"fen":"6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1","sol":"h6f7","hint":["Задушений мат конем!","Smothered knight mate!","Mat à l’étouffée !"]},{"fen":"k7/2Q5/1K6/8/8/8/8/8 w - - 0 1","sol":"c7b7","hint":["Мат у куті ферзем","Corner queen mate","Mat de la dame dans le coin"]},{"fen":"6k1/8/6K1/8/8/8/8/R7 w - - 0 1","sol":"a1a8","hint":["Мат турою по 8-й в опозиції","Opposition rook mate","Mat de la tour en opposition"]},{"fen":"5rk1/5p1p/7Q/8/8/8/1B6/6K1 w - - 0 1","sol":"h6g7","hint":["Батарея ферзь + слон на g7!","Queen + bishop battery on g7!","Batterie dame + fou en g7 !"]},{"fen":"4k3/4P3/4K3/8/8/8/8/3Q4 w - - 0 1","sol":"d1d8","hint":["Ферзь під захистом пішака e7","Queen protected by the e7-pawn","Dame protégée par le pion e7"]},{"fen":"7k/8/6K1/8/8/8/8/1R6 w - - 0 1","sol":"b1b8","hint":["Король відрізаний у куті — мат турою!","King trapped in corner — rook mate!","Roi coincé — mat de la tour !"]}];
+const viz = {tab: 'coords', flipped: false, running: false, score: 0, time: 30, target: 'e4', flash: null, timer: null, colorSq: 'e4', colorStreak: 0, colorMsg: '', blindIdx: 0, blindSel: null, blindPeek: false, blindMsg: '', blindHint: false};
+function stopVizTimer(){ if (viz.timer) { clearInterval(viz.timer); viz.timer = null; } viz.running = false; }
+const randSq = () => 'abcdefgh'[Math.floor(Math.random()*8)] + (1 + Math.floor(Math.random()*8));
+const sqIsLight = sq => (('abcdefgh'.indexOf(sq[0]) + (+sq[1] - 1)) % 2) === 1;
+
+function describePosition(fen){
+  const c = new Chess(fen), w = [], b = [];
+  const sym = {k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'};
+  const bsym = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+  for (const row of c.board()) for (const p of row) {
+    if (!p) continue;
+    if (p.color === 'w') w.push(`${sym[p.type]} <b>${p.square}</b>`);
+    else b.push(`${bsym[p.type]} <b>${p.square}</b>`);
+  }
+  return `<div>⬜ ${T('Білі','White','Blancs')}: ${w.join(', ')}</div><div>⬛ ${T('Чорні','Black','Noirs')}: ${b.join(', ')}</div>`;
+}
+
+function renderViz(){
+  const box = $('vizBox'), rec = readRecords();
+  const tabs = [
+    ['coords', T('📍 Координати', '📍 Coords', '📍 Coordonnées')],
+    ['color', T('🎨 Колір поля', '🎨 Square Color', '🎨 Couleur')],
+    ['blind', T('🙈 Сліпі задачі', '🙈 Blindfold', '🙈 À l’aveugle')]
+  ];
+  let h = `<div class="segTabs">${tabs.map(([k, l]) => `<button data-vt="${k}" class="${viz.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+
+  if (viz.tab === 'coords') {
+    h += `<div class="vizStat"><span>⏱ <b>${viz.time}s</b></span><span>✅ <b>${viz.score}</b></span><span>🏆 ${rec.vizCoords || 0}</span></div>
+      <div class="vizBig">${viz.running ? viz.target : (viz.score ? T(`Рахунок: ${viz.score}`, `Score: ${viz.score}`, `Score : ${viz.score}`) : T('30 сек', '30 sec', '30 sec'))}</div>
+      <div class="vizBoard" id="vizCoordBoard"></div>
+      <div class="line">
+        <button id="vizStart" style="flex:1.4">${viz.running ? T('↺ Заново', '↺ Restart', '↺ Recommencer') : T('▶ Старт (30 сек)', '▶ Start (30s)', '▶ Démarrer (30s)')}</button>
+        <button id="vizFlip" class="btnSec" style="flex:.8">⇅ ${viz.flipped ? T('Чорні','Black','Noirs') : T('Білі','White','Blancs')}</button>
+      </div>`;
+    box.innerHTML = h;
+    const brd = $('vizCoordBoard');
+    for (let i = 0; i < 64; i++) {
+      const k = viz.flipped ? 63 - i : i, r = k >> 3, f = k % 8;
+      const sq = 'abcdefgh'[f] + (8 - r);
+      const d = document.createElement('div');
+      d.className = 'sq ' + ((r + f) % 2 ? 'd' : 'l');
+      if (viz.flash?.sq === sq) d.classList.add(viz.flash.ok ? 'hit' : 'miss');
+      if (viz.flash && !viz.flash.ok && viz.flash.right === sq) d.classList.add('hit');
+      d.onclick = () => {
+        if (!viz.running) return;
+        const ok = sq === viz.target;
+        if (ok) { viz.score++; if (!muted) beep([700], .05); }
+        else { if (!muted) beep([200], .09); }
+        viz.flash = {sq, ok, right: viz.target};
+        viz.target = randSq();
+        renderViz();
+      };
+      brd.appendChild(d);
+    }
+    $('vizStart').onclick = () => {
+      stopVizTimer();
+      viz.running = true; viz.score = 0; viz.time = 30; viz.flash = null; viz.target = randSq();
+      viz.timer = setInterval(() => {
+        viz.time--;
+        if (viz.time <= 0) {
+          stopVizTimer();
+          bumpRecord('vizCoords', viz.score);
+        }
+        if (!$('vizBox').hidden && viz.tab === 'coords') renderViz();
+      }, 1000);
+      renderViz();
+    };
+    $('vizFlip').onclick = () => { viz.flipped = !viz.flipped; renderViz(); };
+  } else if (viz.tab === 'color') {
+    h += `<div class="setCard">
+      <div class="vizStat"><span>🔥 ${T('Серія','Streak','Série')}: <b>${viz.colorStreak}</b></span><span>🏆 ${T('Рекорд','Best','Record')}: <b>${rec.vizColor || 0}</b></span></div>
+      <span class="setMuted" style="text-align:center">${T('Якого кольору це поле? Уяви дошку в голові!', 'What color is this square? Picture the board in your mind!', 'De quelle couleur est cette case ?')}</span>
+      <div class="vizBig">${viz.colorSq}</div>
+      <div class="colorChoice">
+        <button id="vcWhite" class="cW">⬜ ${T('Біле', 'Light', 'Blanche')}</button>
+        <button id="vcBlack" class="cB">⬛ ${T('Чорне', 'Dark', 'Noire')}</button>
+      </div>
+      <div style="text-align:center;font-weight:700;min-height:22px">${viz.colorMsg}</div>
+    </div>`;
+    box.innerHTML = h;
+    const answer = pickLight => {
+      const isL = sqIsLight(viz.colorSq);
+      if (pickLight === isL) {
+        viz.colorStreak++;
+        bumpRecord('vizColor', viz.colorStreak);
+        if (!muted) beep([660], .06);
+        viz.colorMsg = `<span style="color:#58b947">✅ ${viz.colorSq} — ${isL ? T('біле!','light!','blanche !') : T('чорне!','dark!','noire !')}</span>`;
+      } else {
+        if (!muted) beep([190], .12);
+        viz.colorMsg = `<span style="color:#eb6b6b">❌ ${viz.colorSq} — ${isL ? T('насправді біле','actually light','en fait blanche') : T('насправді чорне','actually dark','en fait noire')}</span>`;
+        viz.colorStreak = 0;
+      }
+      viz.colorSq = randSq();
+      renderViz();
+    };
+    $('vcWhite').onclick = () => answer(true);
+    $('vcBlack').onclick = () => answer(false);
+  } else {
+    const bp = BLIND_PUZZLES[viz.blindIdx % BLIND_PUZZLES.length];
+    const c = new Chess(bp.fen);
+    h += `<div class="setCard" style="padding:12px">
+      <div class="setHead"><h4>🙈 ${T(`Сліпий мат в 1 (#${(viz.blindIdx % BLIND_PUZZLES.length) + 1}/${BLIND_PUZZLES.length})`, `Blindfold Mate in 1 (#${(viz.blindIdx % BLIND_PUZZLES.length) + 1}/${BLIND_PUZZLES.length})`, `Mat à l’aveugle (#${(viz.blindIdx % BLIND_PUZZLES.length) + 1}/${BLIND_PUZZLES.length})`)}</h4><span class="setPill ok">🏆 ${rec.vizBlind || 0}</span></div>
+      <div class="vizPiecesList">${describePosition(bp.fen)}</div>
+      <div style="font-size:13.5px;min-height:20px;margin:4px 0">${viz.blindMsg || T('Знайди мат в 1 хід на порожній дошці: натисни ЗВІДКИ і КУДИ піти.', 'Find mate in 1 on the empty board: tap FROM then TO.', 'Trouvez le mat en 1 sur l’échiquier vide : cliquez DÉPART puis ARRIVÉE.')}</div>
+      ${viz.blindHint ? `<div style="font-size:13px;color:var(--accent);margin-bottom:4px">💡 ${escHtml(opText(bp.hint))}</div>` : ''}
+      <div class="vizBoard" id="vizBlindBoard"></div>
+      <div class="line" style="margin:6px 0 0">
+        <button id="vbPeek" class="btnSec" style="flex:1">👁 ${T('Підглянути 2с', 'Peek 2s', 'Voir 2s')}</button>
+        <button id="vbHint" class="btnSec" style="flex:.8">💡 ${T('Підказка', 'Hint', 'Indice')}</button>
+        <button id="vbNext" style="flex:.9">${T('Далі ▶', 'Next ▶', 'Suivant ▶')}</button>
+      </div>
+    </div>
+    <div class="setCard" style="padding:11px">
+      <div class="setHead" style="margin:0">
+        <h4>🕶 ${T('Сліпа дошка всюди', 'Blindfold board everywhere', 'Échiquier aveugle partout')}</h4>
+        <button id="vbGlobal" class="${blindMode ? '' : 'btnSec'}" style="padding:8px 12px;font-size:13px">${blindMode ? T('Увімкнено ✓', 'On ✓', 'Activé ✓') : T('Вимкнено', 'Off', 'Désactivé')}</button>
+      </div>
+      <span class="setMuted" style="margin:6px 0 0">${T('Приховує фігури в Дебютах, Ендшпілях та Аналізі для тренування гри наосліп.', 'Hides pieces in Openings, Endgames & Analysis for blindfold training.', 'Cache les pièces partout pour s’entraîner à l’aveugle.')}</span>
+    </div>`;
+    box.innerHTML = h;
+    const brd = $('vizBlindBoard'), grid = c.board();
+    for (let i = 0; i < 64; i++) {
+      const r = i >> 3, f = i % 8, sq = 'abcdefgh'[f] + (8 - r), p = grid[r][f];
+      const d = document.createElement('div');
+      d.className = 'sq ' + ((r + f) % 2 ? 'd' : 'l');
+      if (sq === viz.blindSel) d.classList.add('sel');
+      if (viz.blindPeek && p) d.innerHTML = `<img src="${PIECES}${p.color}${p.type.toUpperCase()}.svg" alt="">`;
+      if (i % 8 === 0) d.insertAdjacentHTML('beforeend', `<span class="rank">${8 - r}</span>`);
+      if (i >= 56) d.insertAdjacentHTML('beforeend', `<span class="file">${'abcdefgh'[f]}</span>`);
+      d.onclick = () => {
+        if (!viz.blindSel) { viz.blindSel = sq; renderViz(); return; }
+        if (viz.blindSel === sq) { viz.blindSel = null; renderViz(); return; }
+        const uci = viz.blindSel + sq;
+        viz.blindSel = null;
+        if (uci === bp.sol) {
+          if (!muted) beep([523, 659, 784], .1);
+          const solved = (readRecords().vizBlind || 0) + 1;
+          bumpRecord('vizBlind', solved);
+          viz.blindPeek = true;
+          viz.blindMsg = `<b style="color:#58b947">✅ ${T('Точно! Мат ходом', 'Exact! Checkmate with', 'Exact ! Mat par')} ${san(bp.fen, bp.sol)}!</b>`;
+          renderViz();
+          setTimeout(() => { viz.blindIdx++; viz.blindPeek = false; viz.blindMsg = ''; viz.blindHint = false; if (!$('vizBox').hidden && viz.tab === 'blind') renderViz(); }, 1400);
+        } else {
+          if (!muted) beep([180], .12);
+          viz.blindMsg = `<b style="color:#eb6b6b">❌ ${uci} — ${T('не мат, спробуй ще!', 'not mate, try again!', 'pas mat, réessayez !')}</b>`;
+          renderViz();
+        }
+      };
+      brd.appendChild(d);
+    }
+    $('vbPeek').onclick = () => {
+      viz.blindPeek = true; renderViz();
+      setTimeout(() => { viz.blindPeek = false; if (!$('vizBox').hidden && viz.tab === 'blind') renderViz(); }, 2000);
+    };
+    $('vbHint').onclick = () => { viz.blindHint = true; renderViz(); };
+    $('vbNext').onclick = () => { viz.blindIdx++; viz.blindSel = null; viz.blindPeek = false; viz.blindMsg = ''; viz.blindHint = false; renderViz(); };
+    $('vbGlobal').onclick = () => { blindMode = !blindMode; draw(); renderViz(); };
+  }
+  box.querySelectorAll('[data-vt]').forEach(b => b.onclick = () => { stopVizTimer(); viz.tab = b.dataset.vt; renderViz(); });
+}
+
+// ---- Редактор дошки (FEN) ----
+const ed = {
+  board: Array.from({length:8}, () => Array(8).fill(null)),
+  tool: 'wQ', turn: 'w', castling: {K:true, Q:true, k:true, q:true}, flipped: false, err: ''
+};
+function edLoadFen(fenStr){
+  const parts = String(fenStr || '').trim().split(/\s+/);
+  const rows = (parts[0] || '').split('/');
+  if (rows.length !== 8) return false;
+  const grid = Array.from({length:8}, () => Array(8).fill(null));
+  for (let r = 0; r < 8; r++) {
+    let f = 0;
+    for (const ch of rows[r]) {
+      if (ch >= '1' && ch <= '8') f += +ch;
+      else if ('pnbrqkPNBRQK'.includes(ch)) {
+        if (f >= 8) return false;
+        grid[r][f++] = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase();
+      } else return false;
+    }
+    if (f !== 8) return false;
+  }
+  ed.board = grid;
+  ed.turn = parts[1] === 'b' ? 'b' : 'w';
+  const cst = parts[2] || '-';
+  ed.castling = {K: cst.includes('K'), Q: cst.includes('Q'), k: cst.includes('k'), q: cst.includes('q')};
+  ed.err = '';
+  return true;
+}
+edLoadFen(START_FEN);
+
+function edBuildFen(){
+  const rows = [];
+  for (let r = 0; r < 8; r++) {
+    let s = '', empty = 0;
+    for (let f = 0; f < 8; f++) {
+      const p = ed.board[r][f];
+      if (!p) empty++;
+      else { if (empty) { s += empty; empty = 0; } s += p[0] === 'w' ? p[1] : p[1].toLowerCase(); }
+    }
+    if (empty) s += empty;
+    rows.push(s);
+  }
+  const cst = (ed.castling.K ? 'K' : '') + (ed.castling.Q ? 'Q' : '') + (ed.castling.k ? 'k' : '') + (ed.castling.q ? 'q' : '') || '-';
+  return `${rows.join('/')} ${ed.turn} ${cst} - 0 1`;
+}
+
+function edValidate(fen){
+  let wk = 0, bk = 0;
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+    if (ed.board[r][f] === 'wK') wk++;
+    if (ed.board[r][f] === 'bK') bk++;
+  }
+  if (wk !== 1 || bk !== 1) return T('На дошці має бути рівно по одному білому й чорному королю.', 'The board must have exactly one white king and one black king.', 'Il faut exactement un roi blanc et un roi noir.');
+  try { new Chess(fen); return ''; }
+  catch (e) { return T('Некоректна позиція: ', 'Invalid position: ', 'Position invalide : ') + e.message; }
+}
+
+function renderEditor(){
+  const box = $('editorBox'), fen = edBuildFen();
+  const palW = ['wK','wQ','wR','wB','wN','wP','del'];
+  const palB = ['bK','bQ','bR','bB','bN','bP','flip'];
+  const palBtn = t => t === 'del'
+    ? `<button data-tool="del" class="${ed.tool === 'del' ? 'on' : ''}" title="${T('Стерти','Erase','Effacer')}">🗑</button>`
+    : t === 'flip'
+      ? `<button id="edFlip" title="${T('Перевернути','Flip','Retourner')}">⇅</button>`
+      : `<button data-tool="${t}" class="${ed.tool === t ? 'on' : ''}"><img src="${PIECES}${t}.svg" alt="${t}"></button>`;
+
+  box.innerHTML = `<div class="setCard" style="padding:12px">
+    <div class="setHead"><h4>✏️ ${T('Редактор дошки (FEN)', 'Board Editor (FEN)', 'Éditeur d’échiquier (FEN)')}</h4></div>
+    <div class="edPal">${palW.map(palBtn).join('')}</div>
+    <div class="edPal">${palB.map(palBtn).join('')}</div>
+    <div class="edBoard" id="edBoardGrid"></div>
+    <div class="line" style="margin-bottom:6px">
+      <button id="edStart" class="btnSec" style="flex:1;font-size:13px">♟ ${T('Стартова','Start','Départ')}</button>
+      <button id="edKings" class="btnSec" style="flex:1;font-size:13px">♔ ${T('Лише королі','Kings only','Rois seuls')}</button>
+      <button id="edClear" class="btnSec" style="flex:.8;font-size:13px">🧹 ${T('Чисто','Clear','Vider')}</button>
+    </div>
+    <div class="segTabs" style="margin:6px 0">
+      <button id="edTurnW" class="${ed.turn === 'w' ? 'on' : ''}">⬜ ${T('Хід білих','White to move','Trait aux Blancs')}</button>
+      <button id="edTurnB" class="${ed.turn === 'b' ? 'on' : ''}">⬛ ${T('Хід чорних','Black to move','Trait aux Noirs')}</button>
+    </div>
+    <div class="edChecks">
+      <small style="color:var(--muted)">${T('Рокіровка:','Castling:','Roque :')}</small>
+      <label><input type="checkbox" data-cst="K" ${ed.castling.K ? 'checked' : ''}>O-O ⬜</label>
+      <label><input type="checkbox" data-cst="Q" ${ed.castling.Q ? 'checked' : ''}>O-O-O ⬜</label>
+      <label><input type="checkbox" data-cst="k" ${ed.castling.k ? 'checked' : ''}>O-O ⬛</label>
+      <label><input type="checkbox" data-cst="q" ${ed.castling.q ? 'checked' : ''}>O-O-O ⬛</label>
+    </div>
+    <div class="originRow">
+      <input id="edFenIn" class="setInput" style="margin:0;font-family:monospace;font-size:13px" value="${escHtml(fen)}">
+      <button id="edCopyFen" class="btnSec" style="padding:10px 12px">📋</button>
+    </div>
+    ${ed.err ? `<div style="color:#eb6b6b;font-size:13px;margin:6px 0">${escHtml(ed.err)}</div>` : ''}
+    <div class="line" style="margin:10px 0 0">
+      <button id="edAnalyze" style="flex:1">🔎 ${T('Аналізувати (Топ-2)', 'Analyze (Top-2)', 'Analyser (Top-2)')}</button>
+      <button id="edPlay" class="btnSec" style="flex:1">🤖 ${T('Грати проти SF', 'Play vs SF', 'Jouer vs SF')}</button>
+    </div>
+  </div>`;
+
+  const brd = $('edBoardGrid');
+  for (let i = 0; i < 64; i++) {
+    const k = ed.flipped ? 63 - i : i, r = k >> 3, f = k % 8, p = ed.board[r][f];
+    const d = document.createElement('div');
+    d.className = 'sq ' + ((r + f) % 2 ? 'd' : 'l');
+    if (p) d.innerHTML = `<img src="${PIECES}${p}.svg" alt="">`;
+    if (i % 8 === 0) d.insertAdjacentHTML('beforeend', `<span class="rank">${8 - r}</span>`);
+    if (i >= 56) d.insertAdjacentHTML('beforeend', `<span class="file">${'abcdefgh'[f]}</span>`);
+    d.onclick = () => {
+      if (ed.tool === 'del') ed.board[r][f] = null;
+      else if (ed.board[r][f] === ed.tool) ed.board[r][f] = null;
+      else {
+        if (ed.tool === 'wK' || ed.tool === 'bK') {
+          for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (ed.board[y][x] === ed.tool) ed.board[y][x] = null;
+        }
+        ed.board[r][f] = ed.tool;
+      }
+      ed.err = '';
+      renderEditor();
+    };
+    brd.appendChild(d);
+  }
+  box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { ed.tool = b.dataset.tool; renderEditor(); });
+  $('edFlip').onclick = () => { ed.flipped = !ed.flipped; renderEditor(); };
+  $('edStart').onclick = () => { edLoadFen(START_FEN); renderEditor(); };
+  $('edKings').onclick = () => { edLoadFen('4k3/8/8/8/8/8/8/4K3 w - - 0 1'); renderEditor(); };
+  $('edClear').onclick = () => { edLoadFen('8/8/8/8/8/8/8/8 w - - 0 1'); renderEditor(); };
+  $('edTurnW').onclick = () => { ed.turn = 'w'; renderEditor(); };
+  $('edTurnB').onclick = () => { ed.turn = 'b'; renderEditor(); };
+  box.querySelectorAll('[data-cst]').forEach(ch => ch.onchange = () => { ed.castling[ch.dataset.cst] = ch.checked; renderEditor(); });
+  $('edFenIn').onchange = () => {
+    if (!edLoadFen($('edFenIn').value)) ed.err = T('Невірний формат FEN.', 'Invalid FEN format.', 'Format FEN invalide.');
+    renderEditor();
+  };
+  $('edCopyFen').onclick = () => { try { navigator.clipboard?.writeText(edBuildFen()); $('edCopyFen').textContent = '✓'; } catch {} };
+  const launch = playVsEngine => {
+    const curFen = edBuildFen(), err = edValidate(curFen);
+    if (err) { ed.err = err; renderEditor(); return; }
+    stopLive(); line_ = []; moves = []; fens = [curFen]; evals = []; info = []; cur = 0;
+    flipped = ed.turn === 'b';
+    $('pgn').value = `[FEN "${curFen}"]\n`;
+    showTab('main');
+    if (playVsEngine) startPlay();
+    else { pvOn = true; analyzeLive(true); draw(); }
+  };
+  $('edAnalyze').onclick = () => launch(false);
+  $('edPlay').onclick = () => launch(true);
+}
+
 $('load').onclick = loadGames;
 $('tabMain').onclick = () => showTab('main');
 $('tabHist').onclick = () => showTab('history');
@@ -3319,7 +4371,25 @@ const openMenu = open => { $('menu').hidden = !open; $('shade').hidden = !open; 
 $('menuBtn').onclick = () => openMenu($('menu').hidden);
 $('shade').onclick = $('mClose').onclick = () => openMenu(false);
 $('mOpen').onclick = () => showTab('openings');
+$('mEnd').onclick = () => showTab('endgames');
+$('mRush').onclick = () => showTab('rush');
+$('mViz').onclick = () => showTab('viz');
+$('mEdit').onclick = () => showTab('editor');
 $('mPuz').onclick = () => showTab('puz');
+$('platCC').onclick = () => setPlatform('chesscom');
+$('platLi').onclick = () => setPlatform('lichess');
+$('pvToggle').onclick = () => {
+  pvOn = !pvOn;
+  if (pvOn) analyzeLive(true);
+  else { pvData = null; if (!line_.length) stopLive(); draw(); }
+};
+$('blindToggle').onclick = () => { blindMode = !blindMode; draw(); };
+$('egHint').onclick = egHint;
+$('egRetry').onclick = () => { if (eg) startEndgame(eg.item); };
+$('egFlip').onclick = () => { flipped = !flipped; draw(); };
+$('egBack').onclick = () => { exitEndgame(); showTab('endgames'); };
+$('rushQuit').onclick = () => { exitRush(); showTab('rush'); };
+$('rushAgain').onclick = () => { if (rush) startRush(rush.mode); };
 $('opHint').onclick = opHint;
 $('opRetry').onclick = () => { if (!op) return; if (op.mode === 'srs') loadSrsCard(); else resetOpLine(); };
 $('opNext').onclick = () => {
@@ -3339,7 +4409,7 @@ $('lpNext').onclick = loadPuzzle;
 $('lpRetry').onclick = () => { if (lpz?.data) { line_ = []; selected = null; setupPuzzle(lpz.data); } };
 $('lpExit').onclick = () => showTab('main');
 $('angle').onchange = loadPuzzle;
-try { $('user').value = localStorage.getItem('chessUser') || ''; } catch {}
+setPlatform(platform);
 $('go').onclick = analyze;
 $('train').onclick = () => openPuzzle(mistakes(), 0);
 $('hint').onclick = () => {
@@ -3389,10 +4459,12 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   }
   stopLive(); line_ = [];
   cur = n === 'start' ? 0 : n === 'end' ? fens.length - 1 : Math.max(0, Math.min(fens.length - 1, cur + +n));
+  if (pvOn) analyzeLive(true);
   draw();
 });
 draw();
 loadBook().then(draw);
+if (offlineOn() && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
 </html>
