@@ -85,6 +85,31 @@ button:active{transform:scale(.97)}button:disabled{opacity:.5}
 :root[data-theme="violet"] #tabs button.on{color:#1b0b36}
 :root[data-theme="violet"] .l{background:#e9e2f5;color:#8d74b8}:root[data-theme="violet"] .d{background:#8d74b8;color:#e9e2f5}
 :root[data-theme="violet"] #board{border-color:#3b2a5a}:root[data-theme="violet"] #moves>span.on{background:#40305c}
+:root[data-theme="neon"]{--bg:#070612;--card:#110f24;--line:#2b235a;--text:#eefaff;--muted:#8d8bc2;--accent:#00f0ff}
+:root[data-theme="neon"] body{background:linear-gradient(#170b36,#070612 340px) no-repeat #070612}
+:root[data-theme="neon"] button{color:#04151c}
+:root[data-theme="neon"] #tabs button:not(.on),:root[data-theme="neon"] #flip,:root[data-theme="neon"] #nav button,:root[data-theme="neon"] #games button,:root[data-theme="neon"] .saved button,:root[data-theme="neon"] select{color:#eefaff;background:#110f24}
+:root[data-theme="neon"] #tabs button:not(.on){background:transparent;color:#8d8bc2}
+:root[data-theme="neon"] #tabs button.on,:root[data-theme="neon"] #menuBtn.on,:root[data-theme="neon"] .langRow button.on,:root[data-theme="neon"] .opFilter button.on,:root[data-theme="neon"] .opModes button.on,:root[data-theme="neon"] #opModeBar button.on,:root[data-theme="neon"] .platRow button.on,:root[data-theme="neon"] #pvToggle.on,:root[data-theme="neon"] #blindToggle.on,:root[data-theme="neon"] .segTabs button.on,:root[data-theme="neon"] #drawToggle.on,:root[data-theme="neon"] #voiceToggle.on,:root[data-theme="neon"] #voiceAuto.on,:root[data-theme="neon"] .animRow button.on{color:#04151c!important;box-shadow:0 0 12px rgba(0,240,255,.35)}
+:root[data-theme="neon"] #go{box-shadow:0 0 14px rgba(0,240,255,.32)}
+:root[data-theme="neon"] #top h3::before{text-shadow:0 0 10px rgba(0,240,255,.75)}
+:root[data-theme="neon"] #opening{color:#ff4fd8!important;text-shadow:0 0 10px rgba(255,79,216,.35)}
+:root[data-theme="neon"] .l{background:#bceeff;color:#3b2d7a}:root[data-theme="neon"] .d{background:#3e2f80;color:#bceeff}
+:root[data-theme="neon"] #board{border-color:#00f0ff;box-shadow:0 0 22px rgba(0,240,255,.24),0 10px 30px #000c}
+:root[data-theme="neon"] #moves>span.on{background:#12384f;border-color:#00f0ff;box-shadow:0 0 8px rgba(0,240,255,.3)}
+:root[data-theme="neon"] .opMini{border-color:#00f0ff}
+:root[data-theme="mono"]{--bg:#0e0e10;--card:#1a1a1d;--line:#323237;--text:#e6e6e9;--muted:#888890;--accent:#c4c4cc}
+:root[data-theme="mono"] body{background:linear-gradient(#1f1f23,#0e0e10 340px) no-repeat #0e0e10}
+:root[data-theme="mono"] button{color:#111113}
+:root[data-theme="mono"] #tabs button:not(.on),:root[data-theme="mono"] #flip,:root[data-theme="mono"] #nav button,:root[data-theme="mono"] #games button,:root[data-theme="mono"] .saved button,:root[data-theme="mono"] select{color:#e6e6e9;background:#1a1a1d}
+:root[data-theme="mono"] #tabs button:not(.on){background:transparent;color:#888890}
+:root[data-theme="mono"] #tabs button.on,:root[data-theme="mono"] #menuBtn.on,:root[data-theme="mono"] .langRow button.on,:root[data-theme="mono"] .opFilter button.on,:root[data-theme="mono"] .opModes button.on,:root[data-theme="mono"] #opModeBar button.on,:root[data-theme="mono"] .platRow button.on,:root[data-theme="mono"] #pvToggle.on,:root[data-theme="mono"] #blindToggle.on,:root[data-theme="mono"] .segTabs button.on,:root[data-theme="mono"] #drawToggle.on,:root[data-theme="mono"] #voiceToggle.on,:root[data-theme="mono"] #voiceAuto.on,:root[data-theme="mono"] .animRow button.on{color:#111113!important}
+:root[data-theme="mono"] #opening{color:#a0a0a8!important}
+:root[data-theme="mono"] .l{background:#d4d4d8;color:#4a4a50}:root[data-theme="mono"] .d{background:#525258;color:#d4d4d8}
+:root[data-theme="mono"] #board{border-color:#3a3a40;box-shadow:0 10px 28px #000a}
+:root[data-theme="mono"] #moves>span.on{background:#34343a;border-color:#c4c4cc}
+:root[data-theme="mono"] .opMini{border-color:#45454c}
+:root[data-theme="mono"] #menu .mItem .mIco{filter:grayscale(1)}
 :root[data-theme="white"] #opening{color:#8a5a22!important}
 :root[data-theme="white"] .wb{border:1px solid #cfd5de}
 :root[data-theme="white"] #bar{border:1px solid #b9c0cc;background:#3d434d}:root[data-theme="white"] #fill{background:#fff}
@@ -293,6 +318,13 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 :root[data-board="slate"] .l{background:#d9dee3!important;color:#677381!important}
 :root[data-board="slate"] .d{background:#677381!important;color:#d9dee3!important}
 :root[data-board="slate"] #board,:root[data-board="slate"] .opMini,:root[data-board="slate"] .vizBoard,:root[data-board="slate"] .edBoard{border-color:#3e4752!important}
+:root[data-board="neon"] .l{background:#bceeff!important;color:#3b2d7a!important}
+:root[data-board="neon"] .d{background:#3e2f80!important;color:#bceeff!important}
+:root[data-board="neon"] #board,:root[data-board="neon"] .opMini,:root[data-board="neon"] .vizBoard,:root[data-board="neon"] .edBoard{border-color:#00f0ff!important}
+:root[data-board="neon"] #board{box-shadow:0 0 22px rgba(0,240,255,.26),0 10px 30px #000a}
+:root[data-board="mono"] .l{background:#d4d4d8!important;color:#4a4a50!important}
+:root[data-board="mono"] .d{background:#525258!important;color:#d4d4d8!important}
+:root[data-board="mono"] #board,:root[data-board="mono"] .opMini,:root[data-board="mono"] .vizBoard,:root[data-board="mono"] .edBoard{border-color:#3a3a40!important}
 #board.blind .sq img{opacity:0!important;transition:opacity .2s}
 #board.blind.peek .sq img{opacity:1!important}
 
@@ -689,7 +721,9 @@ const BOARD_STYLES = [
   ['emerald', ['Смарагд', 'Emerald', 'Émeraude'], '#eeeed2', '#769656'],
   ['ocean', ['Океан', 'Ocean', 'Océan'], '#dee8f4', '#5d86b3'],
   ['walnut', ['Горіх', 'Walnut', 'Noyer'], '#d7c0a3', '#8b5a3c'],
-  ['slate', ['Слейт', 'Slate', 'Ardoise'], '#d9dee3', '#677381']
+  ['slate', ['Слейт', 'Slate', 'Ardoise'], '#d9dee3', '#677381'],
+  ['neon', ['Неон', 'Neon', 'Néon'], '#bceeff', '#3e2f80'],
+  ['mono', ['Чорно-біла', 'Monochrome', 'Monochrome'], '#d4d4d8', '#525258']
 ];
 let pieceSet = 'cburnett', boardStyle = 'classic';
 try { const ps = localStorage.getItem('chessPieceSet'); if (PIECE_SETS.some(x => x[0] === ps)) pieceSet = ps; } catch {}
@@ -2209,13 +2243,17 @@ const THEMES = [
   ['', ['Основний (темний)', 'Default (dark)', 'Par défaut (sombre)'], '#161512', '#8fbf52'],
   ['blue', ['Синій', 'Blue', 'Bleu'], '#0a1424', '#4da3ff'],
   ['white', ['Білий', 'Light', 'Clair'], '#ffffff', '#2f6fed'],
-  ['violet', ['Фіолетовий', 'Violet', 'Violet'], '#140e20', '#b58cff']
+  ['violet', ['Фіолетовий', 'Violet', 'Violet'], '#140e20', '#b58cff'],
+  ['neon', ['Неоновий', 'Neon', 'Néon'], '#070612', '#00f0ff'],
+  ['mono', ['Чорно-білий (сумний)', 'Monochrome (Noir)', 'Monochrome (Noir)'], '#0e0e10', '#888890']
 ];
 let theme = '';
 function setTheme(name){
-  theme = name;
-  document.documentElement.dataset.theme = name;
-  try { localStorage.setItem('chessTheme', name); } catch {}
+  theme = THEMES.some(x => x[0] === name) ? name : '';
+  document.documentElement.dataset.theme = theme;
+  const tc = ({'':'#221f1a', blue:'#13294b', white:'#ffffff', violet:'#2d1b47', neon:'#170b36', mono:'#1f1f23'})[theme] || '#221f1a';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tc);
+  try { localStorage.setItem('chessTheme', theme); } catch {}
 }
 // ---- вибір тренера ----
 const COACHES = [
@@ -2282,11 +2320,11 @@ function showThemes(){
     const b = document.createElement('button');
     b.innerHTML = `<i style="background:linear-gradient(135deg,${bg} 50%,${accent} 50%)"></i>${label}${code === theme ? ' ✓' : ''}`;
     b.className = code === theme ? 'on' : '';
-    b.onclick = () => { setTheme(code); showThemes(); };
+    b.onclick = () => { setTheme(code); if (code === 'neon' || code === 'mono') setBoardStyle(code); scheduleCloudSync(); showThemes(); };
     $('themes').appendChild(b);
   }
   const bSec = document.createElement('div'); bSec.className = 'designSec';
-  bSec.innerHTML = `<h4>♟ ${T('Дизайн дошки (5)', 'Board design (5)', 'Style d’échiquier (5)')}</h4><div class="swatchGrid"></div>`;
+  bSec.innerHTML = `<h4>♟ ${T('Дизайн дошки (7)', 'Board design (7)', 'Style d’échiquier (7)')}</h4><div class="swatchGrid"></div>`;
   const sg = bSec.querySelector('.swatchGrid');
   for (const [code, labels, light, dark] of BOARD_STYLES) {
     const b = document.createElement('button');
