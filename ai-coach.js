@@ -4,8 +4,10 @@
 // ==========================================================================
 
 const API_KEY_STORAGE = 'gemini_api_key';
+const MODEL_PREF_KEY = 'gemini_coach_model';
+const MODEL_CACHE_KEY = 'gemini_working_model';
 const STATS_KEY = 'road1500_stats';
-const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.5-pro', 'gemini-3-flash-preview'];
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 function tomorrowDateKey() {
@@ -111,8 +113,57 @@ export function createAiCoach(deps) {
   }
 
   // ------------------------------------------------------------------------
-  // 3. Низькорівневий запит до Gemini API (з fallback моделі)
+  // 3. Низькорівневий запит до Gemini API (з авто-пошуком доступної моделі)
   // ------------------------------------------------------------------------
+  function getPreferredModel() {
+    try {
+      let m = (localStorage.getItem(MODEL_PREF_KEY) || '').trim();
+      if (!m) return 'gemini-3.5-flash-lite';
+      if (/^gemini-2\.5-/i.test(m)) {
+        m = m.replace(/^gemini-2\.5-/i, 'gemini-3.5-');
+        localStorage.setItem(MODEL_PREF_KEY, m);
+      }
+      return m;
+    } catch { return 'gemini-3.5-flash-lite'; }
+  }
+  function setPreferredModel(m) {
+    const clean = String(m || 'gemini-3.5-flash-lite').trim();
+    try { localStorage.setItem(MODEL_PREF_KEY, clean); localStorage.removeItem(MODEL_CACHE_KEY); } catch {}
+    return clean;
+  }
+  function getCachedModel() {
+    try { return (localStorage.getItem(MODEL_CACHE_KEY) || '').trim(); } catch { return ''; }
+  }
+  function setCachedModel(m) {
+    try { if (m) localStorage.setItem(MODEL_CACHE_KEY, m); else localStorage.removeItem(MODEL_CACHE_KEY); } catch {}
+  }
+
+  async function discoverAvailableModels(key) {
+    try {
+      const r = await fetch(`${GEMINI_BASE.replace(/\/models\/$/, '')}/models?key=${encodeURIComponent(key)}`, {
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!r.ok) return [];
+      const d = await r.json();
+      const list = (d?.models || [])
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(name => /^gemini-/i.test(name) && !/embedding|imagen|veo|tts|audio|live|aqa/i.test(name));
+      // Сортуємо: спочатку найновіші flash-lite, потім flash, потім решта
+      const score = name => {
+        const ver = parseFloat(name.match(/gemini-(\d+(?:\.\d+)?)/i)?.[1] || '0');
+        const isLite = /flash-lite/i.test(name) ? 200 : /flash/i.test(name) ? 100 : 0;
+        const isStable = /exp|preview/i.test(name) ? 0 : 20;
+        return ver * 1000 + isLite + isStable;
+      };
+      return list.sort((a, b) => score(b) - score(a));
+    } catch {
+      return [];
+    }
+  }
+
+  let lastUsedModel = getCachedModel();
+
   async function callGemini({ apiKey, systemInstruction, userPrompt, maxTokens = 220, temperature = 0.25, jsonMode = false }) {
     const key = String(apiKey || getApiKey()).trim();
     if (!key) {
@@ -126,8 +177,11 @@ export function createAiCoach(deps) {
 
     let lastErr = null;
     let lastStatus = 0;
-    const queueModels = [...GEMINI_MODELS];
+    const pref = getPreferredModel();
+    const cached = getCachedModel();
+    const queueModels = [pref, ...(cached ? [cached] : []), ...GEMINI_MODELS];
     const tried = new Set();
+    let discovered = false;
 
     for (let i = 0; i < queueModels.length; i++) {
       const model = queueModels[i];
@@ -172,7 +226,11 @@ export function createAiCoach(deps) {
           .map(p => p.text || '')
           .join('')
           .trim();
-        if (text) return text;
+        if (text) {
+          lastUsedModel = model;
+          setCachedModel(model);
+          return text;
+        }
         lastErr = new Error('Порожня відповідь від Gemini.');
         continue;
       }
@@ -185,8 +243,15 @@ export function createAiCoach(deps) {
         queueModels.splice(i + 1, 0, suggested);
         continue;
       }
-      if (r.status === 404 || /not found|not supported|no longer available|deprecated/i.test(msg)) {
-        continue; // пробуємо резервну модель
+      if (r.status === 404 || r.status === 400 || /not found|not supported|no longer available|deprecated/i.test(msg)) {
+        if (!discovered && i >= queueModels.length - 1) {
+          discovered = true;
+          const liveModels = await discoverAvailableModels(key);
+          for (const lm of liveModels) {
+            if (!tried.has(lm) && !queueModels.includes(lm)) queueModels.push(lm);
+          }
+        }
+        continue;
       }
       break;
     }
@@ -206,14 +271,15 @@ export function createAiCoach(deps) {
       return { ok: false, message: 'Немає інтернету для перевірки ключа.' };
     }
     try {
+      setCachedModel('');
       await callGemini({
         apiKey: key,
         systemInstruction: 'Reply with OK only.',
         userPrompt: 'Ping',
-        maxTokens: 8,
+        maxTokens: 64,
         temperature: 0
       });
-      return { ok: true, message: '✅ Ключ валідний! Гібридний ШІ-тренер готовий до роботи.' };
+      return { ok: true, message: `✅ Ключ валідний! Активна модель: ${lastUsedModel || 'Gemini'}.` };
     } catch (err) {
       return { ok: false, message: '❌ ' + (err.message || 'Не вдалося перевірити ключ.') };
     }
@@ -705,7 +771,7 @@ export function createAiCoach(deps) {
     host.innerHTML = `
       <div class="setCard" id="aiCoachSettingsCard">
         <div class="setHead">
-          <h4>🤖 ШІ-тренер (API)</h4>
+          <h4>🤖 ШІ-тренер (API) <small style="font-weight:500;opacity:.65">v2.3</small></h4>
           <span class="setPill ${saved ? 'ok' : ''}" id="aiByokPill">${saved ? 'Ключ збережено ✓' : 'Офлайн (без ключа)'}</span>
         </div>
         <span class="setMuted">
@@ -715,6 +781,11 @@ export function createAiCoach(deps) {
           <input id="aiByokInput" class="setInput" type="password" placeholder="AIza..." autocomplete="off" style="margin:0;flex:1">
           <button id="aiByokEye" class="r15NeonIcon" type="button" title="Показати / сховати ключ" aria-label="Показати або сховати ключ">👁</button>
         </div>
+        <select id="aiByokModel" class="setInput" style="margin-top:0">
+          <option value="gemini-3.5-flash-lite" ${getPreferredModel() === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite (швидкий · рекомендовано)</option>
+          <option value="gemini-3.5-flash" ${getPreferredModel() === 'gemini-3.5-flash' ? 'selected' : ''}>gemini-3.5-flash (баланс швидкості й якості)</option>
+          <option value="gemini-3.5-pro" ${getPreferredModel() === 'gemini-3.5-pro' ? 'selected' : ''}>gemini-3.5-pro (глибокий, повільніший)</option>
+        </select>
         <div class="aiKeyBtns">
           <button id="aiByokSave" class="r15NeonBtn">💾 Зберегти</button>
           <button id="aiByokTest" class="r15NeonSec">🧪 Перевірити ключ</button>
@@ -725,6 +796,7 @@ export function createAiCoach(deps) {
     `;
 
     const input = host.querySelector('#aiByokInput');
+    const modelSel = host.querySelector('#aiByokModel');
     const eye = host.querySelector('#aiByokEye');
     const saveBtn = host.querySelector('#aiByokSave');
     const testBtn = host.querySelector('#aiByokTest');
@@ -740,7 +812,13 @@ export function createAiCoach(deps) {
       eye.textContent = hidden ? '🙈' : '👁';
     };
 
+    modelSel.onchange = () => {
+      setPreferredModel(modelSel.value);
+      stat.textContent = `⚙️ Обрано модель: ${modelSel.value}`;
+    };
+
     saveBtn.onclick = () => {
+      setPreferredModel(modelSel.value);
       const val = setApiKey(input.value);
       pill.textContent = val ? 'Ключ збережено ✓' : 'Офлайн (без ключа)';
       pill.className = 'setPill' + (val ? ' ok' : '');
