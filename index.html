@@ -113,9 +113,9 @@ button:active{transform:scale(.97)}button:disabled{opacity:.5}
 :root[data-theme="white"] #opening{color:#8a5a22!important}
 :root[data-theme="white"] .wb{border:1px solid #cfd5de}
 :root[data-theme="white"] #bar{border:1px solid #b9c0cc;background:#3d434d}:root[data-theme="white"] #fill{background:#fff}
-#themes button{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;background:var(--card);color:var(--text)!important;border:2px solid var(--line);text-align:left}
-#themes button.on{border-color:var(--accent)}
-#themes i{width:44px;height:44px;border-radius:10px;border:1px solid #8886}
+#themes button,#settingsDesign button{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;background:var(--card);color:var(--text)!important;border:2px solid var(--line);text-align:left}
+#themes button.on,#settingsDesign button.on{border-color:var(--accent)}
+#themes i,#settingsDesign i{width:44px;height:44px;border-radius:10px;border:1px solid #8886}
 #playBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 #playBox .head,#playBox .ends{display:flex;justify-content:space-between}#playBox .head{font-weight:700}#levelName{color:var(--accent)}
 #playBox .ends{font-size:12px;color:var(--muted)}#level{width:100%;height:34px;accent-color:var(--accent)}
@@ -156,7 +156,7 @@ body{overflow-wrap:normal;word-break:normal}
 #comment,.stats,#tutor .bubble,#games button,.saved button{overflow-wrap:break-word}
 button{white-space:nowrap;line-height:1.2}
 .line select{flex:1.15;min-width:0;padding:12px 4px;font-size:13.5px}.line #go{flex:1.2;padding:12px 4px;font-size:14px}
-#play,#games button,.saved button:first-child,#themes button{white-space:normal}
+#play,#games button,.saved button:first-child,#themes button,#settingsDesign button{white-space:normal}
 #lpBar button{padding:13px 4px;font-size:14px}#lpBar #lpRetry{flex:.5}
 #tabs button{font-size:13px}
 .stats .row{flex-wrap:wrap}.stats small{white-space:normal}
@@ -505,6 +505,7 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="road1500.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><symbol id="coachSvg" viewBox="0 0 80 80">
@@ -523,8 +524,9 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <div id="top"><h3>Шаховий аналізатор</h3><button id="menuBtn" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div id="shade" hidden></div>
 <div id="menu" hidden><div class="mh"><span id="mTitle">Меню</span> <button id="mClose" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="mGoogle"></div><button id="mPlaySf" class="mItem"></button><button id="mGuess" class="mItem"></button><button id="mOpen" class="mItem"></button><button id="mEnd" class="mItem"></button><button id="mRush" class="mItem"></button><button id="mViz" class="mItem"></button><button id="mEdit" class="mItem"></button><button id="mPuz" class="mItem"></button><div class="mSep"></div><button id="mStats" class="mItem"></button><button id="mSet" class="mItem"></button></div>
-<div id="tabs"><button id="tabMain" class="on">Аналіз</button><button id="tabHist">Минулі</button><button id="tabTheme">Дизайн</button></div>
+<div id="tabs"><button id="tabMain" class="on">Аналіз</button><button id="tabHist">Минулі</button><button id="tabRoad">Шлях до 1500</button></div>
 <div id="themes" hidden></div>
+<div id="road1500Box" hidden></div>
 <div id="history" hidden></div>
 <div id="sfBox" hidden></div>
 <div id="guessBox" hidden></div>
@@ -552,9 +554,12 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <div id="egHead" hidden><b id="egTitle"></b><span id="egEloLbl"></span></div>
 <div id="rushHead" hidden><b id="rushScore">✅ 0</b><span id="rushLives" class="rushLives">❤️❤️❤️</span><span id="rushClock" class="rushClock">3:00</span></div>
 <div id="opHead" hidden><b id="opTitle"></b><span id="opStep"></span></div>
+<div id="r15Head" hidden><b id="r15Title"></b><span id="r15Meta"></span></div>
 <div id="opModeBar" hidden><button data-opm="learn">📚 Вивчення</button><button data-opm="drill">🎯 Тренування</button><button data-opm="srs">🧠 Повторення</button></div>
 <select id="opLineSel" hidden aria-label="Варіант дебюту"></select>
 <div id="tutor" hidden><div class="av"><svg viewBox="0 0 80 80"><use href="#coachSvg"/></svg></div><div class="bubble"><b id="tTitle"></b><div id="tText"></div></div></div>
+<div id="r15Quiz" hidden></div>
+<div id="ai-coach-panel" hidden></div>
 <div id="opening" class="hidepz" style="font-weight:bold;margin:4px 0;color:#d9b98c"></div>
 <div id="coachRow" class="hidepz"><div class="av"><svg viewBox="0 0 80 80"><use href="#coachSvg"/></svg></div><div class="cBubble"><div id="comment">Привіт! Я твій тренер. Вибери партію або встав PGN і натисни «Аналізувати», а я розкажу про кожен хід.</div></div></div>
 <div id="aiAskRow" class="hidepz" hidden><input id="aiAskIn" placeholder="Запитай тренера про позицію..."><button id="aiAskSend" style="padding:10px 14px">➤</button></div>
@@ -579,6 +584,7 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 <div id="egBar" hidden><button id="egHint" class="btnSec">💡 Хід</button><button id="egRetry" class="btnSec" aria-label="Спочатку">↺</button><button id="egFlip" class="btnSec">⇅</button><button id="egBack" class="btnSec">✕ Список</button></div>
 <div id="rushBar" hidden><button id="rushQuit" class="btnSec">✕ Завершити</button><button id="rushAgain" hidden>↺ Ще раз</button></div>
 <div id="opBar" hidden><button id="opHint">💡 Підказка</button><button id="opRetry" aria-label="Спочатку">↺</button><button id="opNext">Далі ▶</button><button id="opBack">✕</button></div>
+<div id="r15Bar" hidden><button id="r15Hint" class="btnSec">💡 Підказка</button><button id="r15Retry" class="btnSec" aria-label="Спочатку">↺</button><button id="r15Next">Далі ▶</button><button id="r15Back" class="btnSec">✕ До плану</button></div>
 <div id="lpBar" hidden><button id="lpHint">💡 Підказка</button><button id="lpRetry" aria-label="Спочатку">↺</button><button id="lpNext">Далі ▶</button></div>
 <div id="lpOpts" hidden><select id="angle" aria-label="Тема задач"><option value="">Будь-які задачі</option><option value="mateIn1">Мат в 1 хід</option><option value="mateIn2">Мат у 2 ходи</option><option value="mateIn3">Мат у 3 ходи</option><option value="fork">Вилка</option><option value="pin">Зв’язка</option><option value="hangingPiece">Незахищена фігура</option><option value="sacrifice">Жертва</option><option value="endgame">Ендшпіль</option></select><button id="lpExit">✕ Вийти</button></div>
 <div id="puzzleBar" class="line" hidden><button id="hint">💡 Підказка</button><button id="solve">Відповідь</button><button id="next">Далі ▶</button><button id="quit">✕</button></div>
@@ -589,6 +595,10 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 </div>
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
+import { createRoad1500Rewards } from './road1500-rewards.js';
+import { createRoad1500 } from './road1500.js';
+let road1500Rewards = null, road1500 = null;
+let settingsSubTab = 'general';
 
 const $ = id => document.getElementById(id);
 // ---- мова ----
@@ -1161,7 +1171,7 @@ function analyzeLive(forcePos = false){
 
 function drawPvBox(){
   const box = $('pvBox');
-  const active = !running && !playing && !puzzle && !lpz && !op && !eg && !rush && !sfGame && !guess && (pvOn || line_.length > 0);
+  const active = !running && !playing && !puzzle && !lpz && !op && !eg && !rush && !sfGame && !guess && !road1500?.isActive() && (pvOn || line_.length > 0);
   if (!active || !pvData) { box.hidden = true; return; }
   box.hidden = false;
   if (pvData.loading && !pvData.lines.length) {
@@ -1283,6 +1293,7 @@ const liveTag = () => tagOf(line_[line_.length - 1], live);
 
 function makeMove(move){
   $('promo').hidden = true; premove = null; pmSel = null;
+  if (road1500?.isActive()) { road1500.onMove(move); return; }
   if (sfGame) { sfMove(move); return; }
   if (guess) { guessMove(move); return; }
   if (eg) { egMove(move); return; }
@@ -1343,6 +1354,7 @@ function tryRunPremove(){
 
 function tap(name){
   if (drawMode) return;
+  if (road1500?.isActive() && road1500.onTap(name)) return;
   if (running || (puzzle && (puzzle.busy || puzzle.done)) || (lpz && (lpz.loading || lpz.error || lpz.busy || lpz.done)) || (op && (op.busy || op.done)) || (rush && (rush.busy || rush.done)) || (guess && (guess.busy || guess.done || guess.revealed))) return;
   $('promo').hidden = true;
   const c = new Chess(shownFen());
@@ -1597,7 +1609,10 @@ function playMoveSound(move){
   moveSound.currentTime = 0;
   moveSound.play()?.catch(() => {});
   const san_ = move.san || '';
-  if (san_.includes('#')) beep([523, 392, 262], .16);
+  if (san_.includes('#')) {
+    if (road1500Rewards?.isCleanMateFxActive()) beep([523, 659, 784, 1046], .13);
+    else beep([523, 392, 262], .16);
+  }
   else if (san_.includes('+')) beep([880, 880], .08);
   else if (move.captured) beep([160], .09);
   if (voiceOn && san_) speakText(sanToSpeech(san_));
@@ -1605,7 +1620,8 @@ function playMoveSound(move){
 
 function draw(){
   showOpening();
-  const inSpecial = !!lpz || !!op || !!eg || !!rush || !!sfGame || !!guess;
+  const inRoad = !!road1500?.isActive();
+  const inSpecial = !!lpz || !!op || !!eg || !!rush || !!sfGame || !!guess || inRoad;
   const hasSession = running || info.length > 0 || line_.length > 0 || !!playing || !!puzzle;
   $('setupBox').hidden = inSpecial || (hasSession && !pgnOpen);
   $('anaTop').hidden = inSpecial || !hasSession;
@@ -1637,7 +1653,7 @@ function draw(){
   const shown = playing ? last?.res?.after : own ? live?.after : (pvData?.fen === shownFen() && pvData.evalObj ? pvData.evalObj : evals[cur]);
   const best = playing || puzzle || inSpecial ? null : shown?.best;
   const targets = selected ? c.moves({square:selected, verbose:true}).map(m => m.to) : [];
-  const tag = eg || rush || sfGame ? null : guess ? (guess.mark && guess.mark.move === last ? guess.mark.tag : null) : op ? (op.mark && op.mark.move === last ? op.mark.tag : null) : lpz ? (lpz.grade && lpz.grade.move === last ? lpz.grade.tag : null) : puzzle ? null : playing ? (last?.res && tagOf(last, last.res)) : own ? (live && liveTag()) : info[cur-1]?.tag;
+  const tag = eg || rush || sfGame || inRoad ? null : guess ? (guess.mark && guess.mark.move === last ? guess.mark.tag : null) : op ? (op.mark && op.mark.move === last ? op.mark.tag : null) : lpz ? (lpz.grade && lpz.grade.move === last ? lpz.grade.tag : null) : puzzle ? null : playing ? (last?.res && tagOf(last, last.res)) : own ? (live && liveTag()) : info[cur-1]?.tag;
   $('back').style.display = !inSpecial && (own || playing) ? 'block' : 'none';
   const board = c.board();
   $('board').innerHTML = '';
@@ -1685,11 +1701,25 @@ function draw(){
     if (isArc) playArcadeEffects(last, squares, c);
   }
   if (fresh && last && (last.san || '').includes('#')) {
-    const isWinMate = (!sfGame && !playing && !eg) || (playing && c.turn() !== playing);
+    const isWinMate = (!sfGame && !playing && !eg && !inRoad) || (playing && c.turn() !== playing);
     if (isWinMate) launchConfetti();
+    if (road1500Rewards?.isCleanMateFxActive()) {
+      const kColor = c.turn(), bArr = c.board();
+      for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+        const p = bArr[r][f];
+        if (p && p.type === 'k' && p.color === kColor) {
+          const kSq = squares['abcdefgh'[f] + (8 - r)];
+          if (kSq) kSq.d.classList.add('cleanMateFlash');
+        }
+      }
+    }
   }
+  if (inRoad) road1500.decorateBoard(squares);
   const arrows = [];
-  if (sfGame) {}
+  if (inRoad) {
+    const ra = road1500.getArrows();
+    if (ra?.length) arrows.push(...ra);
+  } else if (sfGame) {}
   else if (guess) { if (guess.arrow) arrows.push({uci: guess.arrow, color:'#3fa34d', op:.85}); }
   else if (eg) { if (eg.arrow) arrows.push({uci: eg.arrow, color:'#3fa34d', op:.85}); }
   else if (rush) { if (rush.arrow) arrows.push({uci: rush.arrow, color:'#e05252', op:.85}); }
@@ -1724,7 +1754,9 @@ function draw(){
   const played = playing ? line_.filter(m => !m.old) : [];
   $('gameMoves').innerHTML = played.map(m => `<span>${m.san} ${m.res ? badge(tagOf(m, m.res)) : '…'}</span>`).join('');
   $('play').textContent = playing ? T('Почати заново з цієї позиції', 'Restart from this position', 'Recommencer depuis cette position') : T('Продовжити грати з цієї позиції проти двіжка', 'Keep playing from this position against the engine', 'Continuer à jouer contre le moteur depuis cette position');
-  if (sfGame) {
+  if (inRoad) {
+    road1500.renderSessionUI();
+  } else if (sfGame) {
     renderSfTutor();
   } else if (guess) {
     renderGuessTutor();
@@ -1798,7 +1830,7 @@ function popIfChanged(el){
   $('board').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
   $('board').addEventListener('touchend', e => {
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    if (drawMode || Math.abs(dx) < 60 || Math.abs(dy) > 40 || playing || puzzle || lpz || op || eg || rush || sfGame || guess || line_.length || running || !info.length) return;
+    if (drawMode || Math.abs(dx) < 60 || Math.abs(dy) > 40 || playing || puzzle || lpz || op || eg || rush || sfGame || guess || road1500?.isActive() || line_.length || running || !info.length) return;
     document.querySelector(`#nav [data-n="${dx < 0 ? 1 : -1}"]`).click();
   }, {passive:true});
 })();
@@ -1834,7 +1866,7 @@ const UA = {
  'Indian Defense':'Індійський захист','Nimzowitsch Defense':'Захист Німцовича (1...Nc6)','Owen Defense':'Захист Оуена'
 };
 function showOpening(){
-  if (op || eg || rush || sfGame || guess) { $('opening').textContent = ''; return; }
+  if (op || eg || rush || sfGame || guess || road1500?.isActive()) { $('opening').textContent = ''; return; }
   const bk = bookCache || fallback;
   let name = '', eco = '';
   if (info.length && !lpz && !line_.length) {
@@ -1923,7 +1955,7 @@ function setLang(code){
   renderMenuGoogle();
   if (info.length && !lpz && !op) renderResults();
   if (!$('history').hidden) showSaved();
-  if (!$('themes').hidden) showThemes();
+  if (!$('road1500Box').hidden) road1500?.renderHub();
   if (!$('settingsBox').hidden) showSettings();
   if (!$('opCatalog').hidden) renderOpCatalog();
   if (!$('egCatalog').hidden) renderEgCatalog();
@@ -1974,7 +2006,7 @@ function applyLang(){
   setM('mSet', T('Налаштування', 'Settings', 'Réglages'));
   $('tabMain').textContent = T('Аналіз', 'Analysis', 'Analyse');
   $('tabHist').textContent = T('Минулі', 'History', 'Historique');
-  $('tabTheme').textContent = T('Дизайн', 'Design', 'Design');
+  $('tabRoad').textContent = T('Шлях до 1500', 'Road to 1500', 'Cap vers 1500');
   $('user').placeholder = platform === 'lichess' ? T('Твій нік на lichess.org', 'Your lichess.org username', 'Votre pseudo lichess.org') : T('Твій нік на chess.com', 'Your chess.com username', 'Votre pseudo chess.com');
   $('load').textContent = T('Мої партії', 'My games', 'Mes parties');
   $('pgn').placeholder = T('Встав сюди PGN партії', 'Paste game PGN here', 'Collez le PGN de la partie ici');
@@ -2060,6 +2092,12 @@ function showSettings(){
     <span class="setMuted" id="gSyncStat" style="margin-top:8px;margin-bottom:0">${gAuth.status || T('Синхронізація аналізів, прогресу дебютів (SRS) і власних PGN через Google Drive.', 'Sync analyses, opening SRS progress and custom PGNs via Google Drive.', 'Synchronisez analyses, progrès d’ouvertures et PGN via Google Drive.')}</span>`;
 
   $('settingsBox').innerHTML = `
+  <div class="segTabs" style="margin-bottom:12px">
+    <button id="setSubGen" class="${settingsSubTab === 'general' ? 'on' : ''}">⚙️ ${T('Загальні', 'General', 'Général')}</button>
+    <button id="setSubDes" class="${settingsSubTab === 'design' ? 'on' : ''}">🎨 ${T('Дизайн', 'Design', 'Design')}</button>
+  </div>
+  <div id="settingsDesign" ${settingsSubTab === 'design' ? '' : 'hidden'}></div>
+  <div id="settingsGeneral" ${settingsSubTab === 'general' ? '' : 'hidden'}>
   <div class="setCard">
     ${gCardInner}
     <details class="setDet" ${!gCid ? 'open' : ''}>
@@ -2156,7 +2194,11 @@ function showSettings(){
       <label class="btnSec" style="flex:1;display:flex;align-items:center;justify-content:center;padding:12px 10px;border-radius:12px;font:600 14px system-ui;cursor:pointer">⬆️ ${T('Імпорт JSON', 'Import JSON', 'Importer JSON')}<input id="impJson" type="file" accept=".json,application/json" hidden></label>
     </div>
     <button id="clearHist" class="btnDanger" style="width:100%">🗑 ${T('Очистити історію аналізів', 'Clear analysis history', 'Effacer l’historique')}</button>
+  </div>
   </div>`;
+  $('setSubGen').onclick = () => { settingsSubTab = 'general'; showSettings(); };
+  $('setSubDes').onclick = () => { settingsSubTab = 'design'; showSettings(); };
+  if (settingsSubTab === 'design') showThemes($('settingsDesign'));
   $('gemKeyIn').value = geminiKey();
   $('gemSave').onclick = () => {
     try { localStorage.setItem('chessGeminiKey', $('gemKeyIn').value.trim()); localStorage.setItem('chessGeminiModel', $('gemModIn').value); } catch {}
@@ -2195,22 +2237,24 @@ function showSettings(){
 }
 let activeTab = 'main';
 function showTab(tab){
-  const pz = tab === 'puz', opTab = tab === 'openings', egTab = tab === 'endgames', rushTab = tab === 'rush', vizTab = tab === 'viz', edTab = tab === 'editor', sfTab = tab === 'playsf', gTab = tab === 'guess';
-  if (running && (pz || opTab || egTab || rushTab || vizTab || edTab || sfTab || gTab)) { openMenu(false); $('status').textContent = T('Зачекай завершення аналізу, перш ніж перемикатися.', 'Wait for the analysis to finish first.', 'Attendez la fin de l’analyse d’abord.'); return; }
+  const pz = tab === 'puz', opTab = tab === 'openings', egTab = tab === 'endgames', rushTab = tab === 'rush', vizTab = tab === 'viz', edTab = tab === 'editor', sfTab = tab === 'playsf', gTab = tab === 'guess', roadTab = tab === 'road';
+  if (running && (pz || opTab || egTab || rushTab || vizTab || edTab || sfTab || gTab || roadTab)) { openMenu(false); $('status').textContent = T('Зачекай завершення аналізу, перш ніж перемикатися.', 'Wait for the analysis to finish first.', 'Attendez la fin de l’analyse d’abord.'); return; }
   if (!pz && lpz) exitLichess();
   if (!opTab && op) exitOpening();
   if (!egTab && eg) exitEndgame();
   if (!rushTab && rush) exitRush();
   if (!sfTab && sfGame) exitSfGame();
   if (!gTab && guess) exitGuess();
+  if (!roadTab && road1500?.isActive()) road1500.exitSession();
   if (!vizTab) stopVizTimer();
   activeTab = tab;
-  const showMain = tab === 'main' || pz || (opTab && !!op) || (egTab && !!eg) || (rushTab && !!rush) || (sfTab && !!sfGame) || (gTab && !!guess);
+  const showMain = tab === 'main' || pz || (opTab && !!op) || (egTab && !!eg) || (rushTab && !!rush) || (sfTab && !!sfGame) || (gTab && !!guess) || (roadTab && !!road1500?.isActive());
   if (!showMain) stopVoiceMic();
-  for (const [name, box, button] of [['main','main','tabMain'], ['history','history','tabHist'], ['themes','themes','tabTheme']]) {
-    $(box).hidden = name === 'main' ? !showMain : tab !== name;
+  for (const [name, box, button] of [['main','main','tabMain'], ['history','history','tabHist'], ['road','road1500Box','tabRoad']]) {
+    $(box).hidden = name === 'main' ? !showMain : name === 'road' ? !(roadTab && !road1500?.isActive()) : tab !== name;
     $(button).className = tab === name ? 'on' : '';
   }
+  $('themes').hidden = true;
   $('sfBox').hidden = !(sfTab && !sfGame);
   $('guessBox').hidden = !(gTab && !guess);
   $('opCatalog').hidden = !(opTab && !op);
@@ -2235,7 +2279,7 @@ function showTab(tab){
   if (vizTab) renderViz();
   if (edTab) renderEditor();
   if (tab === 'history') showSaved();
-  if (tab === 'themes') showThemes();
+  if (roadTab && !road1500?.isActive()) road1500?.renderHub();
 }
 
 // [код, [uk, en, fr], фон, акцент]
@@ -2296,7 +2340,8 @@ function pickImage(file){
 }
 
 function setBoardStyle(code){
-  boardStyle = BOARD_STYLES.some(x => x[0] === code) ? code : 'classic';
+  const allowGlass = code === 'glassneon' && road1500Rewards?.isCosmeticUnlocked('glassNeonBoard');
+  boardStyle = (allowGlass || BOARD_STYLES.some(x => x[0] === code)) ? code : 'classic';
   document.documentElement.dataset.board = boardStyle;
   try { localStorage.setItem('chessBoardStyle', boardStyle); } catch {}
   scheduleCloudSync();
@@ -2310,18 +2355,20 @@ function setPieceSet(code){
   scheduleCloudSync();
   draw();
 }
-function showThemes(){
-  $('themes').innerHTML = '';
+function showThemes(host = ($('settingsDesign') || $('themes'))){
+  const root = host;
+  if (!root) return;
+  root.innerHTML = '';
   const h1 = document.createElement('h4'); h1.style.margin = '2px 0 8px';
   h1.textContent = T('🎨 Тема інтерфейсу', '🎨 Interface theme', '🎨 Thème de l’interface');
-  $('themes').appendChild(h1);
+  root.appendChild(h1);
   for (const [code, labels, bg, accent] of THEMES) {
     const label = T(labels[0], labels[1], labels[2]);
     const b = document.createElement('button');
     b.innerHTML = `<i style="background:linear-gradient(135deg,${bg} 50%,${accent} 50%)"></i>${label}${code === theme ? ' ✓' : ''}`;
     b.className = code === theme ? 'on' : '';
-    b.onclick = () => { setTheme(code); if (code === 'neon' || code === 'mono') setBoardStyle(code); scheduleCloudSync(); showThemes(); };
-    $('themes').appendChild(b);
+    b.onclick = () => { setTheme(code); if (code === 'neon' || code === 'mono') setBoardStyle(code); scheduleCloudSync(); showThemes(root); };
+    root.appendChild(b);
   }
   const bSec = document.createElement('div'); bSec.className = 'designSec';
   bSec.innerHTML = `<h4>♟ ${T('Дизайн дошки (7)', 'Board design (7)', 'Style d’échiquier (7)')}</h4><div class="swatchGrid"></div>`;
@@ -2330,10 +2377,10 @@ function showThemes(){
     const b = document.createElement('button');
     b.className = 'swatchBtn' + (code === boardStyle ? ' on' : '');
     b.innerHTML = `<span class="sqSw"><span style="background:${light}"></span><span style="background:${dark}"></span><span style="background:${dark}"></span><span style="background:${light}"></span></span><span>${T(labels[0], labels[1], labels[2])}${code === boardStyle ? ' ✓' : ''}</span>`;
-    b.onclick = () => { setBoardStyle(code); showThemes(); };
+    b.onclick = () => { setBoardStyle(code); showThemes(root); };
     sg.appendChild(b);
   }
-  $('themes').appendChild(bSec);
+  root.appendChild(bSec);
   const pSec = document.createElement('div'); pSec.className = 'designSec';
   pSec.innerHTML = `<h4>♞ ${T('Стиль фігур (5)', 'Piece style (5)', 'Style de pièces (5)')}</h4><div class="pieceGrid"></div>`;
   const pg = pSec.querySelector('.pieceGrid');
@@ -2341,10 +2388,10 @@ function showThemes(){
     const b = document.createElement('button');
     b.className = 'pieceBtn' + (code === pieceSet ? ' on' : '');
     b.innerHTML = `<img src="${PIECE_BASE}${code}/wN.svg" alt=""><span>${T(labels[0], labels[1], labels[2])}${code === pieceSet ? ' ✓' : ''}</span>`;
-    b.onclick = () => { setPieceSet(code); showThemes(); };
+    b.onclick = () => { setPieceSet(code); showThemes(root); };
     pg.appendChild(b);
   }
-  $('themes').appendChild(pSec);
+  root.appendChild(pSec);
   const aSec = document.createElement('div'); aSec.className = 'designSec';
   aSec.innerHTML = `<h4>⚡ ${T('Анімація ходів', 'Move animations', 'Animations des coups')}</h4>
     <div class="animRow">
@@ -2353,9 +2400,9 @@ function showThemes(){
       <button data-am="none" class="${animMode === 'none' ? 'on' : ''}">🚫 ${T('Вимкн.', 'None', 'Aucune')}</button>
     </div>
     <button id="cftToggle" class="${confettiOn ? 'on' : ''}" style="justify-content:space-between;padding:10px 12px;font-size:14px"><span>🎉 ${T('Конфетті при перемозі / маті', 'Win / checkmate confetti', 'Confettis de victoire')}</span><b>${confettiOn ? T('Увімкнено ✓', 'On ✓', 'Activé ✓') : T('Вимкнено', 'Off', 'Désactivé')}</b></button>`;
-  aSec.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { setAnimMode(b.dataset.am); showThemes(); });
-  aSec.querySelector('#cftToggle').onclick = () => { setConfetti(!confettiOn); if (confettiOn) launchConfetti(); showThemes(); };
-  $('themes').appendChild(aSec);
+  aSec.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { setAnimMode(b.dataset.am); showThemes(root); });
+  aSec.querySelector('#cftToggle').onclick = () => { setConfetti(!confettiOn); if (confettiOn) launchConfetti(); showThemes(root); };
+  root.appendChild(aSec);
   const box = document.createElement('div');
   box.className = 'coaches';
   box.innerHTML = `<h4>${T('Тренер', 'Coach', 'Entraîneur')}</h4>`;
@@ -2364,7 +2411,7 @@ function showThemes(){
     const b = document.createElement('button');
     b.className = code === coach ? 'on' : '';
     b.innerHTML = code === 'mycat' ? `<img class="pic" src="${MY_CAT}" alt="">${label}` : `<span class="pic">${emo}</span>${label}`;
-    b.onclick = () => { setCoach(code); showThemes(); };
+    b.onclick = () => { setCoach(code); showThemes(root); };
     box.appendChild(b);
   }
   const up = document.createElement('label');
@@ -2372,7 +2419,14 @@ function showThemes(){
   up.innerHTML = `<span class="pic">📷</span>${T('Своя', 'Custom', 'Perso')}<input type="file" accept="image/*" hidden>`;
   up.querySelector('input').onchange = e => pickImage(e.target.files[0]);
   box.appendChild(up);
-  $('themes').appendChild(box);
+  root.appendChild(box);
+  if (road1500Rewards) {
+    road1500Rewards.renderDesignBonuses(root, {
+      boardStyle,
+      onApplyGlassBoard: () => { setBoardStyle('glassneon'); showThemes(root); draw(); },
+      onRefresh: () => { showThemes(root); draw(); }
+    });
+  }
 }
 try { setTheme(localStorage.getItem('chessTheme') || ''); } catch {}
 document.documentElement.dataset.board = boardStyle;
@@ -2445,7 +2499,7 @@ const drawArrow = (uci, color = '#2f80ed') => drawArrows(uci ? [{uci, color}] : 
 // ---- графік партії ----
 function drawGraph(){
   const box = $('graph');
-  if (!info.length || running || playing || puzzle || lpz || op || eg || rush || sfGame || guess) { box.innerHTML = ''; return; }
+  if (!info.length || running || playing || puzzle || lpz || op || eg || rush || sfGame || guess || road1500?.isActive()) { box.innerHTML = ''; return; }
   const n = evals.length - 1;
   const y = i => { const e = evals[i], turn = fens[i].split(' ')[1]; return 100 - (turn === 'w' ? e.win : 1 - e.win) * 100; };
   const x = i => i / n * 300;
@@ -2504,7 +2558,7 @@ function tryPuzzle(move){
 }
 function drawPuzzle(){
   $('puzzleBar').hidden = !puzzle;
-  $('train').hidden = !info.length || running || !!puzzle || !!lpz || !!op || !!eg || !!rush || !!sfGame || !!guess || !mistakes().length;
+  $('train').hidden = !info.length || running || !!puzzle || !!lpz || !!op || !!eg || !!rush || !!sfGame || !!guess || !!road1500?.isActive() || !mistakes().length;
   if (puzzle) $('playBox').hidden = true;
 }
 
@@ -6154,7 +6208,96 @@ async function askCoachFollowup(q){
 $('load').onclick = loadGames;
 $('tabMain').onclick = () => showTab('main');
 $('tabHist').onclick = () => showTab('history');
-$('tabTheme').onclick = () => showTab('themes');
+$('tabRoad').onclick = () => showTab('road');
+
+road1500Rewards = createRoad1500Rewards({
+  onCosmeticChange: () => {
+    try {
+      if (localStorage.getItem('chessBoardStyle') === 'glassneon' && road1500Rewards.isCosmeticUnlocked('glassNeonBoard')) {
+        setBoardStyle('glassneon');
+      }
+    } catch {}
+    draw();
+  },
+  onStatsUpdated: () => {
+    if (!$('road1500Box').hidden) road1500?.renderHub();
+  }
+});
+
+road1500 = createRoad1500({
+  Chess,
+  $,
+  rewards: road1500Rewards,
+  escHtml,
+  pgnTokens,
+  normalizeUci,
+  san,
+  lichessToken,
+  offlineOn,
+  beep,
+  launchConfetti,
+  draw,
+  startEngine,
+  evaluate,
+  resetEngineStrength,
+  getEngine: () => engine,
+  setEngine: e => { engine = e; },
+  killEngine,
+  runQueue: fn => { queue = queue.then(fn); return queue; },
+  enterBoardSession: (fen, side, lastOppMove) => {
+    if (!stash) { stopLive(); line_ = []; stash = {moves, fens, evals, info, cur, flipped}; }
+    document.body.classList.add('pz');
+    $('road1500Box').hidden = true;
+    $('main').hidden = false;
+    $('r15Head').hidden = $('r15Bar').hidden = $('tutor').hidden = false;
+    $('ai-coach-panel').hidden = false;
+    $('opHead').hidden = $('opModeBar').hidden = $('opLineSel').hidden = $('opBar').hidden = true;
+    $('lpBar').hidden = $('lpOpts').hidden = $('egHead').hidden = $('egBar').hidden = true;
+    $('rushHead').hidden = $('rushBar').hidden = $('sfHead').hidden = $('sfBar').hidden = true;
+    $('guessHead').hidden = $('guessBar').hidden = true;
+    moves = lastOppMove ? [lastOppMove] : [];
+    fens = lastOppMove ? [lastOppMove.before || fen, fen] : [fen];
+    cur = lastOppMove ? 1 : 0;
+    evals = []; info = []; line_ = []; selected = null;
+    flipped = side === 'b';
+    soundKey = '';
+  },
+  exitBoardSession: () => {
+    if (stash) { ({moves, fens, evals, info, cur, flipped} = stash); stash = null; }
+    line_ = []; selected = null;
+    document.body.classList.remove('pz');
+    $('r15Head').hidden = $('r15Bar').hidden = $('tutor').hidden = true;
+    $('r15Quiz').hidden = $('ai-coach-panel').hidden = true;
+    $('r15Quiz').innerHTML = '';
+    if (activeTab === 'road') {
+      $('main').hidden = true;
+      $('road1500Box').hidden = false;
+      road1500.renderHub();
+    }
+    draw();
+  },
+  getShownFen: () => shownFen(),
+  pushLineMove: mv => { line_.push(mv); selected = null; },
+  popLineMove: () => {
+    line_.pop();
+    const old = line_.length ? line_[line_.length - 1] : moves[0];
+    soundKey = old ? old.from + old.to + old.after : '';
+  },
+  setSelected: sq => { selected = sq; },
+  getMuted: () => muted
+});
+
+window.road1500Rewards = road1500Rewards;
+window.road1500 = road1500;
+$('r15Hint').onclick = () => road1500.hint();
+$('r15Retry').onclick = () => road1500.retry();
+$('r15Next').onclick = () => road1500.next();
+$('r15Back').onclick = () => road1500.exitSession();
+try {
+  if (localStorage.getItem('chessBoardStyle') === 'glassneon' && road1500Rewards.isCosmeticUnlocked('glassNeonBoard')) {
+    setBoardStyle('glassneon');
+  }
+} catch {}
 const openMenu = open => { $('menu').hidden = !open; $('shade').hidden = !open; };
 $('menuBtn').onclick = () => openMenu($('menu').hidden);
 $('shade').onclick = $('mClose').onclick = () => openMenu(false);
