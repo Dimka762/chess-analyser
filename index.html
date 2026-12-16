@@ -597,7 +597,8 @@ button{transition:transform .08s,filter .15s,background .2s}button:active{filter
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
 import { createRoad1500Rewards } from './road1500-rewards.js';
 import { createRoad1500 } from './road1500.js';
-let road1500Rewards = null, road1500 = null;
+import { createAiCoach } from './ai-coach.js';
+let road1500Rewards = null, road1500 = null, aiCoach = null;
 let settingsSubTab = 'general';
 
 const $ = id => document.getElementById(id);
@@ -2132,6 +2133,7 @@ function showSettings(){
   </div>
 
 
+  <div id="aiCoachSettingsHost"></div>
   <div class="setCard">
     <div class="setHead">
       <h4>✨ ${T('Gemini AI Тренер (авто)', 'Gemini AI Coach (auto)', 'Coach IA Gemini (auto)')}</h4>
@@ -2199,6 +2201,7 @@ function showSettings(){
   $('setSubGen').onclick = () => { settingsSubTab = 'general'; showSettings(); };
   $('setSubDes').onclick = () => { settingsSubTab = 'design'; showSettings(); };
   if (settingsSubTab === 'design') showThemes($('settingsDesign'));
+  if (aiCoach) aiCoach.renderSettingsCard($('aiCoachSettingsHost'));
   $('gemKeyIn').value = geminiKey();
   $('gemSave').onclick = () => {
     try { localStorage.setItem('chessGeminiKey', $('gemKeyIn').value.trim()); localStorage.setItem('chessGeminiModel', $('gemModIn').value); } catch {}
@@ -6224,10 +6227,43 @@ road1500Rewards = createRoad1500Rewards({
   }
 });
 
+function openAiCoachSettings() {
+  settingsSubTab = 'general';
+  showTab('settings');
+  setTimeout(() => {
+    const card = $('aiCoachSettingsCard');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const inp = $('aiByokInput');
+    if (inp) inp.focus();
+  }, 80);
+}
+
+aiCoach = createAiCoach({
+  Chess,
+  $,
+  escHtml,
+  normalizeUci,
+  rewards: road1500Rewards,
+  startEngine,
+  evaluate,
+  resetEngineStrength,
+  getEngine: () => engine,
+  setEngine: e => { engine = e; },
+  killEngine,
+  runQueue: fn => { queue = queue.then(fn); return queue; },
+  openApiSettings: openAiCoachSettings,
+  onHubRefresh: () => {
+    if (!$('road1500Box').hidden) road1500?.renderHub();
+  }
+});
+window.aiCoach = aiCoach;
+
 road1500 = createRoad1500({
   Chess,
   $,
   rewards: road1500Rewards,
+  aiCoach,
+  openApiSettings: openAiCoachSettings,
   escHtml,
   pgnTokens,
   normalizeUci,

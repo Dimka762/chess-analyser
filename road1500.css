@@ -512,3 +512,230 @@
   background: rgba(250, 204, 21, .38) !important;
   box-shadow: inset 0 0 0 3.5px #fde047, inset 0 0 18px rgba(250, 204, 21, .68) !important;
 }
+
+/* ==========================================================================
+   Етап 2: Неоновий дизайн кнопок «Шлях до 1500» + панель ШІ-тренера
+   ========================================================================== */
+
+/* Верхня шапка хабу з швидкою кнопкою ШІ-ключа */
+.r15TopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.r15TopTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.r15KeyDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+  margin-right: 4px;
+}
+.r15KeyDot.on {
+  background: #00f0ff;
+  box-shadow: 0 0 8px rgba(0, 240, 255, .85);
+}
+
+/* Неонові кнопки (як у налаштуваннях у неоновій темі) */
+.r15NeonBtn,
+#road1500Box .r15ModeActs button:not(.btnSec),
+#road1500Box #r15BuyFreeze,
+#road1500Box #r15RwSave,
+#r15Bar #r15Next {
+  background: var(--accent) !important;
+  color: #04151c !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 85%, #ffffff) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+  font-weight: 700;
+}
+:root[data-theme="white"] .r15NeonBtn,
+:root[data-theme="white"] #road1500Box .r15ModeActs button:not(.btnSec),
+:root[data-theme="white"] #road1500Box #r15BuyFreeze,
+:root[data-theme="white"] #road1500Box #r15RwSave,
+:root[data-theme="white"] #r15Bar #r15Next {
+  color: #ffffff !important;
+}
+:root[data-theme="neon"] .r15NeonBtn,
+:root[data-theme="neon"] #road1500Box .r15ModeActs button:not(.btnSec),
+:root[data-theme="neon"] #road1500Box #r15BuyFreeze,
+:root[data-theme="neon"] #road1500Box #r15RwSave,
+:root[data-theme="neon"] #r15Bar #r15Next,
+:root[data-theme="neon"] #road1500Box .segTabs button.on {
+  background: #00f0ff !important;
+  color: #04151c !important;
+  border-color: #67f8ff !important;
+  box-shadow: 0 0 14px rgba(0, 240, 255, .42), inset 0 1px 0 rgba(255, 255, 255, .3) !important;
+}
+
+.r15NeonSec,
+.r15NeonIcon,
+#road1500Box #r15ToggleGoals,
+#road1500Box .r15ModeActs button.btnSec,
+#r15Bar .btnSec {
+  background: color-mix(in srgb, var(--accent) 10%, var(--card)) !important;
+  color: var(--text) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 52%, var(--line)) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+:root[data-theme="neon"] .r15NeonSec,
+:root[data-theme="neon"] .r15NeonIcon,
+:root[data-theme="neon"] #road1500Box #r15ToggleGoals,
+:root[data-theme="neon"] #road1500Box .r15ModeActs button.btnSec,
+:root[data-theme="neon"] #r15Bar .btnSec {
+  background: #110f24 !important;
+  color: #eefaff !important;
+  border-color: rgba(0, 240, 255, .58) !important;
+  box-shadow: 0 0 11px rgba(0, 240, 255, .24) !important;
+}
+
+.r15NeonIcon {
+  flex: none !important;
+  min-width: 42px;
+  padding: 10px 10px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.r15NeonDanger {
+  background: rgba(255, 79, 130, .14) !important;
+  color: #ff7aa8 !important;
+  border: 1px solid rgba(255, 79, 130, .65) !important;
+  box-shadow: 0 0 12px rgba(255, 79, 130, .28) !important;
+  font-weight: 700;
+}
+:root[data-theme="white"] .r15NeonDanger {
+  background: #feeceb !important;
+  color: #c0392b !important;
+  border-color: #ef9a9a !important;
+  box-shadow: 0 0 8px rgba(231, 76, 60, .16) !important;
+}
+
+/* Панель ШІ-тренера (#ai-coach-panel) */
+#ai-coach-panel {
+  margin: 0 0 10px;
+}
+.aiPanelCard {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 14px;
+  padding: 9px 10px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+:root[data-theme="neon"] .aiPanelCard {
+  border-color: rgba(0, 240, 255, .5);
+  box-shadow: 0 0 16px rgba(0, 240, 255, .18);
+}
+.aiBtnRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.aiBtnRow button:not(.r15NeonIcon) {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  font-size: 13.5px;
+  white-space: normal;
+}
+.aiRespBox {
+  margin-top: 8px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 13.6px;
+  line-height: 1.46;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+.aiRespBox.loading {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.aiRespBox.ok {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+}
+.aiRespBox.no {
+  border-color: rgba(255, 79, 130, .55);
+  color: #ff8ab0;
+}
+:root[data-theme="white"] .aiRespBox.no {
+  color: #c0392b;
+}
+.aiRespBox.hint {
+  border-color: rgba(245, 158, 11, .55);
+}
+
+/* Налаштування ШІ-тренера (API) */
+.aiKeyRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0 8px;
+}
+.aiKeyBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.aiKeyBtns button {
+  flex: 1 1 30%;
+  min-width: 96px;
+  padding: 10px 8px;
+  font-size: 13px;
+}
+
+/* Блок «Оновити фокус на завтра» у дейліках */
+.aiFocusWrap {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.aiFocusCard {
+  margin-top: 8px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.aiFocusHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  margin-bottom: 6px;
+}
+.aiFocusAdvice {
+  font-size: 12.8px;
+  color: var(--text);
+  line-height: 1.42;
+  margin-bottom: 8px;
+}
+.aiFocusTasks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.aiFocusTaskRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.aiFocusTaskRow small {
+  color: var(--muted);
+}

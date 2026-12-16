@@ -538,7 +538,8 @@ export function createRoad1500(app) {
     startEngine, evaluate, resetEngineStrength,
     getEngine, setEngine, killEngine, runQueue,
     enterBoardSession, exitBoardSession,
-    getShownFen, pushLineMove, popLineMove, setSelected, getMuted
+    getShownFen, pushLineMove, popLineMove, setSelected, getMuted,
+    aiCoach = null, openApiSettings = () => {}
   } = app;
 
   let hubSubTab = 'train';
@@ -720,7 +721,14 @@ export function createRoad1500(app) {
     const daily = rewards.getDailySummary();
     const notice = rewards.getNotice();
 
+    const aiReady = !!aiCoach?.hasApiKey();
     box.innerHTML = `
+      <div class="r15TopBar">
+        <span class="r15TopTitle">🎯 Шлях до 1500</span>
+        <button id="r15AiQuickBtn" class="r15NeonSec" style="padding:7px 11px;font-size:12.5px">
+          <span class="r15KeyDot ${aiReady ? 'on' : ''}"></span>⚙️ ШІ-тренер (API)
+        </button>
+      </div>
       ${rewards.renderBalanceHtml()}
       ${notice ? `<div class="r15Toast"><span>${escHtml(notice)}</span><button id="r15CloseNotice">✕</button></div>` : ''}
       <div class="segTabs">
@@ -731,6 +739,8 @@ export function createRoad1500(app) {
       <div id="r15SubBody"></div>
     `;
 
+    const aiQuick = box.querySelector('#r15AiQuickBtn');
+    if (aiQuick) aiQuick.onclick = () => openApiSettings();
     const closeN = box.querySelector('#r15CloseNotice');
     if (closeN) {
       closeN.onclick = () => { rewards.clearNotice(); renderHub(); };
@@ -789,6 +799,7 @@ export function createRoad1500(app) {
             </div>`;
           }).join('')}
         </div>
+        <div id="r15DailyFocus"></div>
       </div>
 
       <div class="r15ModesGrid">
@@ -862,6 +873,7 @@ export function createRoad1500(app) {
       </div>
     `;
 
+    if (aiCoach) aiCoach.renderDailyFocusBlock(sub.querySelector('#r15DailyFocus'));
     sub.querySelector('#r15ToggleGoals').onclick = () => { showGoalsEditor = !showGoalsEditor; renderHub(); };
     sub.querySelectorAll('[data-ginc]').forEach(b => {
       b.onclick = () => { const k = b.dataset.ginc; rewards.setGoal(k, (st.goals[k] || 0) + 1); };
@@ -1746,6 +1758,7 @@ export function createRoad1500(app) {
     $('r15Retry').disabled = !!session.loading || !!session.exhausted || !session.item;
     $('r15Retry').textContent = session.mode === 'convertBot' && session.done ? '↺ Ще раз' : '↺';
     $('r15Next').textContent = session.exhausted ? '↩ До хабу' : 'Далі ▶';
+    if (aiCoach) aiCoach.renderPanel();
   }
 
   function hint() {
@@ -1853,6 +1866,7 @@ export function createRoad1500(app) {
     clearMateTimer();
     session = null;
     updateGlobalState({ mode: null, fen: '', lastOpponentMove: null, lastUserMove: null, isMistake: false });
+    if (aiCoach) aiCoach.resetPanel();
     exitBoardSession();
   }
 

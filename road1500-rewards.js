@@ -131,6 +131,7 @@ function defaultStats() {
       { id: 'rw_3', title: '🍕 Піца або крутий десерт', cost: 250 }
     ],
     rewardHistory: [],
+    tomorrowFocus: null,
     backRankBlunders: 0,
     missedMate: 0,
     missedThreat: 0,
@@ -217,6 +218,17 @@ export function createRoad1500Rewards({ onCosmeticChange = () => {}, onStatsUpda
 
     if (st.dailyProgress.date !== today) {
       st.dailyProgress = defaultDailyProgress(today);
+      if (st.tomorrowFocus && !st.tomorrowFocus.applied && st.tomorrowFocus.forDate && st.tomorrowFocus.forDate <= today) {
+        if (st.tomorrowFocus.goals && typeof st.tomorrowFocus.goals === 'object') {
+          for (const k of ['mate', 'antiBlunder', 'convertBot', 'plan']) {
+            if (st.tomorrowFocus.goals[k] != null) {
+              st.goals[k] = Math.max(0, Math.min(100, Math.round(Number(st.tomorrowFocus.goals[k]) || 0)));
+            }
+          }
+        }
+        st.tomorrowFocus.applied = true;
+        notice = `🎯 Застосовано ШІ-фокус на сьогодні: ${st.tomorrowFocus.advice || 'нові денні цілі активні!'}`;
+      }
       changed = true;
     }
 
@@ -478,6 +490,29 @@ export function createRoad1500Rewards({ onCosmeticChange = () => {}, onStatsUpda
     saveStats(st);
     onStatsUpdated();
     return { xp: r.xp, coins: r.coins, messages: msgs };
+  }
+
+  function setTomorrowFocus(focusObj) {
+    const st = ensureFresh();
+    st.tomorrowFocus = focusObj;
+    notice = '✨ Фокус на завтра збережено! Цілі автоматично оновляться наступного дня.';
+    saveStats(st);
+    onStatsUpdated();
+  }
+
+  function applyTomorrowFocusNow() {
+    const st = ensureFresh();
+    const tf = st.tomorrowFocus;
+    if (!tf || !tf.goals) return;
+    for (const k of ['mate', 'antiBlunder', 'convertBot', 'plan']) {
+      if (tf.goals[k] != null) {
+        st.goals[k] = Math.max(0, Math.min(100, Math.round(Number(tf.goals[k]) || 0)));
+      }
+    }
+    tf.applied = true;
+    notice = '⚡ Нові цілі від ШІ-тренера застосовано вже сьогодні!';
+    saveStats(st);
+    onStatsUpdated();
   }
 
   function setGoal(key, value) {
@@ -820,6 +855,8 @@ export function createRoad1500Rewards({ onCosmeticChange = () => {}, onStatsUpda
     getDailySummary,
     getMateAccuracy,
     setGoal,
+    setTomorrowFocus,
+    applyTomorrowFocusNow,
     buyFreeze,
     recordMateAttempt,
     recordAntiBlunder,
