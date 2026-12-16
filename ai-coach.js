@@ -5,7 +5,7 @@
 
 const API_KEY_STORAGE = 'gemini_api_key';
 const STATS_KEY = 'road1500_stats';
-const GEMINI_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 function tomorrowDateKey() {
@@ -105,7 +105,7 @@ export function createAiCoach(deps) {
       };
     }
     return {
-      message: raw ? `Помилка ШІ: ${raw.slice(0, 140)}` : 'Не вдалося отримати відповідь від ШІ.',
+      message: raw ? `Помилка ШІ: ${raw.slice(0, 220)}` : 'Не вдалося отримати відповідь від ШІ.',
       needsKey: false
     };
   }
@@ -126,8 +126,13 @@ export function createAiCoach(deps) {
 
     let lastErr = null;
     let lastStatus = 0;
+    const queueModels = [...GEMINI_MODELS];
+    const tried = new Set();
 
-    for (const model of GEMINI_MODELS) {
+    for (let i = 0; i < queueModels.length; i++) {
+      const model = queueModels[i];
+      if (!model || tried.has(model)) continue;
+      tried.add(model);
       const url = `${GEMINI_BASE}${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
       const genConfig = { temperature, maxOutputTokens: maxTokens };
       if (jsonMode) genConfig.responseMimeType = 'application/json';
@@ -174,7 +179,13 @@ export function createAiCoach(deps) {
 
       const msg = data?.error?.message || `HTTP ${r.status}`;
       lastErr = new Error(msg);
-      if (r.status === 404 || /not found|not supported/i.test(msg)) {
+      // Якщо API прямо радить новішу модель (напр. models/gemini-3.5-flash-lite), автоматично додаємо її в чергу
+      const suggested = msg.match(/use\s+models\/([a-z0-9._-]+)/i)?.[1];
+      if (suggested && !tried.has(suggested)) {
+        queueModels.splice(i + 1, 0, suggested);
+        continue;
+      }
+      if (r.status === 404 || /not found|not supported|no longer available|deprecated/i.test(msg)) {
         continue; // пробуємо резервну модель
       }
       break;
