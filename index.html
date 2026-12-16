@@ -8047,7 +8047,9 @@ function setPlatform(p){
 }
 
 async function loadGames(){
-  const rawUser = $('user').value.trim();
+  const rawUser = $('user').value.trim()
+    .replace(/^https?:\/\/(?:www\.)?(?:chess\.com\/member\/|lichess\.org\/@\/)/i, '')
+    .replace(/^@/, '').replace(/\/.*$/, '').trim();
   const user = rawUser.toLowerCase();
   const box = $('games');
   if (!user) { box.textContent = T('Впиши свій нік.', 'Enter your username.', 'Saisissez votre pseudo.'); return; }
@@ -8057,8 +8059,9 @@ async function loadGames(){
     if (platform === 'lichess') {
       const tok = lichessToken();
       const url = `https://lichess.org/api/games/user/${encodeURIComponent(rawUser)}?max=20&pgnInJson=true&opening=true`;
-      let r = await fetch(url, {headers: {Accept:'application/x-ndjson', ...(tok ? {Authorization:'Bearer ' + tok} : {})}});
-      if ((r.status === 401 || r.status === 403) && tok) r = await fetch(url, {headers: {Accept:'application/x-ndjson'}});
+      const opts = {cache: 'no-store', signal: AbortSignal.timeout(15000), headers: {Accept:'application/x-ndjson', ...(tok ? {Authorization:'Bearer ' + tok} : {})}};
+      let r = await fetch(url, opts);
+      if ((r.status === 401 || r.status === 403) && tok) r = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(15000), headers: {Accept:'application/x-ndjson'}});
       if (!r.ok) throw new Error(r.status === 404
         ? T('такого ніку на Lichess не знайдено', 'Lichess username not found', 'pseudo Lichess introuvable')
         : 'Lichess HTTP ' + r.status);
@@ -8080,32 +8083,83 @@ async function loadGames(){
         } catch {}
       }
     } else {
-      const get = async url => {
-        const r = await fetch(url);
+      // Прибираємо можливий застарілий кеш api.chess.com із Service Worker / Cache Storage
+      if ('caches' in window) {
+        try {
+          const ks = await caches.keys();
+          for (const k of ks) {
+            const c = await caches.open(k);
+            for (const req of await c.keys()) {
+              if (/api\.chess\.com/i.test(req.url)) await c.delete(req);
+            }
+          }
+        } catch {}
+      }
+      const get = async (url, allow404 = false) => {
+        const r = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(15000)});
+        if (allow404 && r.status === 404) return {games: []};
         if (!r.ok) throw new Error(r.status === 404
           ? T('такого ніку не знайдено', 'username not found', 'pseudo introuvable')
           : T('chess.com відповів ', 'chess.com returned ', 'chess.com a répondu ') + r.status);
         return r.json();
       };
-      const {archives} = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
+      const base = `https://api.chess.com/pub/player/${encodeURIComponent(user)}/games`;
+      const archData = await get(`${base}/archives`);
+      const archSet = new Set(Array.isArray(archData?.archives) ? archData.archives : []);
+      // На випадок затримки кешу /archives у Chess.com напряму додаємо поточний місяць (UTC і локальний)
+      const now = new Date();
+      const pad2 = n => String(n).padStart(2, '0');
+      const probeUrls = new Set([
+        `${base}/${now.getUTCFullYear()}/${pad2(now.getUTCMonth() + 1)}`,
+        `${base}/${now.getFullYear()}/${pad2(now.getMonth() + 1)}`
+      ]);
+      for (const u of probeUrls) archSet.add(u);
+      const archives = [...archSet].sort();
+      const origSet = new Set(Array.isArray(archData?.archives) ? archData.archives : []);
       let list = [];
-      for (let i = archives.length - 1; i >= 0 && list.length < 20; i--) {
-        const {games} = await get(archives[i]);
-        list.push(...games.filter(g => g.rules === 'chess' && g.pgn).reverse());
+      const seen = new Set();
+      for (let i = archives.length - 1; i >= 0 && list.length < 25; i--) {
+        const u = archives[i];
+        let games = [];
+        try {
+          const res = await get(u, !origSet.has(u));
+          games = Array.isArray(res?.games) ? res.games : [];
+        } catch {
+          if (!origSet.has(u)) continue;
+          throw new Error(T('не вдалося завантажити архів партій', 'failed to load games archive', 'échec du chargement de l’archive'));
+        }
+        for (const g of games) {
+          if (!g || g.rules !== 'chess' || !g.pgn) continue;
+          const key = g.url || g.uuid || `${g.end_time || 0}|${g.pgn.slice(0, 80)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          list.push(g);
+        }
       }
+      list.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
       try { localStorage.setItem('chessUser', user); } catch {}
       items = list.slice(0, 20).map(g => {
-        const white = g.white.username.toLowerCase() === user;
+        const wUser = g.white?.username || 'White', bUser = g.black?.username || 'Black';
+        const white = wUser.toLowerCase() === user;
         const me = white ? g.white : g.black, opp = white ? g.black : g.white;
-        return {white, oppName: opp.username, oppRating: opp.rating, win: me.result === 'win', loss: opp.result === 'win', when: g.end_time * 1000, pgn: g.pgn};
+        return {
+          white,
+          oppName: opp?.username || '?',
+          oppRating: opp?.rating ?? '?',
+          win: me?.result === 'win',
+          loss: opp?.result === 'win',
+          when: g.end_time ? g.end_time * 1000 : Date.now(),
+          pgn: g.pgn
+        };
       });
     }
     box.innerHTML = '';
     if (!items.length) { box.textContent = T('Партій не знайдено.', 'No games found.', 'Aucune partie trouvée.'); return; }
     for (const g of items) {
       const mark = g.win ? T('🟢 Перемога','🟢 Win','🟢 Victoire') : g.loss ? T('🔴 Поразка','🔴 Loss','🔴 Défaite') : T('⚪ Нічия','⚪ Draw','⚪ Nulle');
+      const whenTxt = new Date(g.when).toLocaleString(LOCALE(), {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
       const b = document.createElement('button');
-      b.textContent = `${mark} · ${g.white ? T('білими','as White','avec les Blancs') : T('чорними','as Black','avec les Noirs')} ${T('проти','vs','contre')} ${g.oppName} (${g.oppRating}) · ${new Date(g.when).toLocaleDateString(LOCALE())}`;
+      b.textContent = `${mark} · ${g.white ? T('білими','as White','avec les Blancs') : T('чорними','as Black','avec les Noirs')} ${T('проти','vs','contre')} ${g.oppName} (${g.oppRating}) · ${whenTxt}`;
       b.onclick = () => {
         if (running) return;
         $('pgn').value = g.pgn;
