@@ -3162,9 +3162,23 @@ async function analyze(){
 
 // Відкриті дані Chess.com та Lichess: потрібен лише нік, без пароля
 let platform = 'chesscom';
+let loadGamesReqId = 0;
 try { if (localStorage.getItem('chessPlatform') === 'lichess') platform = 'lichess'; } catch {}
+
+function normalizeUser(raw, plat){
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  s = s.replace(/^https?:\/\/(www\.)?chess\.com\/member\//i, '')
+       .replace(/^https?:\/\/(www\.)?lichess\.org\/@\//i, '')
+       .replace(/[/?#].*$/, '')
+       .replace(/^@+/, '')
+       .trim();
+  return plat === 'chesscom' ? s.toLowerCase() : s;
+}
+
 function setPlatform(p){
   platform = p === 'lichess' ? 'lichess' : 'chesscom';
+  loadGamesReqId++;
   try { localStorage.setItem('chessPlatform', platform); } catch {}
   $('platCC').className = platform === 'chesscom' ? 'on' : '';
   $('platLi').className = platform === 'lichess' ? 'on' : '';
@@ -3175,24 +3189,99 @@ function setPlatform(p){
   $('games').innerHTML = '';
 }
 
+async function fetchClean(url, opts = {}, timeoutMs = 25000){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, {cache: 'no-store', signal: ctrl.signal, ...opts});
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function mapChessComGame(g, user){
+  const loseSet = new Set(['checkmated', 'timeout', 'resigned', 'lose', 'abandoned']);
+  const wUser = (g.white?.username || '').toLowerCase();
+  const bUser = (g.black?.username || '').toLowerCase();
+  const white = wUser === user || (bUser !== user && wUser.includes(user));
+  const me = white ? g.white : g.black;
+  const opp = white ? g.black : g.white;
+  return {
+    white,
+    oppName: opp?.username || '?',
+    oppRating: opp?.rating || '?',
+    tc: g.time_class || '',
+    win: me?.result === 'win',
+    loss: opp?.result === 'win' || loseSet.has(me?.result),
+    when: g.end_time ? g.end_time * 1000 : Date.now(),
+    pgn: g.pgn
+  };
+}
+
+function renderGameButtons(box, items, meta = '', onMore = null){
+  box.innerHTML = '';
+  if (meta) {
+    const infoEl = document.createElement('div');
+    infoEl.style.cssText = 'font-size:12px;color:var(--muted);margin:2px 2px 6px';
+    infoEl.textContent = meta;
+    box.appendChild(infoEl);
+  }
+  if (!items.length) {
+    box.append(T('Стандартних партій не знайдено.', 'No standard games found.', 'Aucune partie standard trouvée.'));
+  } else {
+    for (const g of items) {
+      const mark = g.win ? T('🟢 Перемога','🟢 Win','🟢 Victoire') : g.loss ? T('🔴 Поразка','🔴 Loss','🔴 Défaite') : T('⚪ Нічия','⚪ Draw','⚪ Nulle');
+      const dt = new Date(g.when).toLocaleString(LOCALE(), {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+      const b = document.createElement('button');
+      b.textContent = `${mark}${g.tc ? ' · ' + g.tc : ''} · ${g.white ? T('білими','as White','Blancs') : T('чорними','as Black','Noirs')} ${T('проти','vs','contre')} ${g.oppName} (${g.oppRating}) · ${dt}`;
+      b.onclick = () => {
+        if (running) return;
+        $('pgn').value = g.pgn;
+        flipped = !g.white;
+        box.innerHTML = '';
+        analyze();
+      };
+      box.appendChild(b);
+    }
+  }
+  if (onMore) {
+    const more = document.createElement('button');
+    more.className = 'btnSec';
+    more.style.textAlign = 'center';
+    more.textContent = T('⬇️ Показати старіші партії', '⬇️ Load older games', '⬇️ Parties plus anciennes');
+    more.onclick = () => onMore(more);
+    box.appendChild(more);
+  }
+}
+
 async function loadGames(){
-  const rawUser = $('user').value.trim();
+  const myReq = ++loadGamesReqId;
+  const plat = platform;
+  const rawUser = normalizeUser($('user').value, plat);
   const user = rawUser.toLowerCase();
   const box = $('games');
-  if (!user) { box.textContent = T('Впиши свій нік.', 'Enter your username.', 'Saisissez votre pseudo.'); return; }
+  if (!user) {
+    box.textContent = T('Впиши свій нік.', 'Enter your username.', 'Saisissez votre pseudo.');
+    return;
+  }
+  $('user').value = rawUser;
   box.textContent = T('Завантажую...', 'Loading...', 'Chargement...');
+  $('load').disabled = true;
   try {
-    let items = [];
-    if (platform === 'lichess') {
+    if (plat === 'lichess') {
       const tok = lichessToken();
       const url = `https://lichess.org/api/games/user/${encodeURIComponent(rawUser)}?max=20&pgnInJson=true&opening=true`;
-      let r = await fetch(url, {headers: {Accept:'application/x-ndjson', ...(tok ? {Authorization:'Bearer ' + tok} : {})}});
-      if ((r.status === 401 || r.status === 403) && tok) r = await fetch(url, {headers: {Accept:'application/x-ndjson'}});
+      let r = await fetchClean(url, {headers: {Accept:'application/x-ndjson', ...(tok ? {Authorization:'Bearer ' + tok} : {})}}, 15000);
+      if ((r.status === 401 || r.status === 403) && tok) {
+        r = await fetchClean(url, {headers: {Accept:'application/x-ndjson'}}, 15000);
+      }
       if (!r.ok) throw new Error(r.status === 404
         ? T('такого ніку на Lichess не знайдено', 'Lichess username not found', 'pseudo Lichess introuvable')
         : 'Lichess HTTP ' + r.status);
       const txt = await r.text();
+      if (myReq !== loadGamesReqId) return;
       try { localStorage.setItem('lichessUser', rawUser); } catch {}
+      const items = [];
       for (const line of txt.split('\n')) {
         if (!line.trim()) continue;
         try {
@@ -3205,46 +3294,86 @@ async function loadGames(){
           const oppRating = (white ? g.players?.black?.rating : g.players?.white?.rating) || '?';
           const win = (white && g.winner === 'white') || (!white && g.winner === 'black');
           const loss = (white && g.winner === 'black') || (!white && g.winner === 'white');
-          items.push({white, oppName, oppRating, win, loss, when: g.lastMoveAt || g.createdAt || Date.now(), pgn: g.pgn});
+          items.push({white, oppName, oppRating, tc: g.speed || '', win, loss, when: g.lastMoveAt || g.createdAt || Date.now(), pgn: g.pgn});
         } catch {}
       }
-    } else {
-      const get = async url => {
-        const r = await fetch(url);
-        if (!r.ok) throw new Error(r.status === 404
-          ? T('такого ніку не знайдено', 'username not found', 'pseudo introuvable')
-          : T('chess.com відповів ', 'chess.com returned ', 'chess.com a répondu ') + r.status);
-        return r.json();
-      };
-      const {archives} = await get(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
-      let list = [];
-      for (let i = archives.length - 1; i >= 0 && list.length < 20; i--) {
-        const {games} = await get(archives[i]);
-        list.push(...games.filter(g => g.rules === 'chess' && g.pgn).reverse());
+      renderGameButtons(box, items);
+      return;
+    }
+
+    // Chess.com: суворо послідовно (без паралельних сплесків)
+    const getCC = async (url, ms = 25000) => {
+      const r = await fetchClean(url, {}, ms);
+      if (!r.ok) {
+        if (r.status === 404) throw new Error(T('такого ніку на Chess.com не знайдено', 'Chess.com username not found', 'pseudo Chess.com introuvable'));
+        if (r.status === 429) throw new Error(T('ліміт запитів Chess.com (429), почекай 15 сек', 'Chess.com rate limit (429)', 'limite Chess.com (429)'));
+        throw new Error('Chess.com HTTP ' + r.status);
       }
-      try { localStorage.setItem('chessUser', user); } catch {}
-      items = list.slice(0, 20).map(g => {
-        const white = g.white.username.toLowerCase() === user;
-        const me = white ? g.white : g.black, opp = white ? g.black : g.white;
-        return {white, oppName: opp.username, oppRating: opp.rating, win: me.result === 'win', loss: opp.result === 'win', when: g.end_time * 1000, pgn: g.pgn};
-      });
+      return r.json();
+    };
+
+    const archData = await getCC(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`, 12000);
+    if (myReq !== loadGamesReqId) return;
+    const archives = Array.isArray(archData?.archives) ? [...archData.archives].sort() : [];
+    if (!archives.length) {
+      renderGameButtons(box, []);
+      return;
     }
-    box.innerHTML = '';
-    if (!items.length) { box.textContent = T('Партій не знайдено.', 'No games found.', 'Aucune partie trouvée.'); return; }
-    for (const g of items) {
-      const mark = g.win ? T('🟢 Перемога','🟢 Win','🟢 Victoire') : g.loss ? T('🔴 Поразка','🔴 Loss','🔴 Défaite') : T('⚪ Нічия','⚪ Draw','⚪ Nulle');
-      const b = document.createElement('button');
-      b.textContent = `${mark} · ${g.white ? T('білими','as White','avec les Blancs') : T('чорними','as Black','avec les Noirs')} ${T('проти','vs','contre')} ${g.oppName} (${g.oppRating}) · ${new Date(g.when).toLocaleDateString(LOCALE())}`;
-      b.onclick = () => {
-        if (running) return;
-        $('pgn').value = g.pgn;
-        flipped = !g.white;
-        box.innerHTML = '';
-        analyze();
-      };
-      box.appendChild(b);
-    }
-  } catch (err) { box.textContent = T('Не вдалося завантажити: ', 'Failed to load: ', 'Échec du chargement : ') + err.message; }
+
+    try { localStorage.setItem('chessUser', user); } catch {}
+    let idx = archives.length - 1;
+    let allGames = [];
+    const loadedMonths = [];
+
+    const loadNextMonth = async () => {
+      if (idx < 0) return false;
+      const url = archives[idx--];
+      const label = url.split('/').slice(-2).join('/');
+      box.textContent = allGames.length
+        ? box.textContent
+        : T(`Завантажую ${label}...`, `Loading ${label}...`, `Chargement ${label}...`);
+      const data = await getCC(url, 25000);
+      if (myReq !== loadGamesReqId) return false;
+      const valid = (data?.games || []).filter(g => (!g.rules || g.rules === 'chess') && g.pgn && g.white && g.black);
+      allGames.push(...valid);
+      allGames.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
+      loadedMonths.push(`${label} (${valid.length})`);
+      return true;
+    };
+
+    // Завантажуємо найсвіжіший місяць; якщо в ньому 0 стандартних партій — пробуємо ще 1 попередній
+    await loadNextMonth();
+    if (myReq !== loadGamesReqId) return;
+    if (!allGames.length && idx >= 0) await loadNextMonth();
+    if (myReq !== loadGamesReqId) return;
+
+    const show = () => {
+      const items = allGames.slice(0, 30).map(g => mapChessComGame(g, user));
+      const meta = `Chess.com · ${loadedMonths.join(', ')}`;
+      const onMore = idx >= 0 ? async btn => {
+        btn.disabled = true;
+        btn.textContent = T('Завантажую...', 'Loading...', 'Chargement...');
+        try {
+          await loadNextMonth();
+          if (myReq !== loadGamesReqId) return;
+          show();
+        } catch (e) {
+          btn.disabled = false;
+          btn.textContent = '⚠️ ' + (e?.message || String(e));
+        }
+      } : null;
+      renderGameButtons(box, items, meta, onMore);
+    };
+    show();
+  } catch (err) {
+    if (myReq !== loadGamesReqId) return;
+    const msg = err?.name === 'AbortError'
+      ? T('Chess.com відповідав занадто довго (>25с)', 'Chess.com timed out (>25s)', 'délai Chess.com dépassé')
+      : err?.message || String(err);
+    box.textContent = T('Не вдалося завантажити: ', 'Failed to load: ', 'Échec du chargement : ') + msg;
+  } finally {
+    if (myReq === loadGamesReqId) $('load').disabled = false;
+  }
 }
 
 // =========================================================================
