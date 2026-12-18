@@ -1,7 +1,8 @@
-const CACHE = 'chess-analyser-offline-v2';
+const CACHE = 'chess-analyser-offline-v4';
 const CORE = [
   './',
   './index.html',
+  './openings.js',
   './manifest.json',
   './icon.png',
   './stockfish-19-lite-single.js',
@@ -47,6 +48,20 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = e.request.url;
   if (/googleapis\.com|accounts\.google\.com|explorer\.lichess\.ovh|lichess\.org\/api|api\.chess\.com/.test(url)) {
+    return;
+  }
+  // Для HTML-сторінки (index.html) — спочатку мережа, щоб оновлення з GitHub Pages з'являлись одразу, а офлайн брався кеш
+  const isHtml = e.request.mode === 'navigate' || /\/($|(index\.html|openings\.js)(\?.*)?$)/.test(url);
+  if (isHtml) {
+    e.respondWith(
+      fetch(e.request, {cache: 'no-cache'}).then(res => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(e.request).then(c => c || caches.match('./index.html')))
+    );
     return;
   }
   e.respondWith(
